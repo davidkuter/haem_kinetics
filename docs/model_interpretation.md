@@ -285,19 +285,78 @@ unfused cytostomal cargo or soluble parasite-cytosol Hb, sitting in ~20–30 fL 
 [`garnie_fractionation.md`](garnie_fractionation.md) already lists among the four pools the tubes
 cannot resolve and [`model5.md`](models/model5.md) flags. That is the untested direction.
 
-**A zero-parameter alternative nobody has excluded.** A literature sweep found that Garnie's
-methods contain no uninfected-RBC control for the fractionation, and no published quantification of
-residual host Hb in a saponin pellet exists. At 3–4 % parasitaemia there are ~2,500–3,400 fg of host
-Hb-Fe per parasite in the tube, so a carryover of **0.05–0.1 %** would reproduce 1.2–2.5 fg/cell —
-near-constant in absolute terms, and therefore a *falling* percentage as hemozoin accumulates, which
-is roughly what the time courses show. Dd2 was run at the lower parasitaemia and shows the higher Hb
-fraction, which goes the same way. This is subagent arithmetic, not a measurement, and it is cheap
-to test: run the identical saponin + wash + fractionation on uninfected cells at matched
-haematocrit. If it holds, part of the Hb fraction is an assay floor, not a biological pool.
+**~~A zero-parameter alternative nobody has excluded.~~ REFUTED — see §8.** This paragraph
+originally proposed that the Hb fraction might be residual host haemoglobin surviving saponin lysis,
+on the grounds that no uninfected-RBC control existed. That premise was wrong: the control was
+published in 2015, in the assay paper this ladder is scored against, and it is negative. Retained
+here only so the reasoning trail is visible; the claim itself is dead.
 
 **Hm rankings across the ladder rest on one datum.** The 20 h Hm SEM is 0.033 fg (2.2 % of value)
 where the other eight average 17.2 %. That point supplies 46–70 % of the Hm χ² for *every* model;
 excluding it, Models 12a, 17, 17b all sit near χ²_red 1.1–1.4 and are indistinguishable on Hm.
+
+---
+
+## 8. A second rejected proposal — "Model 19", the assay floor
+
+The proposal: Model 17's biology unchanged, plus a constant 0.44 fg added to the *predicted* Hb
+fraction, representing residual host haemoglobin carried through saponin lysis. The ODEs and mass
+balance were untouched — a measurement model, not a rate law. It reached **χ² 28.0, AICc 35.1,
+χ²/dof 1.17 (p = 0.26)**, the best on the ladder, while keeping Model 17's *cited* Klemba rate
+instead of Model 17b's fitted `f`; and it appeared to make `f` redundant.
+
+**Rejected: the premise is refuted, not merely unproven.** The control it proposed as decisive was
+run and published in [Combrinck et al. 2015](https://doi.org/10.1186/s12936-015-0729-9), the
+fractionation method paper. Verbatim:
+
+> "the 40 μl RBC pellet containing 5 % parasitized cells was spiked with 100 μL of packed RBCs. This
+> mixture was then subjected to the usual harvesting and haem fractionation assay … none of the
+> fractions showed any significant change in haem levels relative to the unspiked control. This
+> demonstrated that cross-contamination by RBC Hb is not significant provided that the washing
+> protocol is followed."
+
+Fig. 5: Hb fraction **P = 0.57**, haem P = 0.52, Hz P = 0.33, n = 6, *"both the control and spiked
+sample contained 10⁷ parasites and were from the same culture"*. Parasite count fixed, host RBCs
+raised 2.5-fold — precisely the quantity a carryover floor scales with. A 0.44 fg floor would have
+become ~1.1–1.6 fg against a 1–2 fg baseline, a multi-sigma effect at n = 6. It was not seen.
+
+Four further defects, recorded because each is a trap in its own right:
+
+1. **Degeneracy with the lysis clock.** Sweeping the constitutive fraction `f` jointly with a
+   refitted floor, χ² is flat to within 1.3 units across f = 0.4–1.0 while the fitted floor more
+   than triples (0.13 → 0.44). The data determine only the trade-off. So "the floor shows `f` was
+   an artifact correction" is exactly as well supported as "the floor is absorbing the missing
+   acceleration in the lysis clock" — and the proposal asserted only the first. The global best was
+   f = 0.8 with floor 0.36 (χ² 27.8), so the data still mildly prefer an accelerating clock *with* a
+   floor; the quoted comparison was cherry-picked at f = 0.5.
+2. **A boundary solution reported as a result.** "Best floor 0.00 under the blot clock" was a
+   clipped negative optimum (−0.285 fg), which made a sign constraint look discriminating.
+3. **A flatness test run under the wrong metric.** Fitting the trend by unweighted OLS and
+   evaluating weighted χ² gave Δχ² = 0.84; done consistently by weighted least squares it is
+   **2.98**, marginal against the stated threshold of 4, and in the direction of a declining floor —
+   which is what a model shape error looks like and what a wash carryover cannot do.
+4. **Selective application.** The floor entered `conc_hb_assay` only, which is in `SKIP_TOTAL`, so
+   predicted DV Fe was untouched — while the *measured* DV Fe is Hb + Hm + Hz and would contain the
+   alleged carryover by construction. Applied consistently it worsens the DV Fe signed error from
+   +0.87 to +1.31 fg. A measurement model switched off where it costs something is not one.
+
+Also: the figure written by `run(plot=…)` plotted Model 17's curve, because the floor column was set
+after `super().run()` had already drawn it — the figure labelled "Model 19" was not Model 19.
+
+### The durable findings from this round
+
+- **The Combrinck spike control** (above) is a tight published bound on host-Hb carryover in this
+  assay. It should be cited whenever contamination is proposed as an explanation for the Hb fraction.
+- **`garnie_fractionation.md` contains an internal tension** worth resolving: it lists "any other
+  soluble Hb that survived the washes" among the pools in the Hb fraction, then states two
+  paragraphs later that "Host RBC haemoglobin is **not** in the table: saponin plus PBS washes
+  remove it." Combrinck Fig. 5 supports the second sentence; the first should be narrowed.
+- **Goodness of fit, not just ranking.** χ² against (27 − k) dof rejects most of the ladder by its
+  own residuals: 9a p < 10⁻⁴, 12a p = 0.0041, 13 p < 10⁻⁴, 16 p = 0.0001, 17 p = 0.0020. Only
+  **17b (p = 0.109)** survives. This is a sharper statement than the AICc table in §2 and should be
+  the primary screen: a model rejected at p < 0.05 is not a candidate regardless of its AICc rank.
+  Caveat from §1 — χ² ≈ 1 does not mean "no signal left", since Hz SEMs are ~30 % of values and
+  Model 17b still carries a +1.30 fg mean signed Hz error. Decide with the runs and sign tests.
 
 ### Ranked open questions
 
