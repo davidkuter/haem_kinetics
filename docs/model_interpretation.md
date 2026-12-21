@@ -165,6 +165,61 @@ model on the ladder including 12a, with the late direction still correct. That i
 obvious next rung. It is deliberately **not** folded into Model 16, which has one
 change: the uptake law.
 
+---
+
+## 6. A volume budget that falsifies the HTV construct
+
+Models 5–17 all hold the assay Hb in `conc_hb_htv`, documented as "inner (PVM-derived) vesicles after
+outer fusion". A volume calculation says that cannot be literally true.
+
+**How much space does the assay Hb need?** Garnie's Hb fraction runs 1.2–2.5 fg Fe/cell. As
+haemoglobin at red-cell concentration (MCHC 34 g/dL):
+
+| assay Hb | Hb protein | volume at RBC [Hb] |
+|---:|---:|---:|
+| 1.22 fg Fe | 0.352 pg | **1.04 fL** |
+| 2.00 fg Fe | 0.577 pg | **1.70 fL** |
+| 2.46 fg Fe | 0.710 pg | **2.09 fL** |
+
+**How much can the measured vesicle inventory hold?** EM gives ~2.65 cytostomes, 0.34 phagotrophs and
+0.25 Hb vesicles per parasite — about 3.2 structures:
+
+| vesicle diameter | total volume (3.2 vesicles) | shortfall vs 1.70 fL |
+|---:|---:|---:|
+| 100 nm | 0.0017 fL | **1000×** |
+| 200 nm | 0.0134 fL | **127×** |
+| 400 nm | 0.1072 fL | **16×** |
+
+Even at an implausibly generous 400 nm the inventory is 16× too small. **The protected pool is not a
+vesicle population.** At 1.0–2.1 fL it is *digestive-vacuole scale* (the Garnie lumen runs 0.68–3.56 fL),
+so the assay Hb is most likely bulk haemoglobin sitting in the DV lumen, undigested.
+
+### Which relocates the open problem
+
+If the Hb is in the lumen, the question is no longer "where is it protected?" but **"why is the DV not
+digesting it?"** The ladder's own numbers make that gap enormous:
+
+```text
+plasmepsin-1 alone, PaxDB abundance x literature kcat:  439 fg Fe/h
+observed delivery:                                      ~2-5 fg/h
+                                                        ~125x excess from ONE enzyme
+```
+
+Across all six proteases the nominal Vmax exceeds demand by roughly **three orders of magnitude**. That
+is why standing lumen Hb collapses to ~0 in every model, and why Model 5 had to invent a protected pool
+in the first place. The HTV construct is a workaround for a Vmax that is wrong by ~1000×, not a
+mechanism in its own right.
+
+Candidate explanations, none yet quantified in this repo: incomplete zymogen activation
+(proplasmepsin → mature), product inhibition of the proteases by free haem, DV pH displacing the
+enzymes from their activity optimum, acid-denaturation of the Hb tetramer being the true rate-limiting
+step rather than proteolysis, or spatial segregation of substrate and protease in a vacuole that is
+substantially occupied by solid pigment (Hz crystal volume is ~0.20 fL at 20 h rising to ~0.83 fL at
+44 h, against an aqueous lumen that collapses to 0.13 fL).
+
+**This is the most consequential open item on the ladder.** Any of those mechanisms would replace the
+HTV pool rather than refine it, and would change Models 5–17 at the root.
+
 ### Ranked open questions
 
 1. **Replace the empirical delivery law with a derived one.** A, B are a curve fit to

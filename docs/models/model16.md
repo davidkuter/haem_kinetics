@@ -88,6 +88,49 @@ Everything else is inherited unchanged from Model 12a.
 
 ---
 
+## Alternatives checked and rejected
+
+Before accepting a fitted delivery law, these published alternatives were checked. **None reproduces the Garnie time course.** Recorded so the search is not repeated.
+
+### Lew / Mauritz / Ginsburg sigmoid — the only genuine non-fitted time course
+
+The infected-RBC homeostasis model ([Mauritz et al., *PLoS Comput Biol* 2009](https://doi.org/10.1371/journal.pcbi.1000339)) encodes an explicit Hb consumption function, Text S1 eq. 22:
+
+```text
+Y_Hb(t) = Y_max_Hb · (1 + exp[(t½_Hb − t) / s_Hb])⁻¹
+```
+
+with (their Fig. 1) `t½_Hb = 30 h`, `s_Hb = 2 h`, and `Y_max_Hb = 0.7–0.8` of initial IRBC Hb. The curve was taken from Krugliak et al. 2002, not from any fractionation assay — so it is genuinely independent of our scoring target.
+
+**Stage alignment checked and correct:** their time origin is invasion (`V_P⁰` is defined as "Initial **ring-stage** parasite volume"), the model spans 0–48 h, and `Y_Hb` is cumulative Hb removed from the host compartment — the same quantity as our `T(t)`. Directly comparable to our `age = 16 + t/60` axis.
+
+**Rejected on magnitude:**
+
+| age (h) | Garnie DV Fe | % of mean-cell budget | Lew sigmoid × 0.8 |
+|--------:|-------------:|----------------------:|------------------:|
+| 20 | 25.75 fg | 24.3 % | **0.57 fg** |
+| 26 | 35.48 fg | 33.5 % | 10.11 fg |
+| 32 | 47.92 fg | 45.2 % | 61.98 fg |
+| 44 | 105.46 fg | 99.5 % | 84.70 fg |
+
+At 20 h it is low by a factor of ~45, and its slope is far too steep — it moves 39.5 % of the budget between 20 and 30 h where Garnie moves 14.5 %.
+
+**Do not treat this as evidence against the Garnie inventory.** The authors describe their own curve as loosely constrained: *"The stage-dependent changes in Hb consumption were defined within wide error margins."* It was built to drive an osmotic-homeostasis argument, not to be an accurate delivery law.
+
+### Others, with their stage caveats
+
+| source | what it gives | why it cannot be used |
+|---|---|---|
+| [Krugliak et al. 2002](https://doi.org/10.1016/s0166-6851(02)00081-6) | ~65 % of host Hb digested | Whole-cycle **integral**, not a rate. Stage-integrated. |
+| [Elliott et al. *PNAS* 2008](https://doi.org/10.1073/pnas.0711067105) | Four uptake pathways; cytostome >50 % in trophozoites | Windows and proportions only, no flux. The "Big Gulp" is **ring-stage** and must not be applied to trophozoites — tested as [Model 15b](model15.md), worst Hm on the ladder (χ²_red 210). |
+| [Milani et al. *Eukaryot Cell* 2015](https://doi.org/10.1128/EC.00267-14) | Cytostome morphology, actin-myosin motor | Trophozoite EM, no quantitative flux. |
+
+### Open tension worth recording
+
+Garnie's 44 h DV inventory is **99.5 %** of a mean-cell Fe budget, while the Krugliak/Lew consensus puts lifetime consumption at **65–80 %**. Reconciling them needs either an above-mean red cell (the [Model 13](model13.md) argument) or a fractionation that counts Fe those assays do not attribute to host-Hb digestion. Both consumption figures are loosely constrained, so this is a flag rather than a contradiction.
+
+---
+
 ## Assumptions
 
 - Cytostomal delivery is set by parasite machinery, not by host `[Hb]` (vesicular ingestion of bulk cytosol).
