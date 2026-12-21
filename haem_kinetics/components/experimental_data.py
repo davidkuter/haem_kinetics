@@ -42,7 +42,29 @@ class ExperimentalData:
         self.data = self.data.merge(df_temp, left_index=True, right_index=True)
 
     def no_drug_nf54(self):
-        """NF54 no-drug fractionation (fg Fe/cell); prefer Dd2 for Garnie 2025 alignment."""
+        """NF54 no-drug fractionation (fg Fe/cell); prefer Dd2 for Garnie 2025 alignment.
+
+        *** THE Hb COLUMN BELOW IS ALMOST CERTAINLY WRONG. DO NOT SCORE AGAINST IT. ***
+
+        Two independent checks:
+
+        1. Volume budget. 26.55 fg Fe as haemoglobin is 7.68 pg of protein,
+           which needs ~22.5 fL at red-cell [Hb]. At 21 h post-invasion the
+           Garnie pHrodo lumen is ~1.1 fL and the whole infected cell is 90 fL.
+           A 21 h parasite cannot hold 22 fL of haemoglobin. Seven of the ten
+           points exceed the measured lumen volume.
+        2. Literature search of the published Garnie NF54 series reports
+           Hb-Fe rising 0.28 +- 0.02 fg/cell (20 h) to 1.3 +- 0.2 fg/cell
+           (44 h) -- about 95x below the first value here. The Dd2 table in
+           this module matches its published counterpart (max 2.46 vs 2.4
+           +- 0.4), so the error is specific to this series.
+
+        Check 2 has NOT been verified against the paper directly; check 1 is
+        arithmetic and stands on its own. Either way this series must be
+        re-extracted from the source before use. docs/models.md cross-cutting
+        issue 3 already flagged these digits as doubtful; the volume budget
+        turns that doubt into a contradiction.
+        """
         self.time = [21, 24, 27, 30, 33, 36, 39, 41, 44, 47]  # In hours
 
         # Haemoglobin: fg/cell, SEM

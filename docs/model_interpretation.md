@@ -220,6 +220,85 @@ substantially occupied by solid pigment (Hz crystal volume is ~0.20 fL at 20 h r
 **This is the most consequential open item on the ladder.** Any of those mechanisms would replace the
 HTV pool rather than refine it, and would change Models 5–17 at the root.
 
+---
+
+## 7. A rejected proposal, and what it taught — "Model 18"
+
+Recorded so it is not re-derived. The proposal was: delete the inner-vesicle pool, treat the
+assay Hb as bulk vacuolar haemoglobin, and clear it **first-order** at a rate proportional to
+`s_PM(t)`, with one fitted constant. It scored χ² 40.9 / AICc 48.0 and showed no systematic bias
+in any series. **It was rejected on adversarial review.**
+
+**The fatal defect: it was not a new model.** With Model 16's Michaelis-Menten `Vmax` ~10³× demand,
+lumen Hb is already an instantaneous pass-through, so Model 16's HTV equation is
+`d n/dt = v_up − k·s_PM·n` — algebraically identical to the proposed law. Verified numerically:
+
+```text
+k=0.043:  Model-16-retuned chi2 = 40.917     "Model 18" chi2 = 40.917
+          max |assay Hb difference| = 2.96e-06 fg
+          Model 16 standing lumen Hb = 2.95e-06 fg   <- the whole difference
+```
+
+It was Model 16 with `k_htv_release` retuned 0.0347 → 0.043 (×1.24) and the pool renamed — which
+is precisely the move [`model99.md`](models/model99.md) already quarantines as a what-if.
+
+Three further defects worth keeping:
+
+1. **First-order kinetics makes the enzyme problem worse, not better.** Standing `[Hb]_tet` is
+   2–58 mM against `Km` 0.49–2.6 µM, i.e. 800–22,000× saturated. Choosing the `kcat/Km` regime
+   implies a clearance of 8.7×10⁴ min⁻¹ from the cited inputs against a fitted 0.043 min⁻¹ —
+   inflating the unexplained gap from ~10³ to ~2×10⁶.
+2. **The one mechanism that does give first-order kinetics cannot carry `s_PM`.** Rate-limiting
+   acid denaturation of the tetramer is protease-*independent*, so "first-order because unfolding
+   is rate-limiting" and "proportional to protease amount" are incompatible claims.
+3. **The data prefer a damped blot, not a linear one.** Fitting the exponent in `s_PM^p` over all
+   27 points gives best total χ² at p ≈ 0.5 (31.8) and best Hb at p ≈ 0.75, against 42.3 at the
+   proposed p = 1. That is [Model 17b](models/model17.md), and it is why an endpoint-ratio
+   argument (`v_up/s_PM` rises 1.62× over 20→44 h, as does observed Hb) is not evidence: the
+   ratio is independent of the fitted constant, holds for only 1 of 36 age pairs, and is already
+   predicted by Models 6, 7, 12a and 16.
+
+### What survived, and is independently verified
+
+**The digestive vacuole really does hold undigested haemoglobin.**
+[Kapishnikov et al., *Sci Rep* (2017) 7:7610](https://doi.org/10.1038/s41598-017-06650-w), cryo
+X-ray fluorescence + soft X-ray tomography on intact vitrified parasites — no methodology shared
+with the fractionation assay. Quoted from the full text: *"the concentration of non-crystalline
+heme is 13 ± 8 mM"*, and *"The simplest model is that the non-crystalline heme in the digestive
+vacuole is associated with yet to be digested hemoglobin … would require ~3.2 mM of hemoglobin"*,
+cross-validated against measured absorption (0.26 ± 0.14 µm⁻¹). Their in-situ crystallisation rate,
+6900 ± 2300 heme/s = **2.30 ± 0.77 fg Fe/h**, sits inside Garnie's independent Dd2 digestion range
+(0.9 → 4.8 fg/h) — but it is an *average since onset* (~23.7 h), so it cannot serve as an
+instantaneous rate constant.
+
+The same paper states the ladder's central problem from the data side: *"if hemoglobin degradation
+occurs faster than crystallization, free heme will accumulate in the digestive vacuole, and kill
+the parasite. Thus to avoid release of excess heme, non-crystalline heme must either be stored in
+the parasite or degradation of hemoglobin must be tightly coupled to heme crystallization."*
+
+**The volume budget rules out both placements, which points somewhere new.** 2 fg Fe as Hb needs
+~1.70 fL at red-cell packing. That is 16–1000× more than any transport-vesicle inventory, *and*
+more than the aqueous lumen itself from 38 h (1.85 fL against 0.61 fL; 1.68 against 0.15 at 44 h —
+the latter implying ~3× the density of solid protein). So the assay Hb is neither vesicle cargo
+nor bulk lumen Hb. The placement that *does* satisfy the budget is **extra-DV haemoglobin** —
+unfused cytostomal cargo or soluble parasite-cytosol Hb, sitting in ~20–30 fL of cytoplasm, which
+[`garnie_fractionation.md`](garnie_fractionation.md) already lists among the four pools the tubes
+cannot resolve and [`model5.md`](models/model5.md) flags. That is the untested direction.
+
+**A zero-parameter alternative nobody has excluded.** A literature sweep found that Garnie's
+methods contain no uninfected-RBC control for the fractionation, and no published quantification of
+residual host Hb in a saponin pellet exists. At 3–4 % parasitaemia there are ~2,500–3,400 fg of host
+Hb-Fe per parasite in the tube, so a carryover of **0.05–0.1 %** would reproduce 1.2–2.5 fg/cell —
+near-constant in absolute terms, and therefore a *falling* percentage as hemozoin accumulates, which
+is roughly what the time courses show. Dd2 was run at the lower parasitaemia and shows the higher Hb
+fraction, which goes the same way. This is subagent arithmetic, not a measurement, and it is cheap
+to test: run the identical saponin + wash + fractionation on uninfected cells at matched
+haematocrit. If it holds, part of the Hb fraction is an assay floor, not a biological pool.
+
+**Hm rankings across the ladder rest on one datum.** The 20 h Hm SEM is 0.033 fg (2.2 % of value)
+where the other eight average 17.2 %. That point supplies 46–70 % of the Hm χ² for *every* model;
+excluding it, Models 12a, 17, 17b all sit near χ²_red 1.1–1.4 and are indistinguishable on Hm.
+
 ### Ranked open questions
 
 1. **Replace the empirical delivery law with a derived one.** A, B are a curve fit to
