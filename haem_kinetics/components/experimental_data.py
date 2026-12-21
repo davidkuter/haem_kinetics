@@ -22,9 +22,16 @@ class ExperimentalData:
         self.hz = []
 
     def _convert_to_dataframe(self):
-        # Add Haemoglobin to dataframe
-        df_temp = pd.DataFrame(self.hb, columns=['Hb', 'Hb:SEM'], index=self.time)
-        self.data = pd.concat([self.data, df_temp])
+        """Build self.data fresh from the current hb/hm/hz tables.
+
+        Assigns rather than appends. Concatenating onto an already-populated
+        self.data silently corrupted the table: loading one strain twice
+        doubled the rows and split Hm/Hz into _x/_y suffixes, and loading two
+        strains kept only the intersection of their age grids (Dd2 20-44 h vs
+        NF54 21-47 h), yielding a 12-row hybrid of two strains with no error.
+        """
+        # Start from the Haemoglobin table; do not append to prior contents.
+        self.data = pd.DataFrame(self.hb, columns=['Hb', 'Hb:SEM'], index=self.time)
 
         # Add free haem to dataframe
         df_temp = pd.DataFrame(self.hm, columns=['Hm', 'Hm:SEM'], index=self.time)

@@ -60,7 +60,15 @@ class Model1(KineticsModel):
             return 0.0
         return self.const.k_fe2pp_ox * fe2 * self.const.conc_oxy
 
-    def _hz_rate(self):
+    def _hz_rate(self, t):
+        """Haemozoin formation rate (M/min).
+
+        Takes `t` even though the first-order law does not use it, so that
+        every model in the ladder shares one signature. Model 9a and its
+        descendants need `t` for the crystal-area factor; without a uniform
+        arity, any subclass inheriting a caller of the no-arg form raises
+        TypeError at integration time.
+        """
         fe3 = self._nonneg(self.initial_values['conc_fe3pp'])
         if fe3 <= 0.0:
             return 0.0
@@ -83,12 +91,12 @@ class Model1(KineticsModel):
         fe3 = self._nonneg(self.initial_values['conc_fe3pp'])
         remove = (
             self.const.k_fe3pp_red * fe3 * self.const.conc_supoxy
-        ) + self._hz_rate()
+        ) + self._hz_rate(t)
         return self._ox_rate() - remove + self._dilution(t, fe3)
 
     def _d_hz(self, t):
         hz = self._nonneg(self.initial_values['conc_hz'])
-        return self._hz_rate() + self._dilution(t, hz)
+        return self._hz_rate(t) + self._dilution(t, hz)
 
     def _set_initial_conc(self, init: List[float]):
         if len(init) == len(self.DV_SPECIES):

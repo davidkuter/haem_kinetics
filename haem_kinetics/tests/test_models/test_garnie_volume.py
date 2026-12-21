@@ -355,9 +355,10 @@ def test_model12a_hz_forms_from_aqueous_not_lipid():
     model = Model12a()
     model.initial_values['conc_fe3pp_aq'] = 0.0
     model.initial_values['conc_fe3pp_lip'] = 1e-3
-    assert model._hz_rate() == 0.0  # lipid pool is a buffer, not the substrate
+    t = 240.0
+    assert model._hz_rate(t) == 0.0  # lipid pool is a buffer, not the substrate
     model.initial_values['conc_fe3pp_aq'] = 2e-6
-    assert abs(model._hz_rate() - model.const.k_hz * 2e-6) < 1e-18
+    assert abs(model._hz_rate(t) - model.const.k_hz * 2e-6) < 1e-18
     # The lipid derivative carries no crystallisation sink (exchange only).
     model.initial_values['conc_fe3pp_lip'] = 0.0
     assert abs(model._d_fe3pp_lip(0.0) - model._exchange_rate()) < 1e-18

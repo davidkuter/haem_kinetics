@@ -38,7 +38,7 @@ class Model8(Model7):
         xtal = self._nonneg(self.initial_values['conc_fe3pp_xtal'])
         return self.const.k_xtal_exchange * (lip - xtal / self.const.K_xtal)
 
-    def _hz_rate(self):
+    def _hz_rate(self, t):
         xtal = self._nonneg(self.initial_values['conc_fe3pp_xtal'])
         if xtal <= 0.0:
             return 0.0
@@ -50,7 +50,7 @@ class Model8(Model7):
 
     def _d_fe3pp_xtal(self, t):
         xtal = self._nonneg(self.initial_values['conc_fe3pp_xtal'])
-        return self._lip_xtal_exchange() - self._hz_rate() + self._dilution(t, xtal)
+        return self._lip_xtal_exchange() - self._hz_rate(t) + self._dilution(t, xtal)
 
     def _set_initial_conc(self, init: List[float]):
         init = self._expand_init(list(init))

@@ -202,7 +202,8 @@ class KineticsModel:
         if n_axes == 2:
             axes = list(axes)
         font_size = 16
-        plt.rcParams.update({'font.size': font_size})
+        # Font sizes are set per-axes below; do not mutate the global
+        # plt.rcParams, which leaks styling into every later figure.
         fig.suptitle(title, fontsize=font_size + 8)
         x_range = range(int(self.time[-1]), int(self.time[0]), -5)
         for ax in axes:
@@ -243,7 +244,11 @@ class KineticsModel:
             axes[2].set_ylim(ymin, ymax)
             axes[2].legend(loc='upper left')
 
-        plt.savefig(save_file)
+        fig.savefig(save_file)
+        # Release the figure. Without this a batch run (examples/run.py plots
+        # 24 models) retains every 10x10 in figure for the life of the process
+        # and trips matplotlib's "More than 20 figures have been opened" warning.
+        plt.close(fig)
 
     def score_vs_experiment(
         self,

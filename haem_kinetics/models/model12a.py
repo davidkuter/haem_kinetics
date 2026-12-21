@@ -21,7 +21,7 @@ class Model12a(Model7):
     def __init__(self, model_name: str = 'Model 12a'):
         super().__init__(model_name=model_name)
 
-    def _hz_rate(self):
+    def _hz_rate(self, t):
         aq = self._nonneg(self.initial_values['conc_fe3pp_aq'])
         if aq <= 0.0:
             return 0.0
@@ -31,7 +31,7 @@ class Model12a(Model7):
         aq = self._nonneg(self.initial_values['conc_fe3pp_aq'])
         remove = (
             self.const.k_fe3pp_red * aq * self.const.conc_supoxy
-        ) + self._exchange_rate() + self._hz_rate()
+        ) + self._exchange_rate() + self._hz_rate(t)
         return self._ox_rate() - remove + self._dilution(t, aq)
 
     def _d_fe3pp_lip(self, t):

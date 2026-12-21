@@ -39,7 +39,7 @@ class Model7(Model6):
         lip = self._nonneg(self.initial_values['conc_fe3pp_lip'])
         return self.const.k_lipid_exchange * (aq - lip / self._k_eff)
 
-    def _hz_rate(self):
+    def _hz_rate(self, t):
         lip = self._nonneg(self.initial_values['conc_fe3pp_lip'])
         if lip <= 0.0:
             return 0.0
@@ -63,7 +63,7 @@ class Model7(Model6):
 
     def _d_fe3pp_lip(self, t):
         lip = self._nonneg(self.initial_values['conc_fe3pp_lip'])
-        return self._exchange_rate() - self._hz_rate() + self._dilution(t, lip)
+        return self._exchange_rate() - self._hz_rate(t) + self._dilution(t, lip)
 
     def _set_initial_conc(self, init: List[float]):
         init = self._expand_init(list(init))
