@@ -30,6 +30,7 @@ Detailed pages (with process schematics):
 | Model 14a / 14b | [docs/models/model14.md](docs/models/model14.md) |
 | Model 15a / 15b | [docs/models/model15.md](docs/models/model15.md) |
 | Model 16 | [docs/models/model16.md](docs/models/model16.md) |
+| Model 17 / 17b | [docs/models/model17.md](docs/models/model17.md) |
 | Model 99 (what-if) | [docs/models/model99.md](docs/models/model99.md) |
 | Legacy 2–6 | [docs/models/legacy/](docs/models/legacy/README.md) |
 

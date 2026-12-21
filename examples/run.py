@@ -23,6 +23,8 @@ from haem_kinetics.models.model14b import Model14b
 from haem_kinetics.models.model15a import Model15a
 from haem_kinetics.models.model15b import Model15b
 from haem_kinetics.models.model16 import Model16
+from haem_kinetics.models.model17 import Model17
+from haem_kinetics.models.model17b import Model17b
 from haem_kinetics.models.model99 import Model99
 from haem_kinetics.models.degradation import Degradation
 
@@ -58,6 +60,8 @@ runs = [
     ('examples/model15a.png', Model15a, [0.018, 0.0, 0.0, 0.36], {}),
     ('examples/model15b.png', Model15b, [0.018, 0.0, 0.0, 0.36], {}),
     ('examples/model16.png', Model16, [0.018, 0.0, 0.0, 0.36], {}),
+    ('examples/model17.png', Model17, [0.018, 0.0, 0.0, 0.36], {}),
+    ('examples/model17b.png', Model17b, [0.018, 0.0, 0.0, 0.36], {}),
     ('examples/model99.png', Model99, [0.018, 0.0, 0.0, 0.36], {}),
     ('examples/degradation.png', Degradation, [0.018, 0.0], {}),
 ]

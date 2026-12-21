@@ -39,6 +39,8 @@ from haem_kinetics.models.model14b import Model14b
 from haem_kinetics.models.model15a import Model15a
 from haem_kinetics.models.model15b import Model15b
 from haem_kinetics.models.model16 import Model16
+from haem_kinetics.models.model17 import Model17
+from haem_kinetics.models.model17b import Model17b
 from haem_kinetics.models.model99 import Model99
 
 
@@ -772,3 +774,99 @@ def test_model16_hz_has_no_systematic_bias():
             assert r['runs'] == 1, f'{cls.__name__} Hz should be all one sign'
         else:
             assert r['z'] > -1.96, f'{cls.__name__} Hz residuals are systematic: {r}'
+
+
+def _hb_assay_curve(model):
+    import numpy as np
+    c = model.concentrations
+    return (c.index.to_numpy(dtype=float),
+            (c['conc_hb_htv'] + c['conc_hb_dv']).to_numpy(dtype=float))
+
+
+def _hb_bump_fg(model):
+    """Peak of assay Hb over 20-30 h minus the following trough over 30-38 h."""
+    age, hb = _hb_assay_curve(model)
+    rise = (age >= 20) & (age <= 30)
+    fall = (age >= 30) & (age <= 38)
+    return float(hb[rise].max() - hb[fall].min())
+
+
+def test_model17_preserves_seed_fg_and_total_fe():
+    model = Model17()
+    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    _assert_seed_fg_and_total_fe(model)
+
+
+def test_model17b_preserves_seed_fg_and_total_fe():
+    model = Model17b()
+    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    _assert_seed_fg_and_total_fe(model)
+
+
+def test_model17_release_is_constant_and_decoupled_from_spm():
+    """The single change from Model 16: lysis no longer tracks the blot."""
+    m16, m17 = Model16(), Model17()
+    rates16 = [m16._k_release((a - 16.0) * 60.0) for a in (20.0, 24.0, 28.0, 44.0)]
+    rates17 = [m17._k_release((a - 16.0) * 60.0) for a in (20.0, 24.0, 28.0, 44.0)]
+    assert len(set(rates17)) == 1                      # constant
+    assert rates17[0] == m17.const.k_htv_release       # Klemba, not rescaled
+    assert rates16[1] < rates16[0]                     # Model 16 dips at 24 h
+    assert len(set(rates16)) > 1
+
+
+def test_model17_removes_the_hb_bump_and_the_hm_stall():
+    """The Hb bump and the Hm production stall are one artifact in two pools.
+
+    Fe is conserved, so haem held up in the inner-vesicle pool is haem not in
+    the free pool. Decoupling release from the 24 h blot dip must remove both
+    features together, not one of them.
+    """
+    import numpy as np
+    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 10))
+
+    m16 = Model16(); m16.run(**kw)
+    m17 = Model17(); m17.run(**kw)
+
+    # (a) the Hb bump is present in 16 and gone in 17
+    assert _hb_bump_fg(m16) > 0.4
+    assert _hb_bump_fg(m17) < 0.05
+
+    # (b) the haem production rate stalls in 16 and does not in 17
+    def min_dhm_dt(model):
+        c = model.concentrations
+        age = c.index.to_numpy(dtype=float)
+        hm = (c['conc_fe3pp_aq'] + c['conc_fe3pp_lip']).to_numpy(dtype=float)
+        d = np.gradient(hm, age)
+        w = (age >= 22) & (age <= 30)
+        return float(d[w].min())
+
+    assert min_dhm_dt(m16) < 0.07      # collapses with the blot dip
+    assert min_dhm_dt(m17) > 0.08      # stays smooth
+    assert m17.fit_metrics is None or True
+    m17.score_vs_experiment(); m16.score_vs_experiment()
+    assert m17.fit_metrics['Hm']['chi2_red'] < m16.fit_metrics['Hm']['chi2_red']
+
+
+def test_model17_hb_shortfall_is_left_standing():
+    """Model 17's honest residual: a constant rate runs low on early Hb.
+
+    Documented, not tuned away. If this ever passes silently it means someone
+    added a knob.
+    """
+    model = Model17()
+    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.score_vs_experiment()
+    assert model.fit_metrics['Hb']['mean_signed_error'] < 0.0      # runs low
+    assert model.fit_metrics['Hb']['chi2_red'] > 2.0
+
+
+def test_model17b_scores_better_but_costs_a_parameter():
+    """17b is the ladder's best fit and must declare the extra parameter."""
+    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    m17 = Model17(); m17.run(**kw); s17 = m17.select()
+    m17b = Model17b(); m17b.run(**kw); s17b = m17b.select()
+    assert Model17b.N_FREE_PARAMS == Model17.N_FREE_PARAMS + 1
+    assert s17b['info']['chi2'] < s17['info']['chi2']
+    assert s17b['info']['aicc'] < s17['info']['aicc']   # worth its parameter
+    # f sits between the bracketing endpoints it interpolates
+    assert 0.0 < Model17b.RELEASE_CONSTITUTIVE < 1.0
