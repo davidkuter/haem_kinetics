@@ -31,6 +31,9 @@ class Model13(Model12b):
     exactly Model 12b.
     """
 
+    # MCHC 36 g/dL; a threshold, not a shape parameter
+    N_FREE_PARAMS = 1
+
     # Upper end of the clinical MCHC reference range (g/dL); mean used elsewhere
     # is 34. MCV (vol_rbc = 90 fL) is unchanged, so MCH ≈ 32.4 pg (range 27–33).
     MCHC_G_PER_DL = 36.0

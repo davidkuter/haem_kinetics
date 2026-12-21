@@ -28,6 +28,9 @@ class Model14b(Model14a):
     exploration of the timescale, not a fitted knot.
     """
 
+    # MCHC + provisional lysis t-half 30 min
+    N_FREE_PARAMS = 2
+
     # Provisional inner-vesicle lysis half-life (min); Klemba's <20 min bounds
     # PM trafficking, treated here as separate from vesicle-membrane lysis.
     HTV_LYSIS_T_HALF_MIN = 30.0

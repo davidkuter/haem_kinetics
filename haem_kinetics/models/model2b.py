@@ -15,6 +15,9 @@ class Model2b(Model2a):
     a_early, b_early, b_late are empirical (Dd2 DV Fe defaults).
     """
 
+    # a_early, b_early, b_late (a_late from continuity)
+    N_FREE_PARAMS = 3
+
     def __init__(
         self,
         model_name: str = 'Model 2b',

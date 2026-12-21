@@ -4,6 +4,7 @@ import math
 import pandas as pd
 
 from haem_kinetics.components.constants import Constants
+from haem_kinetics.components.experimental_data import ExperimentalData
 from haem_kinetics.models.helpers import (
     garnie_dd2_vol_dv_fl,
     garnie_dd2_vol_dv_L,
@@ -37,6 +38,7 @@ from haem_kinetics.models.model14a import Model14a
 from haem_kinetics.models.model14b import Model14b
 from haem_kinetics.models.model15a import Model15a
 from haem_kinetics.models.model15b import Model15b
+from haem_kinetics.models.model16 import Model16
 from haem_kinetics.models.model99 import Model99
 
 
@@ -672,3 +674,101 @@ def test_pm_percent_knots_match_figshare_xlsx():
         assert abs(a - b) < 1e-4
     for a, b in zip(pmiv, _GARNIE_PM_IV_PERCENT):
         assert abs(a - b) < 1e-4
+
+
+def test_model16_preserves_seed_fg_and_total_fe():
+    model = Model16()
+    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    _assert_seed_fg_and_total_fe(model)
+    assert 'conc_fe3pp_aq' in model.concentrations.columns
+
+
+def test_model16_uptake_is_garnie_calibrated_exponential():
+    """A, B must stay the least-squares fit to the Garnie Dd2 DV inventory.
+
+    Traceability guard, like test_pm_percent_knots_match_figshare_xlsx: if the
+    experimental table is edited, these constants must be refitted, not left to
+    drift into unsourced numbers.
+    """
+    import numpy as np
+    exp = ExperimentalData()
+    exp.no_drug_dd2()
+    total = (exp.data['Hb'] + exp.data['Hm'] + exp.data['Hz']).to_numpy(dtype=float)
+    t_min = exp.data.index.to_numpy(dtype=float) * 60.0
+    design = np.vstack([np.ones_like(t_min), t_min]).T
+    coef, *_ = np.linalg.lstsq(design, np.log(total), rcond=None)
+    a_fit, b_fit = float(np.exp(coef[0])), float(coef[1])
+    assert abs(Model16.UPTAKE_A_FG - a_fit) < 1e-3, (Model16.UPTAKE_A_FG, a_fit)
+    assert abs(Model16.UPTAKE_B_PER_MIN - b_fit) < 1e-8, (Model16.UPTAKE_B_PER_MIN, b_fit)
+    # Distinct from Myburgh's own calibration, which over-delivers on Dd2.
+    assert Model16.UPTAKE_A_FG < Model12b.UPTAKE_A_FG
+    assert Model16.UPTAKE_B_PER_MIN > Model12b.UPTAKE_B_PER_MIN
+
+
+def test_model16_uptake_is_independent_of_remaining_host():
+    """The single change from 12a: delivery is absolute, not first-order in host.
+
+    Same rate for a full and a nearly-spent host; zero only when truly spent.
+    """
+    model = Model16()
+    t = 600.0
+    rates = []
+    for host in (0.02, 0.001):
+        model.initial_values[model.HOST_KEY] = host
+        rates.append(model._uptake_dv(t))
+    assert abs(rates[0] - rates[1]) < 1e-18
+    assert rates[0] > 0.0
+    model.initial_values[model.HOST_KEY] = 0.0
+    assert model._uptake_dv(t) == 0.0
+
+
+def test_model16_late_hm_rises_and_host_survives():
+    """The artifact Model 16 exists to remove.
+
+    Model 12a's Hm turns over near 39 h because f_exp x remaining-host tapers;
+    Garnie's Hm rises 5.17 -> 5.83 over 41 -> 44 h. Model 16 must rise, and must
+    do so on the plain mean-cell budget without exhausting the host (so no
+    Model 13 MCHC raise is needed).
+    """
+    import numpy as np
+    exp = ExperimentalData()
+    exp.no_drug_dd2()
+    ages = exp.data.index.to_numpy(dtype=float)
+
+    def late_hm(model):
+        s = (model.concentrations['conc_fe3pp_aq']
+             + model.concentrations['conc_fe3pp_lip']).sort_index()
+        v = np.interp(ages, s.index.to_numpy(dtype=float), s.to_numpy(dtype=float))
+        return v[-2], v[-1]
+
+    m16 = Model16()
+    m16.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    a, b = late_hm(m16)
+    assert b > a, f'Model 16 late Hm must rise, got {a:.2f} -> {b:.2f}'
+
+    m12a = Model12a()
+    m12a.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    c, d = late_hm(m12a)
+    assert d < c, 'Model 12a is expected to fall late; the contrast is the point'
+
+    host = float(m16.concentrations['conc_hb_rbc'].iloc[-1])
+    assert host > 1.0, f'host should survive on the mean-cell budget, got {host:.2f} fg'
+
+
+def test_model16_hz_has_no_systematic_bias():
+    """Myburgh-calibrated uptake puts all nine Hz residuals on one sign.
+
+    Garnie-calibrated uptake must not. This is the defect runs_test exists to
+    catch and that chi2_red cannot see (Hz SEMs are ~30% of the values).
+    """
+    from haem_kinetics.components.fit_metrics import runs_test
+    for cls, expect_systematic in ((Model12b, True), (Model16, False)):
+        model = cls()
+        model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+        resid = model.residuals()
+        hz = resid[resid['series'] == 'Hz'].sort_values('age_h')['resid']
+        r = runs_test(hz)
+        if expect_systematic:
+            assert r['runs'] == 1, f'{cls.__name__} Hz should be all one sign'
+        else:
+            assert r['z'] > -1.96, f'{cls.__name__} Hz residuals are systematic: {r}'

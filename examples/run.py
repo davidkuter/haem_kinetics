@@ -22,6 +22,7 @@ from haem_kinetics.models.model14a import Model14a
 from haem_kinetics.models.model14b import Model14b
 from haem_kinetics.models.model15a import Model15a
 from haem_kinetics.models.model15b import Model15b
+from haem_kinetics.models.model16 import Model16
 from haem_kinetics.models.model99 import Model99
 from haem_kinetics.models.degradation import Degradation
 
@@ -56,6 +57,7 @@ runs = [
     ('examples/model14b.png', Model14b, [0.018, 0.0, 0.0, 0.36], {}),
     ('examples/model15a.png', Model15a, [0.018, 0.0, 0.0, 0.36], {}),
     ('examples/model15b.png', Model15b, [0.018, 0.0, 0.0, 0.36], {}),
+    ('examples/model16.png', Model16, [0.018, 0.0, 0.0, 0.36], {}),
     ('examples/model99.png', Model99, [0.018, 0.0, 0.0, 0.36], {}),
     ('examples/degradation.png', Degradation, [0.018, 0.0], {}),
 ]
@@ -79,6 +81,8 @@ for plot_name, cls, init, extra in runs:
     if has_hm and 'conc_hz' in model.concentrations.columns:
         model.score_vs_experiment()
         print(model.format_fit_metrics())
+        model.select()
+        print(model.format_selection())
     else:
         print('  fit metrics skipped (sandbox / incomplete speciation)')
 

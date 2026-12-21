@@ -10,6 +10,9 @@ class Model2a(Model1):
     bookkeeping). Single Fe(III) pool; no lipid φ. f_exp is not V_DV(t).
     """
 
+    # f_exp a, b fitted to cumulative Garnie DV Fe
+    N_FREE_PARAMS = 2
+
     def __init__(self, model_name: str = 'Model 2a'):
         super().__init__(model_name=model_name)
 

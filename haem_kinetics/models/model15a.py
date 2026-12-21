@@ -30,6 +30,9 @@ class Model15a(Model13):
     would force f = 1 and collapse to Model 14a's constant rate.
     """
 
+    # MCHC + constitutive release fraction f
+    N_FREE_PARAMS = 2
+
     # Constitutive fraction of k_Klemba that does not scale with the PM blot.
     RELEASE_CONSTITUTIVE = 0.5
 

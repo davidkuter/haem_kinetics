@@ -15,6 +15,9 @@ class Model1(KineticsModel):
     fg = C·V), not this model's mechanistic change.
     """
 
+    # k_hb_trans, set to reach ~100 fg DV Hb at 45 h
+    N_FREE_PARAMS = 1
+
     DV_SPECIES = ['conc_hb_dv', 'conc_fe2pp', 'conc_fe3pp', 'conc_hz']
 
     def __init__(self, model_name: str = 'Model 1'):

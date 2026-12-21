@@ -37,6 +37,9 @@ class Model99(Model9a):
     is inherited from Model 9a.
     """
 
+    # f_exp 3 + fitted k_release scale + fitted K_xtal
+    N_FREE_PARAMS = 5
+
     def __init__(self, model_name: str = 'Model 99'):
         super().__init__(model_name=model_name)
         k_klemba = math.log(2) / 20.0

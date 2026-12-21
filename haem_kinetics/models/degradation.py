@@ -15,6 +15,9 @@ class Degradation(KineticsModel):
     as Models 1–3). The Hb ODE still omits digestion — diagnostic, not closed Fe.
     """
 
+    # f_exp a, b
+    N_FREE_PARAMS = 2
+
     DV_SPECIES = ['conc_hb_dv', 'conc_fe2pp']
 
     def __init__(self, model_name: str = 'Degradation'):

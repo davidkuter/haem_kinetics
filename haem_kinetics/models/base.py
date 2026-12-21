@@ -9,6 +9,9 @@ from haem_kinetics.components.experimental_data import ExperimentalData
 from haem_kinetics.components.fit_metrics import (
     SKIP_TOTAL,
     format_fit_metrics,
+    format_model_selection,
+    model_selection,
+    residual_table,
     score_fractionation,
 )
 from haem_kinetics.models.helpers import variable_dv_volume_L
@@ -29,6 +32,12 @@ class KineticsModel:
 
     HOST_KEY = 'conc_hb_rbc'
     variable_dv_volume = True
+    # Parameters calibrated against the Garnie Dd2 scoring target, for AICc/BIC.
+    # Constants taken from an independent paper (PaxDB ppm, Banerjee kcat,
+    # Egan k_hz, Myburgh A/B) cost nothing: they were not tuned on this data.
+    # A rate or budget chosen by looking at these series costs one each.
+    # Override per model and say which parameters in the class docstring.
+    N_FREE_PARAMS = 0
     DV_SPECIES: List[str] = []
     # Species stored as moles/cell encoded as M at V_ref (1 fL). Not diluted by
     # dV_lumen/dt and converted to fg with V_ref, not Garnie lumen volume.
@@ -266,6 +275,50 @@ class KineticsModel:
         if not self.fit_metrics:
             return ''
         return format_fit_metrics(self.fit_metrics)
+
+    def _scoring_species_map(self) -> dict:
+        """Which model columns the assay's Hb / Hm / Hz correspond to.
+
+        Mirrors what each model's score_vs_experiment() passes. Overridden
+        where the assay series is a sum (e.g. Hb = HTV + lumen).
+        """
+        cols = self.concentrations.columns
+        hb = 'conc_hb_assay' if 'conc_hb_assay' in cols else 'conc_hb_dv'
+        hm = 'conc_fe3pp' if 'conc_fe3pp' in cols else 'conc_fe3pp_free'
+        return {'Hb': hb, 'Hm': hm, 'Hz': 'conc_hz'}
+
+    def _scoring_free_haem_cols(self) -> Optional[List[str]]:
+        cols = self.concentrations.columns
+        present = [c for c in ('conc_fe3pp_aq', 'conc_fe3pp_lip',
+                               'conc_fe3pp_xtal') if c in cols]
+        return present or None
+
+    def residuals(self, exp_data: Optional[ExperimentalData] = None) -> pd.DataFrame:
+        """Per-point residual table for the three independent series."""
+        data = exp_data if exp_data is not None else getattr(self, 'exp_data', None)
+        df = self.concentrations.copy()
+        if 'conc_hb_htv' in df.columns and 'conc_hb_assay' not in df.columns:
+            df['conc_hb_assay'] = df['conc_hb_htv'] + df['conc_hb_dv']
+        return residual_table(
+            df, data,
+            species_map=self._scoring_species_map(),
+            free_haem_cols=self._scoring_free_haem_cols(),
+        )
+
+    def select(self, exp_data: Optional[ExperimentalData] = None) -> dict:
+        """Model-selection report: AICc/BIC, runs and sign tests, early/late.
+
+        Uses only Hb, Hm and Hz: DV Fe is their sum and would double-count.
+        See fit_metrics.model_selection.
+        """
+        self.selection = model_selection(self.residuals(exp_data), self.N_FREE_PARAMS)
+        return self.selection
+
+    def format_selection(self) -> str:
+        report = getattr(self, 'selection', None)
+        if not report:
+            return ''
+        return format_model_selection(report)
 
     def _molar_to_fgcell(self, df: pd.DataFrame) -> pd.DataFrame:
         """DV M → fg/cell using V_DV(t) from the age index (host column excluded)."""

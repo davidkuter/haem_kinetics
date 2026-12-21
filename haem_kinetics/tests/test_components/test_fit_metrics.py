@@ -105,3 +105,80 @@ def test_hb_assay_map_differs_from_native_only():
     )
     assert m_sum['Hb']['rmse'] != m_nat['Hb']['rmse']
     assert abs(m_sum['DV_Fe']['rmse'] - m_nat['DV_Fe']['rmse']) < 1e-12
+
+
+# --- model-selection diagnostics -------------------------------------------
+
+def test_likelihood_series_excludes_dv_fe():
+    """DV Fe is Hb+Hm+Hz; counting it would weight the same tubes twice."""
+    from haem_kinetics.components.fit_metrics import LIKELIHOOD_SERIES
+    assert LIKELIHOOD_SERIES == ('Hb', 'Hm', 'Hz')
+    assert 'DV_Fe' not in LIKELIHOOD_SERIES
+
+
+def test_runs_test_detects_all_one_sign():
+    from haem_kinetics.components.fit_metrics import runs_test
+    r = runs_test([1.0, 2.0, 3.0, 4.0, 5.0])
+    assert r['runs'] == 1
+    assert r['z'] == float('-inf')     # structural failure, not scatter
+    assert r['n_pos'] == 5 and r['n_neg'] == 0
+
+
+def test_runs_test_alternating_is_not_systematic():
+    from haem_kinetics.components.fit_metrics import runs_test
+    r = runs_test([1.0, -1.0, 1.0, -1.0, 1.0, -1.0])
+    assert r['runs'] == 6
+    assert r['z'] > 0           # more runs than expected, not fewer
+    assert r['z'] > -1.96
+
+
+def test_runs_test_ignores_zeros_and_nans():
+    from haem_kinetics.components.fit_metrics import runs_test
+    r = runs_test([1.0, 0.0, -1.0, float('nan'), 1.0])
+    assert r['n_pos'] == 2 and r['n_neg'] == 1
+
+
+def test_sign_test_two_sided_binomial():
+    from haem_kinetics.components.fit_metrics import sign_test
+    assert sign_test([1.0] * 9)['p_value'] < 0.005      # 2 * 0.5**9
+    balanced = sign_test([1.0, -1.0, 1.0, -1.0])
+    assert balanced['p_value'] == 1.0
+
+
+def test_information_criteria_penalise_free_parameters():
+    import pandas as pd
+    from haem_kinetics.components.fit_metrics import information_criteria
+    resid = pd.DataFrame({'std_resid': [1.0] * 10})
+    a = information_criteria(resid, n_free_params=0)
+    b = information_criteria(resid, n_free_params=3)
+    assert a['chi2'] == b['chi2'] == 10.0
+    assert b['aicc'] > a['aicc']
+    assert b['bic'] > a['bic']
+    assert a['k'] == 0 and b['k'] == 3
+
+
+def test_early_late_split_partitions_by_age():
+    import pandas as pd
+    from haem_kinetics.components.fit_metrics import early_late_split
+    resid = pd.DataFrame({
+        'age_h': [20.0, 32.0, 35.0, 44.0],
+        'std_resid': [2.0, 2.0, 1.0, 1.0],
+    })
+    s = early_late_split(resid, split_age_h=32.0)
+    assert s['n_early'] == 2 and s['n_late'] == 2
+    assert s['chi2_early'] == 4.0 and s['chi2_late'] == 1.0
+
+
+def test_residual_table_and_model_selection_on_a_real_model():
+    from haem_kinetics.components.fit_metrics import LIKELIHOOD_SERIES
+    from haem_kinetics.models.model16 import Model16
+    model = Model16()
+    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    resid = model.residuals()
+    assert set(resid['series']) == set(LIKELIHOOD_SERIES)
+    assert len(resid) == 27                      # 9 ages x 3 series
+    report = model.select()
+    assert report['info']['n'] == 27
+    assert report['info']['k'] == Model16.N_FREE_PARAMS
+    assert set(report['runs']) == set(LIKELIHOOD_SERIES)
+    assert model.format_selection()

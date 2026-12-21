@@ -27,6 +27,9 @@ class Model12b(Model12a):
     boundary condition) and so has no cliff.
     """
 
+    # Myburgh A, B calibrated on his data, not Garnie
+    N_FREE_PARAMS = 0
+
     UPTAKE_A_FG = 13.1
     UPTAKE_B_PER_MIN = 8.3e-4
     PARASITE_T0_MIN = 16.0 * 60.0
