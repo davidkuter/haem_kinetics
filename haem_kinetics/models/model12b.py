@@ -29,7 +29,6 @@ class Model12b(Model12a):
 
     UPTAKE_A_FG = 13.1
     UPTAKE_B_PER_MIN = 8.3e-4
-    MW_FE_G_PER_MOL = 55.845
     PARASITE_T0_MIN = 16.0 * 60.0
 
     def __init__(self, model_name: str = 'Model 12b'):
@@ -44,6 +43,6 @@ class Model12b(Model12a):
         t_abs = t + self.PARASITE_T0_MIN
         mole_rate = (
             self.UPTAKE_A_FG * 1e-15 * self.UPTAKE_B_PER_MIN
-            * math.exp(self.UPTAKE_B_PER_MIN * t_abs) / self.MW_FE_G_PER_MOL
+            * math.exp(self.UPTAKE_B_PER_MIN * t_abs) / self.const.mw_fe
         )
         return mole_rate / self._vol_dv(t)

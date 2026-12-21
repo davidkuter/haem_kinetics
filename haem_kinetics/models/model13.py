@@ -42,7 +42,9 @@ class Model13(Model12b):
         # Keep the plotted budget and the mass-balance diagnostics consistent
         # with the larger host pool this model integrates.
         self.const.conc_hb_rbc = Constants.compute_conc_hb_rcb() * scale
-        self.const.total_fe_fg_cell = self.const.conc_hb_rbc * 90.0 * 55.85
+        self.const.total_fe_fg_cell = (
+            self.const.conc_hb_rbc * 90.0 * self.const.mw_fe
+        )
 
     def _full_hb_rbc_m(self) -> float:
         """Uninfected-RBC haem-equivalent concentration at upper-range MCHC."""

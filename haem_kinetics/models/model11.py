@@ -15,7 +15,24 @@ Mechanistic basis:
 - NLBs are lipid droplets that don't shrink with aqueous lumen (Jackson 2004)
 - Hz crystals are solid, excluded from pHrodo volume (Garnie 2025)
 - The aq↔lip exchange occurs at the NLB-water interface
+
+Second hypothesis tested here, and FALSIFIED — enzyme localisation:
+This model also asks whether protease concentration during lumen collapse
+matters, by holding [E] on max(V_DV(t), V_ref) instead of V_DV(t) (see
+_vol_for_enzyme). Measured: that floor engages below ~20.8 h and above
+~35.7 h — both ends of the 20-44 h scoring window — and suppresses [E] by
+~105x at 16 h and ~7.7x at 44.3 h. It changes the fg outputs by < 1e-4 fg,
+the same magnitude as Model 10's integrator noise against Model 9a.
+
+So enzyme abundance has NO leverage on this pathway: lumen Vmax >> uptake
+pins conc_hb_dv near zero whatever [E] does (the same effect the ladder
+already records as "standing DV Hb stayed collapsed through Model 4").
+The floor is retained as the evidence for that null, not as a tuning knob
+-- it cannot be, since it does nothing. Pinned by
+test_model11_enzyme_floor_engages_but_is_inert.
 """
+import pandas as pd
+
 from haem_kinetics.models.model9a import Model9a
 
 
@@ -29,41 +46,50 @@ class Model11(Model9a):
     """
 
     # NLB species use V_nlb instead of V_DV(t) - includes Fe3_aq since it
-    # rapidly equilibrates with the NLB phase
+    # rapidly equilibrates with the NLB phase.
     NLB_SPECIES = ['conc_fe3pp_aq', 'conc_fe3pp_lip', 'conc_fe3pp_xtal', 'conc_hz']
 
-    # For fg conversion: HTV and NLB species use V_ref
-    AMOUNT_SPECIES = [
-        'conc_hb_htv',       # inner-vesicle cargo (already amount in Model 5+)
-        'conc_fe3pp_aq',     # rapidly equilibrates with NLB
-        'conc_fe3pp_lip',    # NLB compartment
-        'conc_fe3pp_xtal',   # NLB compartment
-        'conc_hz',           # NLB compartment (solid)
-    ]
+    # For fg conversion: HTV (inner-vesicle cargo, amount-encoded from Model 5
+    # onward) plus the NLB compartment species, all on V_ref rather than the
+    # aqueous lumen. Derived from NLB_SPECIES so the two cannot drift apart.
+    AMOUNT_SPECIES = ['conc_hb_htv'] + NLB_SPECIES
 
     def __init__(self, model_name: str = 'Model 11'):
         super().__init__(model_name=model_name)
-        # NLB volume: constant, approximately 1 fL (same as V_ref)
+        # NLB compartment volume. 1 fL is a BOOKKEEPING REFERENCE (= V_ref),
+        # not a measured NLB volume: constants.vol_fract_lip = 0.016 puts the
+        # physical nanosphere volume near 0.016 * 3.7 = 0.059 fL at peak lumen,
+        # ~17x smaller. The choice is harmless here only because the dynamics
+        # are volume-invariant (see the module docstring); a model that claims
+        # a physical NLB volume must derive it from vol_fract_lip instead.
         self._vol_nlb = self.const.vol_dv  # 1e-15 L
-        # Minimum volume for enzyme concentration (cap how much [E] can rise)
-        # Set to 100% of V_ref (1 fL) — enzymes don't concentrate at all during collapse
-        # because they're membrane-associated, not freely soluble
+        # Floor on the volume used for enzyme concentration. This is the
+        # model's enzyme-localisation hypothesis, tested and falsified --
+        # see _vol_for_enzyme and the module docstring.
         self._vol_e_min = self.const.vol_dv  # 1 fL
 
     def _vol_for_enzyme(self, t: float) -> float:
-        """Effective volume for enzyme concentration, capped during collapse.
-        
-        Enzymes are membrane-associated; their effective concentration doesn't
-        rise as sharply as if they were freely soluble in the shrinking lumen.
+        """Volume carrying the protease amount: max(V_DV(t), V_ref).
+
+        Hypothesis under test: proteases are membrane-associated, so they do
+        not concentrate as the aqueous lumen collapses. Note the floor only
+        half-states that idea -- a strictly membrane-bound pool would sit at
+        n_E / V_ref at ALL times, whereas this lets the growing lumen dilute
+        it normally and only arrests the rise.
+
+        RESULT: inert. The floor is active below ~20.8 h and above ~35.7 h and
+        moves [E] by up to ~105x, yet every fg trajectory matches Model 9a to
+        < 1e-4 fg. Enzyme abundance has no leverage while lumen Vmax >> uptake
+        holds conc_hb_dv at ~0. Kept as the record of that null result.
         """
         v_dv = self._vol_dv(t)
         return max(v_dv, self._vol_e_min)
 
     def _enzyme_conc(self, enzyme: str, t: float) -> float:
-        """PaxDB enzyme amount with capped volume during collapse.
-        
-        Overrides base._enzyme_conc to use capped volume, preventing
-        excessive enzyme concentration during late-phase DV collapse.
+        """s_PM(t) * n_E / max(V_DV(t), V_ref) -- the falsified localisation test.
+
+        Same Garnie Fig. 3 amount schedule as Model 3; only the volume differs.
+        Measured to leave all outputs unchanged (see _vol_for_enzyme).
         """
         from haem_kinetics.models.helpers import garnie_pm_amount_scale
         v_eff = self._vol_for_enzyme(t)
@@ -146,7 +172,7 @@ class Model11(Model9a):
         t_min = (df.index.to_numpy(dtype=float) - 16.0) * 60.0
         vols = [self._vol_dv(float(t)) for t in t_min]
         vol_series = pd.Series(vols, index=df.index)
-        factor = (10 ** 15) * 55.85
+        factor = (10 ** 15) * self.const.mw_fe
         amount = set(self.AMOUNT_SPECIES)
         out = pd.DataFrame(index=df.index)
         for col in df.columns:
@@ -157,7 +183,3 @@ class Model11(Model9a):
             else:
                 out[col] = df[col] * vol_series * factor
         return out
-
-
-# Need pandas import for _concentrations_to_fgcell
-import pandas as pd

@@ -161,7 +161,7 @@ class KineticsModel:
         t_min = (df.index.to_numpy(dtype=float) - 16.0) * 60.0
         vols = [self._vol_dv(float(t)) for t in t_min]
         vol_series = pd.Series(vols, index=df.index)
-        factor = (10 ** 15) * 55.85
+        factor = (10 ** 15) * self.const.mw_fe
         amount = set(self.AMOUNT_SPECIES)
         out = pd.DataFrame(index=df.index)
         for col in df.columns:

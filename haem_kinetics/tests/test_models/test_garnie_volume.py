@@ -28,6 +28,7 @@ from haem_kinetics.models.model9a import Model9a
 from haem_kinetics.models.model9b import Model9b
 from haem_kinetics.models.model9c import Model9c
 from haem_kinetics.models.model10 import Model10
+from haem_kinetics.models.model11 import Model11
 from haem_kinetics.models.model12a import Model12a
 from haem_kinetics.models.model12b import Model12b
 from haem_kinetics.models.model12c import Model12c
@@ -68,7 +69,7 @@ def _assert_seed_fg_and_total_fe(model):
         'conc_fe3pp_xtal', 'conc_hz',
     ) if c in df.columns]
     start = float(df.iloc[0][hb_cols].sum())
-    assert abs(start - (0.018 + 0.36) * 55.85) < 0.05
+    assert abs(start - (0.018 + 0.36) * Constants().mw_fe) < 0.05
     tot = df[[c for c in df.columns
               if c.startswith('conc_') and c not in (
                   'conc_hb_assay', 'conc_hb_dv_obs', 'conc_fe3pp_free',
@@ -157,7 +158,7 @@ def test_model5_preserves_seed_fg_and_total_fe():
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_hb_htv' in model.concentrations.columns
     # Seed Hb is HTV cargo (~1 fg), not lumen native.
-    assert abs(float(model.concentrations['conc_hb_htv'].iloc[0]) - 0.018 * 55.85) < 0.05
+    assert abs(float(model.concentrations["conc_hb_htv"].iloc[0]) - 0.018 * Constants().mw_fe) < 0.05
     assert float(model.concentrations['conc_hb_dv'].iloc[0]) < 0.05
     assert 'conc_hb_globin' not in model.concentrations.columns
     assay = model.concentrations['conc_hb_htv'] + model.concentrations['conc_hb_dv']
@@ -291,6 +292,56 @@ def test_model10_amount_species_include_all_fe():
     assert 'conc_hb_dv' not in model.AMOUNT_SPECIES
 
 
+def test_model11_preserves_seed_fg_and_total_fe():
+    model = Model11()
+    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    _assert_seed_fg_and_total_fe(model)
+    assert 'conc_fe3pp_xtal' in model.concentrations.columns
+
+
+def test_model11_amount_species_derived_from_nlb_species():
+    """AMOUNT_SPECIES is HTV + the NLB compartment; the two must not drift."""
+    model = Model11()
+    assert model.AMOUNT_SPECIES == ['conc_hb_htv'] + model.NLB_SPECIES
+    # Fe(II) stays an aqueous lumen species in Model 11 (unlike Model 10)
+    assert 'conc_fe2pp' not in model.AMOUNT_SPECIES
+    assert 'conc_hb_dv' not in model.AMOUNT_SPECIES
+
+
+def test_model11_enzyme_floor_engages_but_is_inert():
+    """Model 11's enzyme-localisation hypothesis is a measured NULL result.
+
+    The max(V_DV(t), V_ref) floor perturbs [E] by ~100x at both ends of the
+    scoring window, yet every fg trajectory matches Model 9a. Enzyme abundance
+    has no leverage while lumen Vmax >> uptake pins conc_hb_dv at ~0.
+
+    This pins the negative result: if a future change made [E] matter, or
+    quietly removed the floor, one of these halves would fail.
+    """
+    m9, m11 = Model9a(), Model11()
+
+    # (a) the floor really does engage, hard, at both ends of 20-44 h
+    for age_h, lo, hi in ((16.0, 50.0, 200.0), (44.0, 3.0, 20.0)):
+        t_min = (age_h - 16.0) * 60.0
+        assert m11._vol_for_enzyme(t_min) > m11._vol_dv(t_min)
+        ratio = m9._enzyme_conc('plm_2', t_min) / m11._enzyme_conc('plm_2', t_min)
+        assert lo < ratio < hi, f'[E] ratio at {age_h} h was {ratio}'
+
+    # ... and is dormant mid-window, where the lumen exceeds V_ref
+    for age_h in (24.0, 32.0):
+        t_min = (age_h - 16.0) * 60.0
+        assert m11._vol_for_enzyme(t_min) == m11._vol_dv(t_min)
+        assert m11._enzyme_conc('plm_2', t_min) == m9._enzyme_conc('plm_2', t_min)
+
+    # (b) despite that, nothing downstream moves
+    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    m9.run(**kw)
+    m11.run(**kw)
+    for col in ('conc_hz', 'conc_fe3pp_xtal', 'conc_hb_dv'):
+        worst = float((m11.concentrations[col] - m9.concentrations[col]).abs().max())
+        assert worst < 1e-3, f'{col} moved by {worst} fg; the floor is no longer inert'
+
+
 def test_model12a_preserves_seed_fg_and_total_fe():
     model = Model12a()
     model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
@@ -318,7 +369,7 @@ def test_model12b_uptake_is_myburgh_exponential():
     t_abs = t + model.PARASITE_T0_MIN
     mole_rate = (
         model.UPTAKE_A_FG * 1e-15 * model.UPTAKE_B_PER_MIN
-        * math.exp(model.UPTAKE_B_PER_MIN * t_abs) / model.MW_FE_G_PER_MOL
+        * math.exp(model.UPTAKE_B_PER_MIN * t_abs) / model.const.mw_fe
     )
     expected = mole_rate / model._vol_dv(t)
     # Rate magnitude is independent of the remaining host (not f_exp × host)...
@@ -558,7 +609,7 @@ def test_htv_fg_uses_reference_volume_not_lumen():
         'conc_hb_rbc': [0.0, 0.0],
     }, index=idx)
     out = model._concentrations_to_fgcell(df)
-    factor = (10 ** 15) * 55.85
+    factor = (10 ** 15) * model.const.mw_fe
     v_ref = model.const.vol_dv
     expected_htv = c_htv * v_ref * factor
     assert abs(float(out['conc_hb_htv'].iloc[0]) - expected_htv) < 1e-9

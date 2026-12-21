@@ -8,6 +8,10 @@ class Constants:
         # Miscellaneous Constants
         # -------------------------------------------------------------------------------------
         self.avogadro = 6.022e23
+        # Standard atomic weight of iron (IUPAC). Single source for every
+        # mol -> fg Fe conversion: Constants.total_fe_fg_cell,
+        # KineticsModel._concentrations_to_fgcell, Model12b's uptake law.
+        self.mw_fe = 55.845  # g/mol
 
         # - Volumes
         self.vol_rbc = 90e-15  # Volume of RBC is 90 fL, reported here in L
@@ -19,7 +23,7 @@ class Constants:
         # - Other
         self.num_prots = 1.9e8  # Average number of proteins in a P.falciparum
         # Total Fe budget per infected RBC (~106 fg) for mass-balance diagnostics
-        self.total_fe_fg_cell = self.compute_conc_hb_rcb() * 90.0 * 55.85
+        self.total_fe_fg_cell = self.compute_conc_hb_rcb() * 90.0 * self.mw_fe
 
         # -------------------------------------------------------------------------------------
         # Concentrations
@@ -28,6 +32,16 @@ class Constants:
         self.conc_hb_rbc = self.compute_conc_hb_rcb()
         # - Concentration of oxygen [O2]
         #   From Prof. Egan: "Based on Hb saturation curve (30% at 3% O2)"
+        #   PROVISIONAL: the step from that statement to 1 mM is not recorded,
+        #   and 1 mM sits between the two quantities the phrase could mean —
+        #   dissolved O2 at 3% atmosphere is ~40 uM, Hb-bound O2 in a red cell
+        #   is ~5 mM. Needs the derivation written down or a direct citation.
+        #   Outputs are insensitive to it either way: v_ox = k_ox*[Fe2]*[O2]
+        #   gives a pseudo-first-order 193.8 min-1 (t1/2 ~ 0.2 s) at 1 mM and
+        #   still 7.8 min-1 (t1/2 ~ 5.4 min) at 40 uM, both fast against every
+        #   other timescale, so Fe(II) is effectively a pass-through pool.
+        #   (That near-instant oxidation is also the main source of stiffness
+        #   in these ODEs, which is why the solver default is BDF.)
         self.conc_oxy = 1e-3  # Molar
         # - Concentration of superoxide [O2-]
         #   We assume this to be 0 because of superoxide dismutase

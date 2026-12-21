@@ -31,7 +31,7 @@ Model 9a chemistry (crystal-area growth, sphere 2/3) with **amount encoding for 
 | `conc_fe3pp_xtal` | Lumen species (concentrated by collapse) | **Amount species** |
 | `conc_hz` | Lumen species (concentrated by collapse) | **Amount species** |
 | `v_hz` | `k_hz · [Fe3]_xtal · A_Hz` | Same rate law |
-| Late Hm / Hb | Dips at 39h (artificial concentration) | **Should stay elevated** |
+| Late Hm / Hb | Dips at 39h (artificial concentration) | *Predicted:* stays elevated — **falsified**, see [Known behaviour](#known-behaviour--issues) |
 
 **Not this step:**
 
@@ -116,7 +116,13 @@ All parameters unchanged from Model 9a. The change is volume treatment, not rate
 2. A genuine need for two-compartment volumes (V_aq shrinks, V_nlb constant) with explicit interfacial exchange
 3. Dynamic NLB number/size changes that affect crystallization capacity
 
-This model demonstrates that naively making species "amount-encoded" doesn't change the physics—a proper multi-compartment model is needed.
+**Outcome of those hypotheses (added after Models 11–13):**
+
+- **(2) tested and closed.** [Model 11](model11.md) built the explicit two-compartment model — aqueous lumen on `V_DV(t)`, NLB on a constant volume, ratio-scaled inter-compartment fluxes — and reproduced Model 9a's fg curves exactly. So the answer below ("a proper multi-compartment model is needed") turned out to be **wrong**: giving the compartments real volumes is correct bookkeeping but inert for mass. Model 11 additionally showed that protease concentration during collapse has no leverage either.
+- **(1) was the real lever.** The late Hm drain is the `f_exp × host` uptake tapering as the host depletes. [Model 12a](model12.md) and [Model 13](model13.md) address it on the uptake side; Model 13's non-tapering delivery gives a *rising* late Hm (5.66 fg at 44 h) against Garnie's 5.83.
+- **(3)** remains untested.
+
+This model demonstrates that naively making species "amount-encoded" doesn't change the physics. Model 11 then showed that the less naive version doesn't either — for first-order kinetics the lumen-collapse bookkeeping cancels whichever way it is encoded.
 
 ---
 
