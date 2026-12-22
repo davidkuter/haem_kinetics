@@ -114,7 +114,7 @@ Replace `f` with a **measured developmental clock for inner-vesicle lysis**, bou
 from haem_kinetics.models.model17 import Model17
 
 model = Model17()
-model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36],
           t_eval=range(0, 1700, 20), plot='examples/model17.png')
 model.score_vs_experiment()
 print(model.format_fit_metrics())

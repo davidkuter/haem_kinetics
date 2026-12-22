@@ -95,7 +95,7 @@ from haem_kinetics.models.model15a import Model15a  # or Model15b
 model = Model15a()
 model.run(
     t=[0, 1700],
-    init=[0.018, 0.0, 0.0, 0.36],
+    init=[0.0, 0.0, 0.0, 0.36],
     t_eval=range(0, 1700, 20),
     plot='examples/model15a.png',
 )

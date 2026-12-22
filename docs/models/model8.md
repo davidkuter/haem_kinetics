@@ -156,7 +156,7 @@ from haem_kinetics.models.model8 import Model8
 model = Model8()
 model.run(
     t=[0, 1700],
-    init=[0.018, 0.0, 0.0, 0.36],
+    init=[0.0, 0.0, 0.0, 0.36],
     t_eval=range(0, 1700, 20),
     plot='examples/model8.png',
 )

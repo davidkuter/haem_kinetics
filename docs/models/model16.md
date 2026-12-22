@@ -184,7 +184,7 @@ from haem_kinetics.models.model16 import Model16
 model = Model16()
 model.run(
     t=[0, 1700],
-    init=[0.018, 0.0, 0.0, 0.36],
+    init=[0.0, 0.0, 0.0, 0.36],
     t_eval=range(0, 1700, 20),
     plot='examples/model16.png',
 )

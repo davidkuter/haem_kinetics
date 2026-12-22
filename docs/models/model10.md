@@ -149,7 +149,7 @@ from haem_kinetics.models.model10 import Model10
 model = Model10()
 model.run(
     t=[0, 1700],
-    init=[0.018, 0.0, 0.0, 0.36],
+    init=[0.0, 0.0, 0.0, 0.36],
     t_eval=range(0, 1700, 20),
     plot='examples/model10.png',
 )

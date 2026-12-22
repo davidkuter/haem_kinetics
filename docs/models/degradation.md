@@ -121,7 +121,7 @@ from haem_kinetics.models.degradation import Degradation
 
 Degradation().run(
     t=[0, 1700],
-    init=[0.018, 0.0],
+    init=[0.0, 0.0],
     t_eval=range(0, 1700, 20),
     plot='examples/degradation.png',
     method='BDF',

@@ -42,7 +42,7 @@ MODELS = [
     ('Model 19', Model19),
 ]
 
-KW = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+KW = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
 
 
 def score(cls):

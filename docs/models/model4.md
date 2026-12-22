@@ -171,7 +171,7 @@ for cls, plot in ((Model4a, 'examples/model4a.png'), (Model4b, 'examples/model4b
     model = cls()
     model.run(
         t=[0, 1700],
-        init=[0.018, 0.0, 0.0, 0.36],
+        init=[0.0, 0.0, 0.0, 0.36],
         t_eval=range(0, 1700, 20),
         plot=plot,
     )

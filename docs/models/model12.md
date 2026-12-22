@@ -151,7 +151,7 @@ from haem_kinetics.models.model12a import Model12a  # or Model12b / Model12c
 model = Model12a()
 model.run(
     t=[0, 1700],
-    init=[0.018, 0.0, 0.0, 0.36],
+    init=[0.0, 0.0, 0.0, 0.36],
     t_eval=range(0, 1700, 20),
     plot='examples/model12a.png',
 )

@@ -110,7 +110,7 @@ Model 2a’s `f_exp` is a provisional first-order remaining-host clock with `a`,
 
 Scores are **diagnostics**, not an objective to minimize with extra terms. A ladder step counts as an improvement only if the change is mechanistic **and** the relevant series move toward the assay.
 
-**Protocol:** `t = [0, 1700]` min from 16 h, `t_eval` step 20 min, init `[0.018, 0, 0, 0.36]`. Model interpolated onto Dd2 ages 20–44 h (`n` = 9). Hm is scored as `conc_fe3pp` (Models 1–6), aq + lip (Model 7), or aq + lip + xtal (Models 8–99). Model 4a scores assay Hb as native + globin; Models 5–99 as inner-vesicle + lumen Hb. Init Hb seeds the inner-vesicle pool in Models 5–99. What the tubes measure: [garnie_fractionation.md](garnie_fractionation.md).
+**Protocol:** `t = [0, 1700]` min from 16 h, `t_eval` step 20 min, init `[0, 0, 0, 0.36]`. Model interpolated onto Dd2 ages 20–44 h (`n` = 9). Hm is scored as `conc_fe3pp` (Models 1–6), aq + lip (Model 7), or aq + lip + xtal (Models 8–99). Model 4a scores assay Hb as native + globin; Models 5–99 as inner-vesicle + lumen Hb. Haemoglobin is seeded at **zero** and the pool is built entirely by delivery; the former 0.018 M (1.005 fg) vesicle seed was unsourced and strain-blind, and was removed (see [unifying_both_strains.md](unifying_both_strains.md)). What the tubes measure: [garnie_fractionation.md](garnie_fractionation.md).
 
 | Symbol | Definition |
 |--------|------------|
@@ -193,7 +193,7 @@ flowchart LR
 - Consumption rates are zero when their substrate is ≤ 0 (domain of the physical rate law). BDF defaults to `rtol=1e-8`, `atol=1e-12` so the **stated** ODEs are integrated accurately — not a change to the chemistry.
 - Total Fe must stay ≈ **106 fg/cell** without clipping. Negatives or drift mean investigate the model or the solve.
 - Integration defaults to SciPy **`BDF`**.
-- Lumen DV species are integrated in **M at variable `V_DV(t)`** (`variable_dv_volume`) and converted to fg/cell as `C·V_DV(t)`. `constants.vol_dv = 1 fL` is the **reference** volume for the init API and PaxDB amount `n_E = [E]_1fL · 1 fL`. Init `[0.018, 0, 0, 0.36]` stays 1 fL-reference M so the fg seed is unchanged; `run()` rescales lumen species to true M at `V(t=0)`. Model 5–99 inner-vesicle cargo (`conc_hb_htv`) is an **amount** (`AMOUNT_SPECIES`): inside the DV but not pHrodo aqueous lumen, encoded as M at `V_ref`, not diluted by `dV_DV/dt`, converted as `C·V_ref`. The current lumen schedule is Garnie Dd2 (`variable_dv_volume_L`).
+- Lumen DV species are integrated in **M at variable `V_DV(t)`** (`variable_dv_volume`) and converted to fg/cell as `C·V_DV(t)`. `constants.vol_dv = 1 fL` is the **reference** volume for the init API and PaxDB amount `n_E = [E]_1fL · 1 fL`. Init `[0, 0, 0, 0.36]` stays 1 fL-reference M so the fg seed is unchanged; `run()` rescales lumen species to true M at `V(t=0)`. Model 5–99 inner-vesicle cargo (`conc_hb_htv`) is an **amount** (`AMOUNT_SPECIES`): inside the DV but not pHrodo aqueous lumen, encoded as M at `V_ref`, not diluted by `dV_DV/dt`, converted as `C·V_ref`. The current lumen schedule is Garnie Dd2 (`variable_dv_volume_L`).
 - `[O2−]` = 0 (SOD) → Fe(III) reduction is off.
 - Parameters: [`haem_kinetics/components/constants.py`](../haem_kinetics/components/constants.py)
 - Experiment tables: [`experimental_data.py`](../haem_kinetics/components/experimental_data.py) ([garnie_fractionation.md](garnie_fractionation.md))
@@ -297,7 +297,7 @@ from haem_kinetics.models.model3 import Model3
 model = Model3()
 model.run(
     t=[0, 1700],
-    init=[0.018, 0.0, 0.0, 0.36],
+    init=[0.0, 0.0, 0.0, 0.36],
     t_eval=range(0, 1700, 20),
     plot='examples/model3.png',
 )
@@ -333,15 +333,15 @@ Legacy imports: `from haem_kinetics.models.legacy import LegacyModel3` (etc.).
 
 | | Dd2 χ² | k | AICc | Dd2 Hb/Hm/Hz χ²_red | NF54 χ² | k | AICc | NF54 Hb/Hm/Hz χ²_red |
 |---|---|---|---|---|---|---|---|---|
-| Model 7 | 262.8 | 3 | 269.8 | 1.78 / 26.79 / 0.62 | 11976.7 | 3 | 11984.1 | 1577.08 / 132.72 / 1.17 |
-| Model 12a | 33.6 | 3 | 40.7 | 1.78 / 1.44 / 0.51 | 11167.6 | 3 | 11175.0 | 1577.08 / 16.10 / 2.19 |
-| Model 12b | 96.2 | 0 | 96.2 | 7.65 / 1.34 / 1.70 | 20339.7 | 0 | 20339.7 | 2894.25 / 10.36 / 1.05 |
-| Model 13 | 91.4 | 1 | 93.6 | 7.35 / 1.11 / 1.70 | 20339.7 | 1 | 20341.9 | 2894.25 / 10.36 / 1.05 |
-| Model 16 | 38.9 | 2 | 43.4 | 2.85 / 0.68 / 0.79 | 20339.7 | 2 | 20344.3 | 2894.25 / 10.36 / 1.05 |
-| Model 17 | 54.4 | 2 | 58.9 | 4.59 / 0.48 / 0.97 | 3590.6 | 2 | 3595.3 | 501.59 / 10.33 / 1.02 |
-| Model 17b | 26.2 | 3 | 33.3 | 1.51 / 0.50 / 0.90 | 7200.4 | 3 | 7207.9 | 1017.42 / 10.21 / 1.00 |
-| Model 18 | 22.6 | 3 | 29.7 | 1.15 / 0.47 / 0.89 | 9091.7 | 3 | 9099.1 | 1288.92 / 8.81 / 1.08 |
-| Model 19 | 18.8 | 3 | 25.9 | 0.74 / 0.46 / 0.88 | 109.0 | 3 | 116.4 | 5.76 / 8.69 / 1.11 |
+| Model 7 | 262.2 | 3 | 269.2 | 1.86 / 26.72 / 0.55 | 12220.7 | 3 | 12228.1 | 1611.99 / 132.41 / 1.41 |
+| Model 12a | 35.8 | 3 | 42.9 | 1.86 / 1.59 / 0.54 | 11413.6 | 3 | 11421.0 | 1611.99 / 15.74 / 2.77 |
+| Model 12b | 88.0 | 0 | 88.0 | 7.22 / 1.17 / 1.38 | 20338.3 | 0 | 20338.3 | 2893.44 / 10.56 / 1.46 |
+| Model 13 | 87.0 | 1 | 89.2 | 7.20 / 1.09 / 1.38 | 20338.3 | 1 | 20340.5 | 2893.44 / 10.56 / 1.46 |
+| Model 16 | 38.7 | 2 | 43.2 | 2.77 / 0.81 / 0.72 | 20338.3 | 2 | 20342.9 | 2893.44 / 10.56 / 1.46 |
+| Model 17 | 53.3 | 2 | 57.8 | 4.59 / 0.50 / 0.83 | 3592.0 | 2 | 3596.6 | 501.59 / 10.40 / 1.15 |
+| Model 17b | 25.5 | 3 | 32.6 | 1.51 / 0.54 / 0.79 | 7202.4 | 3 | 7209.8 | 1017.40 / 10.31 / 1.21 |
+| Model 18 | 22.1 | 3 | 29.1 | 1.11 / 0.56 / 0.78 | 9089.8 | 3 | 9097.2 | 1288.17 / 9.02 / 1.34 |
+| Model 19 | 18.4 | 3 | 25.5 | 0.73 / 0.54 / 0.78 | 108.6 | 3 | 116.0 | 5.76 / 8.74 / 1.02 |
 
 Dd2 is scored on 27 points (9 ages × 3 series), NF54 on 21 (7 ages).
 Each strain is scored against its own measured fractionation table,

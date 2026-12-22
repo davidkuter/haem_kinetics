@@ -390,7 +390,7 @@ early-phase release clock is addressed by Models 18 and 19.
 
 ```python
 model = Model16()
-model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
 model.score_vs_experiment()
 print(model.format_fit_metrics())   # RMSE / MAE / signed / chi2_red
 model.select()

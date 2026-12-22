@@ -77,7 +77,7 @@ from haem_kinetics.models.model14a import Model14a  # or Model14b
 model = Model14a()
 model.run(
     t=[0, 1700],
-    init=[0.018, 0.0, 0.0, 0.36],
+    init=[0.0, 0.0, 0.0, 0.36],
     t_eval=range(0, 1700, 20),
     plot='examples/model14a.png',
 )

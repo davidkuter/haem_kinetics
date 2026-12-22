@@ -112,7 +112,7 @@ Protocol: [models.md](../models.md#fit-vs-garnie-dd2-tracking). Both scored the 
 from haem_kinetics.models.model2 import Model2a
 from haem_kinetics.models.model2b import Model2b
 
-kwargs = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+kwargs = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
 Model2a().run(**kwargs, plot='examples/model2a.png')
 Model2b().run(**kwargs, plot='examples/model2b.png')
 ```

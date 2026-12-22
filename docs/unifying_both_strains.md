@@ -207,19 +207,30 @@ nothing tested so far has both.
 Found while pushing the clock. Both are upstream of `k_release`, and because
 `k_required ≈ v_up/H`, **every lysis conclusion on this page inherits them.**
 
-**1. The haemoglobin seed is undocumented and strain-blind.** The ladder seeds
-`init = [0.018, 0, 0, 0.36]`; the Hz term is traceable (0.36 M ≈ the 20 fg
-`n_Hz_start`), but the 0.018 M ≈ **1.005 fg** of vesicle haemoglobin has no
-stated source anywhere in the docs or code — it is carried from Model 1. It is
-also the same for both strains, which suits Dd2 (measured 1.215 fg at 20 h) and
-not NF54 (0.323 fg), so NF54 must shed 68 % of its seed in the 4 h lead-in.
+**1. The haemoglobin seed was undocumented and strain-blind — now removed.**
+The ladder seeded `init = [0.018, 0, 0, 0.36]`; the Hz term is traceable
+(0.36 M ≈ the 20 fg `n_Hz_start`), but the 0.018 M ≈ **1.005 fg** of vesicle
+haemoglobin had no stated source anywhere in the docs or code — it was carried
+from Model 1. It was also identical for both strains, which suits Dd2 (measured
+1.215 fg at 20 h) and not NF54 (0.323 fg), so NF54 had to shed 68 % of its seed
+during the 16 → 20 h lead-in.
 
-It is, however, **numerically inert**: removing it entirely gives Dd2 χ² 18.4
-(from 18.8) and NF54 108.6 (from 109.0), with NF54's fitted capacity unchanged
-at 6.77. The 16 → 20 h lead-in washes out the initial condition before the first
-scored point. Worth setting to zero as a provenance fix — it deletes an
-unsourced parameter and slightly improves both strains — but it is not the cause
-of NF54's Hb error.
+It was **numerically inert**, because that lead-in washes out the initial
+condition before the first scored point: every model improves slightly and none
+materially.
+
+| | Dd2, seeded | Dd2, zero | NF54, seeded | NF54, zero |
+|---|---|---|---|---|
+| Model 16 | 38.9 | 38.7 | 20339.7 | 20338.3 |
+| Model 17b | 26.2 | 25.5 | 7203 | 7202.4 |
+| Model 19 | 18.8 | **18.4** | 109.0 | **108.6** |
+
+**The protocol is now `init = [0, 0, 0, 0.36]`** across `examples/run.py`,
+`examples/scorecard.py` and the model pages: haemoglobin is built entirely by
+delivery. This deletes an unsourced parameter at no cost. It is *not* a fix for
+NF54 — its fitted lysis capacity is unchanged at 6.77 — and the figures show
+why: the pool refills from zero within ~3 h and rejoins its previous
+trajectory well before 20 h.
 
 **2. Delivery ignores host depletion, and NF54's measured delivery declines.**
 Model 16 onward uses `v_up = A·B·exp(B·t)`, a pure exponential that accelerates

@@ -84,7 +84,7 @@ from haem_kinetics.models.model11 import Model11
 model = Model11()
 model.run(
     t=[0, 1700],
-    init=[0.018, 0.0, 0.0, 0.36],
+    init=[0.0, 0.0, 0.0, 0.36],
     t_eval=range(0, 1700, 20),
     plot='examples/model11.png',
 )
