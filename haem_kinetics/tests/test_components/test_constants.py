@@ -1,3 +1,5 @@
+import pytest
+
 from haem_kinetics.components.constants import Constants
 
 
@@ -187,3 +189,66 @@ def test_model3_is_a_numerical_relabel_of_model2b():
     s2b, s3 = m2b.score_vs_experiment(), m3.score_vs_experiment()
     for series in ('Hb', 'Hm', 'Hz'):
         assert abs(s2b[series]['chi2_red'] - s3[series]['chi2_red']) < 1e-3
+
+
+def test_strain_fe_budget_covers_each_strains_measured_total():
+    """The host Fe budget is a ceiling, so it cannot sit below the measurement.
+
+    The parasite cannot internalise more iron than the red cell contains, so
+    MCHC x MCV must be at least the largest measured total Fe for that strain.
+    NF54 reaches 119.5 fg at 44 h, which the population-mean 106 fg host cannot
+    supply; Dd2 reaches 105.5 fg, which it just can. Both strain values must
+    also stay inside the adult reference range (MCHC 32-36, MCV 80-100).
+    """
+    from haem_kinetics.components.experimental_data import ExperimentalData
+
+    for strain, loader in (('Dd2', 'no_drug_dd2'), ('NF54', 'no_drug_nf54')):
+        exp = ExperimentalData()
+        getattr(exp, loader)()
+        measured_max = float(
+            (exp.data['Hb'] + exp.data['Hm'] + exp.data['Hz']).max())
+
+        c = Constants(strain=strain)
+        assert c.total_fe_fg_cell >= measured_max, (
+            strain, c.total_fe_fg_cell, measured_max)
+        assert 32.0 <= c.mchc_g_per_dl <= 36.0, (strain, c.mchc_g_per_dl)
+        assert 80.0 <= c.mcv_fl <= 100.0, (strain, c.mcv_fl)
+        assert c.vol_rbc == pytest.approx(c.mcv_fl * 1e-15)
+
+
+def test_raising_the_budget_does_not_rescue_nf54():
+    """The budget was a confounder in the NF54 failure, not its cause.
+
+    Freeing the host improves free haem (the late points stop being starved)
+    and leaves haemoglobin untouched. Recorded so the budget change is not
+    later mistaken for a mechanism result.
+    """
+    from haem_kinetics.models.model18 import Model18
+    from haem_kinetics.models.nf54 import as_nf54
+
+    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+              t_eval=range(0, 1700, 20))
+
+    def scored(mchc, mcv):
+        base = as_nf54(Model18)
+        hb_m = Constants.compute_conc_hb_rcb(mchc)
+
+        class V(base):
+            def __init__(self):
+                super().__init__()
+                self.const.vol_rbc = mcv * 1e-15
+                self.const.conc_hb_rbc = hb_m
+                self.const.total_fe_fg_cell = hb_m * mcv * self.const.mw_fe
+
+            def _full_hb_rbc_m(self):
+                return hb_m
+        m = V(); m.run(plot=None, **kw)
+        return m.score_vs_experiment()
+
+    starved = scored(34.0, 90.0)     # population mean: host exhausted
+    freed = scored(36.0, 100.0)      # the shipped NF54 value
+
+    assert freed['Hm']['chi2_red'] < 0.5 * starved['Hm']['chi2_red']
+    # ... and Hb is untouched, so this is not the fix NF54 needs.
+    assert abs(freed['Hb']['chi2_red'] - starved['Hb']['chi2_red']) < 5.0
+    assert freed['Hb']['chi2_red'] > 100.0

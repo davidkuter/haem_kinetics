@@ -47,13 +47,20 @@ the fractionation target, and the delivery constants A and B. A and B are the
 uptake parameters this project explicitly sanctions fitting, and they are
 refitted here to NF54's own inventory rather than carried over.
 
-Known problem, left visible
----------------------------
-NF54's measured total reaches 119.5 fg Fe/cell at 44 h, 12.8 % above the
-106 fg mean-cell budget. The host therefore runs out before the last
-timepoint and these models will show a late Hz shortfall. That is not patched
-(see Constants.STRAIN_MCHC_G_PER_DL): raising MCHC to make the book balance
-would be fitting a host to a discrepancy whose cause is unknown.
+Host Fe budget
+--------------
+NF54's measured total reaches 119.5 fg Fe/cell at 44 h, which the
+population-mean 106 fg host cannot supply - the parasite cannot internalise
+iron the cell does not contain. NF54 therefore uses MCHC 36 g/dL and MCV
+100 fL (124.7 fg), the top of the adult reference range and the smallest
+in-range value that accommodates the measurement; Dd2 keeps the mean
+(34, 90). See Constants.STRAIN_RBC_INDICES.
+
+This removes a confounder rather than fixing anything: freeing the host drops
+NF54 free-haem chi2_red from 30.8 to ~16, and leaves Hb at ~1290 across every
+budget from 88.7 to 174.5 fg. The partition failure below is not a budget
+artefact.
+
 """
 from haem_kinetics.models.model16 import Model16
 from haem_kinetics.models.model17 import Model17

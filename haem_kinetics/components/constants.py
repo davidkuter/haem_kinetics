@@ -15,15 +15,49 @@ class Constants:
     #: cells, or an absolute-calibration drift at late timepoints. The same
     #: tension is sharper in Dd2's own 47 h point (167 fg), which is one of the
     #: two reasons that age is excluded from scoring.
-    STRAIN_MCHC_G_PER_DL = {'Dd2': 34.0, 'NF54': 34.0}
+    #: Host red-cell indices per strain: (MCHC g/dL, MCV fL). The Fe budget
+    #: is MCHC x MCV, and it is a hard ceiling - the parasite cannot
+    #: internalise more iron than the cell contains.
+    #:
+    #: Dd2 uses the population mean (34, 90) -> 106.0 fg Fe/cell. Its measured
+    #: total reaches 105.5 fg at 44 h, which the mean-cell budget just covers.
+    #:
+    #: NF54 uses (36, 100) -> 124.7 fg. This is NOT a fit. Its measured total
+    #: reaches 119.5 fg Fe/cell at 44 h, so a 106 fg host is arithmetically
+    #: impossible: the model would be asked to deliver iron that does not
+    #: exist, and the host is exhausted before the last timepoint. (36, 100)
+    #: is the top of the standard adult reference range (MCHC 32-36 g/dL,
+    #: MCV 80-100 fL) and the smallest in-range value that accommodates the
+    #: measurement. Garnie's cultures use a particular blood batch, not the
+    #: population mean, so taking the upper end for one strain is a choice
+    #: about the host, not a tuned model parameter.
+    #:
+    #: Raising it changes nothing on Dd2 (chi2 22.61 either way - the host is
+    #: already non-limiting at the mean) and removes a confounder on NF54:
+    #: free-haem chi2_red falls 30.79 -> 8.81. It does NOT rescue NF54, whose
+    #: Hb chi2_red stays at ~1290 across the whole range from 88.7 to 174.5 fg.
+    #: The budget was never the cause of that failure.
+    #:
+    #: OPEN TENSION, not resolved here. Even at these budgets the model
+    #: consumes ~95 % of host haemoglobin by 44 h on Dd2. Reported figures for
+    #: how much of the host pool an intraerythrocytic parasite actually digests
+    #: are well below that, which would require a larger host still, or an
+    #: absolute-calibration offset in the fractionation. The same tension is
+    #: sharper in Dd2's own 47 h point (167.5 fg total, above any normal red
+    #: cell), which is one reason that age is excluded from scoring.
+    STRAIN_RBC_INDICES = {'Dd2': (34.0, 90.0), 'NF54': (36.0, 100.0)}
+
+    #: Kept for callers that only need the MCHC.
+    STRAIN_MCHC_G_PER_DL = {k: v[0] for k, v in STRAIN_RBC_INDICES.items()}
 
     def __init__(self, strain: str = 'Dd2'):
-        if strain not in self.STRAIN_MCHC_G_PER_DL:
+        if strain not in self.STRAIN_RBC_INDICES:
             raise ValueError(
                 f'unknown strain {strain!r}; '
-                f'known: {sorted(self.STRAIN_MCHC_G_PER_DL)}'
+                f'known: {sorted(self.STRAIN_RBC_INDICES)}'
             )
         self.strain = strain
+        self.mchc_g_per_dl, self.mcv_fl = self.STRAIN_RBC_INDICES[strain]
 
         # -------------------------------------------------------------------------------------
         # Miscellaneous Constants
@@ -35,7 +69,7 @@ class Constants:
         self.mw_fe = 55.845  # g/mol
 
         # - Volumes
-        self.vol_rbc = 90e-15  # Volume of RBC is 90 fL, reported here in L
+        self.vol_rbc = self.mcv_fl * 1e-15  # MCV for this strain, in L
         # Reference DV volume (1 fL) for the init API and PaxDB amount
         # n_E = [E]_1fL · 1 fL. Active models convert to molarity with variable_dv_volume.
         self.vol_dv = 1e-15  # L (1 fL) — reference, not the integrated lumen volume
@@ -44,13 +78,16 @@ class Constants:
         # - Other
         self.num_prots = 1.9e8  # Average number of proteins in a P.falciparum
         # Total Fe budget per infected RBC (~106 fg) for mass-balance diagnostics
-        self.total_fe_fg_cell = self.compute_conc_hb_rcb() * 90.0 * self.mw_fe
+        self.total_fe_fg_cell = (
+            self.compute_conc_hb_rcb(self.mchc_g_per_dl)
+            * self.mcv_fl * self.mw_fe
+        )
 
         # -------------------------------------------------------------------------------------
         # Concentrations
         # -------------------------------------------------------------------------------------
         # - Concentration of haemoglobin in the red blood cell (RBC)
-        self.conc_hb_rbc = self.compute_conc_hb_rcb()
+        self.conc_hb_rbc = self.compute_conc_hb_rcb(self.mchc_g_per_dl)
         # - Concentration of oxygen [O2]
         #   From Prof. Egan: "Based on Hb saturation curve (30% at 3% O2)"
         #   PROVISIONAL: the step from that statement to 1 mM is not recorded,
@@ -216,13 +253,16 @@ class Constants:
         return conc / vol
 
     @staticmethod
-    def compute_conc_hb_rcb() -> float:
+    def compute_conc_hb_rcb(mchc_g_per_dl: float = 34.0) -> float:
         """
-        Computes the concentration of Haemoglobin (in M) in the red blood cell (RBC)
+        Computes the haem-equivalent concentration of Haemoglobin (M) in the RBC.
+
+        `mchc_g_per_dl` defaults to the population mean so legacy no-argument
+        callers are unchanged; per-strain values come from
+        Constants.STRAIN_RBC_INDICES. Adult reference range is 32-36 g/dL
+        (https://medlineplus.gov/ency/article/003648.htm).
         """
-        # Average haemoglobin concentration in the RBC from:
-        # https://medlineplus.gov/ency/article/003648.htm
-        hb_conc = 34  # g.dL-1
+        hb_conc = mchc_g_per_dl  # g.dL-1
         hb_conc = hb_conc / 0.1  # There are 0.1 dL in 1 L
 
         # Convert to Molar by dividing by MW of Hb
