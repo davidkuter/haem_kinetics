@@ -313,11 +313,24 @@ class Constants:
             'plm_2': {'kcat': 2.3, 'Km': 2.6e-6},
             'fp_2': {'kcat': 0.79, 'Km': 0.9e-6},
         }
-        # HTV / inner-vesicle cargo → lumen (Model 5). First-order; lumps traffic,
-        # outer fusion, and inner-membrane lysis. Klemba JCB 2004: if PM II is
-        # trafficked exclusively through the cytostome, delivery t½ is < 20 min
-        # (PM biosynthesis/maturation t½ ≈ 20 min; Francis 1997; Banerjee 2003).
-        # Provisional: use that 20 min bound, not a Garnie standing-Hb fit.
+        # HTV / inner-vesicle cargo -> lumen (Model 5). First-order; lumps traffic,
+        # outer fusion, and inner-membrane lysis.
+        #
+        # PROVISIONAL, AND WEAKER THAN IT LOOKS. Klemba JCB 2004 (data/200307147.pdf)
+        # says verbatim: "The half-time for biosynthesis and maturation of untagged
+        # PMs has been estimated to be 20 min (Francis et al., 1997a; Banerjee et
+        # al., 2003). If PM II is trafficked exclusively through the cytostome, we
+        # can estimate that the half-time for the delivery of cytostomal vacuolar
+        # contents to the food vacuole is less than 20 min; however, our data do not
+        # exclude the possibility of alternate PM II trafficking pathways".
+        #
+        # So the 20 min is Francis/Banerjee's PLASMEPSIN MATURATION half-time, the
+        # delivery figure is conditional, and the authors decline to exclude other
+        # routes. It bounds transit of the vesicle TO the vacuole, not lysis of the
+        # inner membrane after arrival - see docs/models/model14.md. Do not describe
+        # a model that runs past it as contradicting a measured lysis rate: there is
+        # no measured lysis rate.
+        # https://doi.org/10.1083/jcb.200307147
         # https://doi.org/10.1083/jcb.200307147
         self.k_htv_release = math.log(2) / 20.0  # min-1
 

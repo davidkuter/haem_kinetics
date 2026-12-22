@@ -97,15 +97,44 @@ class Model20(Model19):
     it, and relieves the inhibition. The uptick comes from the measured volume
     schedule, not from the inhibition term.
 
-    Known violation, left standing
-    ------------------------------
+    Tension with the 20 min bound, and how strong that bound is
+    -----------------------------------------------------------
     The implied vesicle half-life runs from 22 min at 20 h to **1070 min at
-    40 h** - i.e. the model says lysis very nearly stops after ~30 h. Klemba
-    2004 reports t_1/2 < 20 min as an upper bound, so this contradicts that
-    measurement everywhere except the first timepoint. It is reported rather
-    than suppressed, and it is the strongest argument against this rung. Either
-    Klemba's bound does not apply across the whole window, or the inhibition
-    here is standing in for something else.
+    40 h** - the model says lysis very nearly stops after ~30 h, far outside
+    `k_htv_release`'s t_1/2 < 20 min.
+
+    How strong is the 20 min bound? The authors' own words
+    ------------------------------------------------------
+    Klemba 2004 (now in data/200307147.pdf) says, verbatim:
+
+        "The half-time for biosynthesis and maturation of untagged PMs has
+        been estimated to be 20 min (Francis et al., 1997a; Banerjee et al.,
+        2003). IF PM II is trafficked exclusively through the cytostome, we
+        can estimate that the half-time for the delivery of cytostomal
+        vacuolar contents to the food vacuole is less than 20 min; HOWEVER,
+        OUR DATA DO NOT EXCLUDE THE POSSIBILITY OF ALTERNATE PM II
+        TRAFFICKING PATHWAYS"
+        (emphasis added)
+
+    So the authors themselves: attribute the 20 min to Francis and Banerjee
+    for plasmepsin BIOSYNTHESIS AND MATURATION, not to any measurement of
+    theirs; make the delivery figure explicitly CONDITIONAL on exclusive
+    cytostomal routing; and decline to exclude alternative routes.
+
+    And what it bounds is "delivery of cytostomal vacuolar CONTENTS to the
+    food vacuole" - transit of the vesicle to the organelle. The ladder
+    applies it to lysis of the inner vesicle membrane AFTER arrival, which is
+    a later and separate step. model14.md already flagged this ("Klemba's
+    <20 min bounds PM trafficking, not necessarily vesicle-membrane lysis")
+    and constants.py labels the constant "Provisional".
+
+    **There is therefore no measured lysis rate for this rung to contradict.**
+
+    What survives is an indirect argument, and it is worth keeping. If vesicles
+    persisted ~17.8 h as this rung implies late, PM II riding those same
+    vesicles would arrive correspondingly late, which sits awkwardly with PM II
+    being mature and active in the DV throughout the trophozoite stage. A real
+    tension - but an inference about protease trafficking, not a bound on lysis.
     """
 
     N_FREE_PARAMS = 5

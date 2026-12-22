@@ -98,12 +98,13 @@ def test_pfcrt_strain_factor_reaches_the_export_term():
     assert d.VMAX_CRT == n.VMAX_CRT
 
 
-def test_half_life_violates_klembas_bound_and_is_documented():
-    """A known defect, pinned so it cannot be quietly forgotten.
+def test_half_life_runs_far_past_the_provisional_20_min_bound():
+    """Pinned so the tension cannot be quietly forgotten.
 
-    Klemba 2004 gives t_1/2 < 20 min as an upper bound. This rung runs far
-    past it late, which the docstring reports as the strongest argument
-    against it.
+    k_htv_release's t_1/2 < 20 min is NOT a measured lysis rate: it is a
+    four-step inference ending in plasmepsin maturation (Francis 1997 /
+    Banerjee 2003), and constants.py labels it provisional. This rung runs far
+    past it late, which is a real tension but not a contradicted measurement.
     """
     m = _run(as_nf54(Model20))
     df = m.concentrations

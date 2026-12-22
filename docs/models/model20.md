@@ -77,14 +77,41 @@ clone, so NF54 is the 100 % arm).
 expression rather than counting it, so no absolute turnover is obtainable and
 `VMAX_CRT` cannot be sourced.
 
-## Known violation, left standing
+## Tension with the 20 min bound — and how strong that bound is
 
-The implied vesicle half-life runs 22 min at 20 h to **1070 min at 40 h** — the
-model says lysis very nearly stops after ~30 h. Klemba 2004 reports t½ < 20 min
-as an **upper** bound, so this contradicts that measurement everywhere except
-the first timepoint. It is reported rather than suppressed and is the strongest
-argument against this rung: either Klemba's bound does not hold across the whole
-window, or the inhibition is standing in for something else.
+The implied vesicle half-life runs 22 min at 20 h to **1070 min at 40 h**: the
+model says lysis very nearly stops after ~30 h, far outside `k_htv_release`'s
+t½ < 20 min.
+
+**The authors of that bound qualify it themselves.** Klemba 2004
+(`data/200307147.pdf`), verbatim:
+
+> "The half-time for biosynthesis and maturation of untagged PMs has been
+> estimated to be 20 min (Francis et al., 1997a; Banerjee et al., 2003). **If**
+> PM II is trafficked exclusively through the cytostome, we can estimate that
+> the half-time for the delivery of cytostomal vacuolar contents to the food
+> vacuole is less than 20 min; **however, our data do not exclude the
+> possibility of alternate PM II trafficking pathways**"
+
+So Klemba et al. (i) attribute the 20 min to **Francis and Banerjee** for
+plasmepsin *biosynthesis and maturation*, not to any measurement of their own;
+(ii) make the delivery figure explicitly **conditional** on exclusive cytostomal
+routing; and (iii) decline to exclude alternative routes.
+
+What it bounds is "delivery of cytostomal vacuolar **contents** to the food
+vacuole" — transit of the vesicle to the organelle. The ladder applies it to
+lysis of the inner vesicle membrane *after* arrival, a later and separate step.
+[model14.md](model14.md) already flagged this ("Klemba's <20 min bounds PM
+**trafficking**, not necessarily vesicle-membrane lysis") and `constants.py`
+labels the constant **Provisional**.
+
+**There is therefore no measured lysis rate for this rung to contradict.**
+
+What survives is indirect and worth keeping: if vesicles persisted ~17.8 h as
+this rung implies late, PM II riding those same vesicles would arrive
+correspondingly late, which sits awkwardly with PM II being mature and active in
+the DV throughout the trophozoite stage. A real tension — but an inference about
+protease trafficking, not a bound on lysis.
 
 The rate is also not quite monotone — it recovers slightly at 44 h, because
 NF54's lumen collapses from 2.74 to 1.12 fL there, raising `V_ref/V_DV` on
