@@ -33,6 +33,7 @@ Every addition to the ladder must be **mechanistically accountable** (chemistry 
 | [Model 16](models/model16.md) | `model16.py` | Model 12a chemistry + **accelerating absolute delivery calibrated to Garnie**; fixes 12a's late Hm turnover, removes the Myburgh Hz bias and the Model 13 MCHC raise |
 | [Model 17 / 17b](models/model17.md) | `model17.py`, `model17b.py` | Model 16 + **lysis decoupled from the plasmepsin blot**; removes the 25 h Hb bump and the simultaneous haem-production stall. 17b damps rather than discards the blot (best AICc on the ladder, one fitted `f`) |
 | [Model 18](models/model18.md) | `model18.py` | Model 16 with **`s_PM(t)` removed entirely**: inner-vesicle lysis is clocked by the parasite growth already in the delivery law, `k_release = k_Klemba·exp(B(t−t_ref))`. Best χ²/AICc/BIC in the ladder at k = 3, removes a data dependency, and drops the 24 h Hb bump the blot was imposing |
+| [Model 19](models/model19.md) | `model19.py` | Model 18 with the lysis clock scaled by parasite **surface area** instead of mass, `k_release = k_Klemba·exp(⅔·B(t−t_ref))` — lysis is a membrane process, delivery is a volume one. The ⅔ is geometry, not a fit. Best χ²/AICc/BIC in the ladder at k = 3; Hb finally rises instead of sitting flat |
 | [Model 99](models/model99.md) | `model99.py` | **What-if** (not mechanistic): Model 9a with Garnie-tuned `k_release` and `K_xtal` (`f_exp` unchanged) |
 
 Hypotheses that were built, scored and rejected: [`docs/rejected_hypotheses.md`](rejected_hypotheses.md) (R1–R4).
@@ -340,6 +341,7 @@ Legacy imports: `from haem_kinetics.models.legacy import LegacyModel3` (etc.).
 | Model 17 | 54.4 | 2 | 58.9 | 4.59 / 0.48 / 0.97 | 3590.6 | 2 | 3595.3 | 501.59 / 10.33 / 1.02 |
 | Model 17b | 26.2 | 3 | 33.3 | 1.51 / 0.50 / 0.90 | 7200.4 | 3 | 7207.9 | 1017.43 / 10.21 / 1.00 |
 | Model 18 | 22.6 | 3 | 29.7 | 1.15 / 0.47 / 0.89 | 9091.7 | 3 | 9099.1 | 1288.92 / 8.81 / 1.08 |
+| Model 19 | 18.8 | 3 | 25.9 | 0.74 / 0.46 / 0.88 | 9653.0 | 3 | 9660.4 | 1368.49 / 9.44 / 1.07 |
 
 Dd2 is scored on 27 points (9 ages × 3 series), NF54 on 21 (7 ages).
 Each strain is scored against its own measured fractionation table,
