@@ -108,19 +108,32 @@ different: Dd2 rises then **plateaus** (1.00 → 1.73 by 26 h, then 1.64, 1.44,
 1.60, 1.60, 1.63 relative to its 20 h value), while NF54 is flat to 28 h and
 then **accelerates** (1.00, 1.27, 0.86 → 1.88, 3.03, 3.93, 4.91).
 
-**Inverting the ODE exactly.** `k = (v_up − dH/dt)/H`, with no quasi-steady-state
-assumption (the error corrected earlier on this page). `dH/dt` turns out to be
-only 0.3–1.5 % of `v_up` in both strains, so in practice `k_required ≈ v_up/H`:
+**Inverting the ODE exactly.** `k = (v_up - dH/dt)/H`, with no quasi-steady-state
+assumption (the error corrected earlier on this page). On the **raw** measured
+points with central differences - no smoothing:
 
-| | 20 h | 23/24 h | 32 h | 44 h | pattern |
-|---|---|---|---|---|---|
-| Dd2 `k` (/min) | 0.0179 | 0.0189 | 0.0255 | 0.0481 | **rises 2.69× monotonically** |
-| NF54 `k` (/min) | 0.0946 | 0.1116 | 0.0977 | 0.0767 | **peaks ~24 h, falls 1.45×** |
+| | 20 h | 24/23 h | 28/26 h | 32 h | 36/35 h | 40/41 h | 44 h |
+|---|---|---|---|---|---|---|---|
+| Dd2 `k` (/min) | 0.0193 | 0.0185 | 0.0163 | 0.0236 | 0.0322 | 0.0402 | 0.0466 |
+| NF54 `k` (/min) | 0.0904 | 0.0919 | **0.1727** | 0.0986 | 0.0789 | 0.0779 | 0.0799 |
 
-So **Dd2's lysis must track delivery while NF54's must stay flat** — Dd2's Hb is
-flat while delivery rises 3.7×, NF54's Hb rises 4.9× while delivery rises 4.3×.
-(Dd2's inversion uses a quadratic fit with R² 0.527 — its Hb is flat and noisy —
-against NF54's 0.970, so the Dd2 shape is the less certain of the two.)
+**Dd2's required clock rises 2.4×; NF54's is flat** (0.079–0.099 excluding the
+28 h spike, a span of 1.25×). Dd2's 2.4× is almost exactly the 2.41× that
+Model 19's geometric ⅔ clock delivers, which is why Dd2 fits at χ²_red 0.74.
+NF54's clock rises 2.65× under the same law and should not rise at all — that
+is the whole of NF54's Hb shape error.
+
+Equivalently: `dH/dt` is only 0.3–1.5 % of `v_up`, so `k_required ≈ v_up/H`.
+Dd2's Hb **plateaus** while delivery rises 3.74×, so its `k` must track
+delivery. NF54's Hb rises 4.91× while delivery rises 4.33×, so its `k` must
+stay flat.
+
+> **Correction.** An earlier version of this section fitted a quadratic to the
+> Hb points before differentiating, and reported NF54's required clock as
+> peaking at 24 h and then falling 1.45×, with a preferred exponent of
+> `p ≤ −0.6`. That was an artefact: the quadratic smooths out the measured 28 h
+> dip and manufactures a 24 h maximum. On raw points the clock is flat with a
+> single spike **at 28 h**, and the preferred exponent is near **0**, not −0.6.
 
 **Each strain wants an opposite-signed exponent.** Scanning
 `LYSIS_AREA_EXPONENT` with the capacity re-optimised at every value:
@@ -144,6 +157,50 @@ problem.** Summing the two strains at each shared `p` gives joint 93.1 (p = 0),
 exponent costs ~25 χ²; the free-haem block costs ~56. No mechanism is known for
 a capacity that declines with age, and a per-strain exponent would be a second
 fitted strain parameter on top of the capacity.
+
+### The 28 h dip is real, and the measured plasmepsins explain it
+
+NF54's 28 h Hb is **0.277 ± 0.019** — a 7 % error bar where its neighbours carry
+24–41 %. It is not an artefact of replicate count: all six replicates fall
+between 0.236 and 0.351 (SD 0.046), making it the **tightest point in the
+series**, while 20 h spans 0.121 to 0.882 and includes an impossible −0.276
+(SD 0.415). The dip is the best-measured feature NF54 has.
+
+**Treating the trend as purely accelerating costs that point and little else.**
+An exponential fit matches six of seven points within ±0.62σ but pulls
+**+10.67σ** at 28 h (total χ² 114.9 against the quadratic's 75.3). So "assume
+acceleration" is in practice "discard the tightest measurement".
+
+**It is worth knowing what that assumption buys**, because it is a lot. Dropping
+the 28 h point (all three series) takes NF54 from χ² 38.7 to **13.6** at p = 0,
+and **removes the exponent conflict**: the surface is flat from p = −0.6 to
++0.33 (13.6 → 14.6) and costs only 21.9 at Dd2's geometric ⅔. Most of the
+apparent shape disagreement between the strains rests on this one observation.
+
+**But the dip has a measured mechanical explanation.** Garnie's NF54 plasmepsin
+blots dip at 24 h, and less protease means slower lysis means more standing Hb.
+Locally the two are anti-correlated exactly as that predicts: across
+20 → 24 → 28 h, `s_PM` goes 0.405 → 0.312 (−23 %) → 0.505 (+62 %) while Hb goes
+0.323 → 0.412 (+28 %) → 0.277 (−33 %). The required `k` jump from 24 to 28 h is
+1.88×, against 1.62× from `s_PM` alone.
+
+Running NF54 with the measured schedule as the clock
+(`k = k_Klemba · REL · s_PM(t)`) **reproduces the dip almost exactly**:
+
+| age | obs | ±sem | model | pull |
+|---|---|---|---|---|
+| 20 | 0.323 | 0.170 | 0.209 | −0.67 |
+| 24 | 0.412 | 0.098 | 0.343 | −0.71 |
+| **28** | **0.277** | **0.019** | **0.276** | **−0.03** |
+| 32 | 0.609 | 0.147 | 0.239 | −2.52 |
+| 40 | 1.271 | 0.217 | 0.290 | −4.52 |
+| 44 | 1.587 | 0.507 | 0.367 | −2.41 |
+
+From +10.67σ to **−0.03σ** at 28 h. It fails late (total χ² 61.0) because
+`s_PM` rises 2.48× across the window while the required clock is flat — the
+same trend error as the ⅔ clock, with the wobble now correct. So the measured
+schedule has the right *local structure* and the wrong *global trend*, and
+nothing tested so far has both.
 
 ### Lysis mechanisms tested and rejected on shape
 
