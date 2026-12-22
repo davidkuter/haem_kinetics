@@ -128,3 +128,12 @@ dmypy.json
 # Pyre type checker
 .pyre/
 /.idea/*
+
+# Third-party papers and their supplementary files: copyrighted, kept locally
+# only. Redistribution is the repository owner's call, not a side effect of
+# `git add -A`. The Garnie workbooks under data/garnie/ are CC-BY and ARE
+# tracked deliberately.
+data/*.pdf
+data/*.jpg
+data/*.xlsx
+data/.*.txt
