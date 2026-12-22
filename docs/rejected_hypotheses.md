@@ -383,3 +383,69 @@ membrane, but nothing here tests that and no model should assume it.
 **Not built as a rung.** `k ∝ C_s · V^(−0.19)` would fit well and explain
 nothing: an empirical exponent plus a per-strain constant is two fitted
 quantities standing in for a mechanism, which is what rule 1 forbids.
+
+### R7 — the PfCRT peptide pool as a model rung. REJECTED (was briefly "Model 21").
+
+**Premise.** `lysis_strain_difference.md` makes a well-supported literature
+case that Dd2's slower haemoglobin processing follows from its CQR *pfcrt*
+allele exporting peptides poorly. Shafik's measurement backs it
+quantitatively: Dd2's isoform transports peptides at **40.5 %** of
+PfCRT3D7's, against the **29.3 %** our fit predicted. R7 tried to turn that
+into a rung.
+
+**What was built, and why it resolved nothing.** The committed version added
+an explicit peptide pool with Michaelis–Menten PfCRT export and **no
+feedback**, because no defensible feedback form exists (competitive product
+inhibition needs ~58 mM free peptide). It therefore changed no fit at all —
+Hb/Hm/Hz identical to Model 19's to 3.4e-7. That is precisely the defect this
+project already records against Model 3, a documented rung whose single change
+does nothing. Building one knowingly is worse, not better.
+
+**Two repairs were tried and both failed.**
+
+1. **Throughput ceiling** — digestion cannot outrun clearance. A ceiling only
+   ever *raises* standing Hb, but the model already over-predicts NF54's Hb by
+   fourfold, so it moves NF54 the wrong way at every turnover. Dd2's fit was
+   untouched until the ceiling bit, then both degraded together.
+
+2. **Capacity-scaled clock** — `k_release ∝` the strain's measured PfCRT
+   capacity. This looked excellent at first: NF54 improved from χ² 9653 to
+   141–633 depending on the anchor, the first real movement on that strain.
+   Then the arithmetic:
+
+   > `k = k₀·exp(⅔·B·(t − t_ref))`, so multiplying by 1/0.405 = 2.469 is
+   > **exactly** a shift of `ln(2.469)/(⅔·B)` = **24.7 h** in the anchor.
+
+   Verified numerically: capacity-scaling at anchor 20 h and plain Model 19 at
+   anchor −4.7 h give the same trajectories. **A constant capacity ratio is
+   absorbed by the clock anchor.** With a free per-strain anchor it is a
+   relabel; with a shared anchor it fits neither strain (best joint is Dd2 78
+   / NF54 141, against Dd2 19 for Dd2 alone).
+
+**The real conclusion, which is worth more than the rung.** *This data cannot
+distinguish the PfCRT mechanism from an arbitrary per-strain rate constant*,
+because the quantity the mechanism predicts — a constant ratio between the
+strains — is exactly the quantity the lysis clock already absorbs. The
+agreement between 0.405 and 0.293 remains real and striking, but it is not
+something this dataset can be used to *test*.
+
+**What would discriminate.** Two experiments, both specific:
+
+1. **A third strain.** Shafik measured 7G8 at **71.7 %** and Ecu1110 at
+   **61.5 %** of wild-type peptide transport. The mechanism predicts their
+   haemoglobin-processing rates should sit between Dd2's and NF54's *in that
+   proportion*. A per-strain rate constant predicts nothing. One
+   fractionation series on either strain decides it.
+2. **A vacuole-resolved peptide measurement.** The pool model predicts a
+   ~56× DV peptide difference between the strains at kcat ≈ 300 s⁻¹; Shafik's
+   whole-cell peptidomics shows 1.33×. The anchor cannot absorb that.
+
+**Kept from the attempt.** The scan that turned the missing turnover number
+into a prediction — **PfCRT's kcat should lie near 200–400 s⁻¹**, since below
+~180 both strains' pools diverge and above ~450 both clear comfortably and no
+strain difference is possible. That prediction stands independently of the
+rung and is testable by targeted proteomics or single-molecule work.
+
+`conc_pep` is left in `fit_metrics.SKIP_TOTAL`: peptide carries no iron, and
+if a pool is ever reinstated that exclusion must be there from the start or
+the model invents iron.

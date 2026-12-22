@@ -67,11 +67,11 @@ def test_withdrawn_rungs_are_recorded_not_dangling():
     """A rejected rung leaves no model page, module or figure behind."""
     rejected = open(os.path.join('docs', 'rejected_hypotheses.md'),
                     encoding='utf-8').read()
-    assert 'Model 20' in rejected or 'R6' in rejected
+    assert 'R6' in rejected and 'R7' in rejected
 
-    for stem in ('model20',):
+    for stem in ('model20', 'model21'):
         assert not os.path.exists(os.path.join(MODELS_DIR, f'{stem}.py'))
         assert not os.path.exists(os.path.join(DOCS_DIR, f'{stem}.md'))
         assert not os.path.exists(os.path.join(EXAMPLES, f'{stem}.png'))
     index = open(INDEX, encoding='utf-8').read()
-    assert 'model20' not in index
+    assert 'model20' not in index and 'model21' not in index
