@@ -325,6 +325,37 @@ So the delivery law is mechanistically right and **cannot be tested cleanly
 until the absolute late-time scale is settled**. The two problems are
 entangled, and the absolute scale is the one to settle first.
 
+### The DV envelope must exceed the pHrodo lumen
+
+A physical check, given that **all measured iron is DV iron** (AGENTS.md).
+Red-cell cytosol holds 1.178 fg Fe per fL at MCHC 34 g/dL, so X fg of
+haemoglobin occupies at least X/1.178 fL — vesicle cargo cannot be denser than
+the cytosol it was ingested from.
+
+| Dd2 age | Hb (fg) | min volume | pHrodo lumen + crystal | ratio |
+|---|---|---|---|---|
+| 20 | 1.215 | 1.03 fL | 0.85 fL | **1.21×** |
+| 38 | 1.949 | 1.66 fL | 1.12 fL | **1.48×** |
+| 41 | 1.946 | 1.65 fL | 1.02 fL | **1.62×** |
+| 44 | 1.976 | 1.68 fL | 0.90 fL | **1.87×** |
+
+NF54 never exceeds 0.78×. So Dd2's haemoglobin does not fit inside
+`V_aq + V_Hz` at four of nine ages, late window included.
+
+**The resolution is not that the haemoglobin is elsewhere.** It is DV iron.
+What the arithmetic shows is that `V_aq + V_Hz` is **not the DV envelope**:
+pHrodo reports only the *aqueous* lumen, and vesicles inside the vacuole are
+counted in neither term. Taking Dd2 at 44 h, an envelope of ~2.6 fL —
+roughly 65 % vesicles, 29 % crystal, 6 % aqueous — satisfies the constraint.
+
+**Consequence.** The apparent late "DV collapse" (Dd2's aqueous lumen falling
+3.56 → 0.153 fL, 23×) is the aqueous *fraction* being displaced by crystal and
+vesicles, not the organelle shrinking. Anywhere the ladder uses the pHrodo
+schedule as if it were the vacuole's size — rather than as the aqueous
+compartment that dilutes solutes — it is understating the late DV by a factor
+of ~3 in Dd2. This is testable against the EM literature: late-trophozoite DV
+sections should appear packed with vesicles rather than nearly empty.
+
 ### Two defects upstream of lysis
 
 Found while pushing the clock. Both are upstream of `k_release`, and because

@@ -1,5 +1,13 @@
 # Garnie heme fractionation vs pHrodo
 
+> **SETTLED — the assay measures iron WITHIN the DV.** All three fractions
+> (Hb, Hm, Hz) are digestive-vacuole iron. This is the project owner's
+> determination as an expert on the assay and the chemistry, and it is not
+> open for re-litigation. The protocol notes below describe how the material
+> is prepared; they do **not** license modelling any measured fraction as
+> parasite-cytosol or in-transit cargo. See AGENTS.md.
+
+
 **Scoring target:** Dd2 Hb / Hm / Hz time courses in [`experimental_data.py`](../haem_kinetics/components/experimental_data.py).  
 **Paper:** Garnie, Egan & Wicht, *Commun. Biol.* (2025) 8:1564. [doi:10.1038/s42003-025-08991-z](https://doi.org/10.1038/s42003-025-08991-z)  
 **Assay:** Combrinck *et al.*, *Malar. J.* (2015) 14:253. [doi:10.1186/s12936-015-0729-9](https://doi.org/10.1186/s12936-015-0729-9)
