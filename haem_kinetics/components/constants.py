@@ -221,6 +221,18 @@ class Constants:
         #   was wrong, not because the fit moves. It would start to matter the
         #   moment a model makes digestion rate-determining.
         #
+        #   AND THAT 1300x EXCESS IS ITSELF AN ARTEFACT. It comes from applying
+        #   PEPTIDE kcat values to native haemoglobin. Summed over the four
+        #   plasmepsins the implied capacity is 20.84 pg Hb/min at every age,
+        #   so the enzymes would clear the host cell's entire ~30.6 pg of
+        #   haemoglobin in 88 SECONDS, against the ~28 h the parasite actually
+        #   takes - an overstatement of ~981x, checked against nothing fitted.
+        #   No measured native-Hb kcat exists for any plasmepsin (native
+        #   cleavage is assayed by SDS-PAGE, not continuous kinetics), so this
+        #   cannot be repaired from the literature. See docs/enzyme_kinetics.md,
+        #   'How far the peptide values overstate capacity'. Do not quote the
+        #   1300x excess as if it were a measured property of the parasite.
+        #
         #   What is NOT inert is the time course s_PM(t) in models/helpers.py,
         #   because it also clocks inner-vesicle lysis. That comes from Garnie
         #   Fig. 3, and every blot in the Figshare workbook is labelled NF 1-4,

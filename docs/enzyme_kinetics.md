@@ -170,3 +170,69 @@ Three vacuole aspartic activities (M1, M2, M3). Native and denatured Hb are both
 11. Nasamu AS, Polino AJ, Istvan ES, Goldberg DE. Malaria parasite plasmepsins: more than just plain old degradative pepsins. *J. Biol. Chem.* (2020) 295:8425–8441. [doi:10.1074/jbc.REV120.009309](https://doi.org/10.1074/jbc.REV120.009309)
 12. Francis SE, Gluzman IY, Oksman A, Knickerbocker A, Mueller R, Bryant ML, Sherman DR, Russell DG, Goldberg DE. Molecular characterization and inhibition of a *Plasmodium falciparum* aspartic hemoglobinase. *EMBO J.* (1994) 13:306–317. [doi:10.1002/j.1460-2075.1994.tb06263.x](https://doi.org/10.1002/j.1460-2075.1994.tb06263.x)
 13. Vander Jagt DL, Hunsaker LA, Campos NM, Scaletti JV. Localization and characterization of hemoglobin-degrading aspartic proteinases from the malarial parasite *Plasmodium falciparum*. *Biochim. Biophys. Acta* (1992) 1122:256–264. [doi:10.1016/0167-4838(92)90401-X](https://doi.org/10.1016/0167-4838(92)90401-X)
+
+---
+
+## How far the peptide values overstate capacity: ~1000×
+
+The caveats above are qualitative. This section puts a number on them, using a
+check that involves **no fitted quantity and no second assay** — only the
+enzyme amounts, the peptide `kcat` values, the host cell's haemoglobin content,
+and the known duration of the trophozoite stage.
+
+At zero order (which is where the DV sits: `[S]/Km` is 750–10 000) the
+digestive capacity in *amount* terms is `Σ kcat_i · n_E,i`, with the lumen
+volume cancelling. Summed over the four plasmepsins at the shipped abundances:
+
+| age | capacity | time to clear the host cell's entire Hb |
+|---|---|---|
+| 20 h | 20.84 pg Hb/min | **1.47 min** |
+| 26 h | 20.84 | 1.47 |
+| 32 h | 20.84 | 1.47 |
+| 38 h | 20.84 | 1.47 |
+| 44 h | 20.84 | 1.47 |
+
+The value is age-invariant because the enzyme *amount* per parasite is what
+matters, not its concentration.
+
+**A red cell holds ~30.6 pg of haemoglobin** (106.0 fg Fe ÷ 3.4633 fg Fe per pg
+Hb) **and the parasite takes ~28 h to consume it**, an observed throughput of
+**0.0213 pg Hb/min**. The peptide-`kcat` enzymes would do it in **88 seconds** —
+an overstatement of **~981×**.
+
+So the "proteases run at ~1300× excess over supply" statement in
+`constants.py` is not a property of the parasite; it is the same ~1000×
+artefact seen from the delivery side. Native-Hb turnover must be roughly three
+orders of magnitude below the peptide numbers for the enzymes to do what they
+are observed to do.
+
+### Why this matters beyond bookkeeping
+
+The excess is load-bearing for the ladder's structure, not just its parameters:
+
+- It is why **enzyme abundance is numerically inert** — scaling every ppm from
+  0.1× to 10× leaves χ² at 38.94 (`constants.py`).
+- It is why **PfCRT peptide feedback was absorbed** rather than tested (R8):
+  with digestion never rate-determining, a brake on it cannot reach standing Hb.
+- It is why **lumen Hb is pinned at ~3e-6 fg**, which is what forces the
+  vesicle compartment to exist at all: `dHb/dt = v_up − Vmax` has no stable
+  fixed point when `Vmax ≫ v_up`.
+
+If native-Hb capacity is instead within ~1–10× of delivery, digestion becomes
+rate-determining, haemoglobin is no longer pinned, and all three of those
+consequences change. That is a structural question about the ladder, and it is
+currently decided by a substrate mismatch rather than by evidence.
+
+### What cannot be fixed from the literature
+
+There is no measured `kcat` for any plasmepsin on native haemoglobin. Native-Hb
+cleavage in the primary papers is assayed by SDS-PAGE and densitometry, not by
+a continuous kinetic method, so it yields orderings (PM I > PM II on native Hb;
+HAP ineffective alone but synergising with PM II) and not turnover numbers.
+A literature search for a side-by-side native-vs-peptide `kcat` returns none.
+
+So the honest options are to carry an explicit, labelled native-Hb rescale as a
+provisional unknown, or to leave the peptide values in place and state that the
+model's digestion capacity is overstated ~1000×. **What is not acceptable is
+continuing to quote the 1300× excess as though it were measured.**
+
