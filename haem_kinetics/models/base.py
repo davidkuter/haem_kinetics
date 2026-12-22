@@ -89,8 +89,16 @@ class KineticsModel:
         return solve_ivp(fun, t_span, y0, **opts)
 
     def _full_hb_rbc_m(self) -> float:
-        """Uninfected-RBC haem-equivalent concentration (M), before any parasite uptake."""
-        return Constants.compute_conc_hb_rcb()
+        """Uninfected-RBC haem-equivalent concentration (M), before any uptake.
+
+        Reads the strain's own MCHC via self.const. Calling
+        Constants.compute_conc_hb_rcb() with no argument here was a bug: it
+        returned the population-mean 34 g/dL whatever strain the model was
+        configured for, so an NF54 run was seeded with a 34 g/dL host in a
+        100 fL cell - 117.8 fg against its declared 124.7 fg budget - and iron
+        was not conserved against that budget.
+        """
+        return self.const.conc_hb_rbc
 
     def _vol_dv(self, t: float) -> float:
         """Current DV lumen volume (L). Variable V_DV(t) unless a subclass opts out."""

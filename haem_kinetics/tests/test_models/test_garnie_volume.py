@@ -879,3 +879,117 @@ def test_model17b_scores_better_but_costs_a_parameter():
     assert s17b['info']['aicc'] < s17['info']['aicc']   # worth its parameter
     # f sits between the bracketing endpoints it interpolates
     assert 0.0 < Model17b.RELEASE_CONSTITUTIVE < 1.0
+
+
+def test_both_strain_volume_schedules_are_continuous():
+    """A volume step with continuous concentrations creates or destroys iron.
+
+    The NF54 schedule originally took its collapse slope straight from the
+    measured 40 h and 44 h means, which left a 0.027 fL step where the
+    Gompertz handed over at 40 h; total Fe jumped 0.93 fg there. Both
+    schedules must now be continuous everywhere in the integrated range.
+    """
+    import numpy as np
+
+    from haem_kinetics.models.helpers import (
+        garnie_dd2_vol_dv_fl, garnie_nf54_vol_dv_fl,
+    )
+
+    ages = np.arange(16.0, 46.0, 0.005)
+    for name, fn in (('Dd2', garnie_dd2_vol_dv_fl),
+                     ('NF54', garnie_nf54_vol_dv_fl)):
+        vol = np.array([fn(float(a)) for a in ages])
+        # No step larger than a few times the smooth per-sample change.
+        assert np.max(np.abs(np.diff(vol))) < 0.02, name
+        assert np.all(vol >= 0.0), name
+
+
+def test_nf54_volume_schedule_keeps_its_measured_anchors():
+    """Continuity must not be bought by abandoning the measurements."""
+    from haem_kinetics.models.helpers import garnie_nf54_vol_dv_fl
+
+    measured = {20: 0.237, 24: 0.326, 28: 0.989, 32: 1.641,
+                36: 2.124, 40: 2.771, 44: 1.116}
+    # The 40 h and 44 h knots bracket the collapse and must be tight.
+    assert abs(garnie_nf54_vol_dv_fl(44.0) - measured[44]) < 0.01
+    assert abs(garnie_nf54_vol_dv_fl(40.0) - measured[40]) < 0.05
+    # The Gompertz is a fit to 20-40 h, so the rest only needs to be close.
+    for age, vol in measured.items():
+        assert abs(garnie_nf54_vol_dv_fl(float(age)) - vol) < 0.35, age
+
+
+def test_host_seed_uses_the_strain_mchc_and_iron_is_conserved():
+    """Regression: the host was seeded at the population-mean MCHC.
+
+    KineticsModel._full_hb_rbc_m called Constants.compute_conc_hb_rcb() with
+    no argument, so an NF54 model declared a 124.7 fg budget and was seeded
+    with 117.8 fg of iron. Each strain must start at its own budget and keep
+    it.
+    """
+    from haem_kinetics.components.fit_metrics import SKIP_TOTAL
+    from haem_kinetics.models.model18 import Model18
+    from haem_kinetics.models.nf54 import as_nf54
+
+    for cls in (Model18, as_nf54(Model18)):
+        model = cls()
+        model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+                  t_eval=range(0, 1700, 20))
+        budget = model.const.total_fe_fg_cell
+        assert model._full_hb_rbc_m() == model.const.conc_hb_rbc
+
+        df = model.concentrations
+        skip = {model.HOST_KEY, *SKIP_TOTAL}
+        cols = [c for c in df.columns
+                if c.startswith('conc_') and c not in skip]
+        total = df[cols].sum(axis=1) + df[model.HOST_KEY]
+        assert abs(float(total.iloc[0]) - budget) < 1e-3, cls.__name__
+        assert float(total.max() - total.min()) < 1e-2, cls.__name__
+
+
+def test_both_strains_use_one_volume_function_with_fitted_values():
+    """Dd2 and NF54 differ in fitted values, not in functional form.
+
+    Both are Gompertz growth to a strain-specific age, then a piecewise-linear
+    collapse anchored on the Gompertz value there so the pieces meet. The
+    per-strain numbers live in GARNIE_VOLUME_FITS and nowhere else.
+    """
+    from haem_kinetics.models.helpers import (
+        GARNIE_VOLUME_FITS, garnie_dd2_vol_dv_fl, garnie_nf54_vol_dv_fl,
+        garnie_vol_dv_fl,
+    )
+
+    assert set(GARNIE_VOLUME_FITS) == {'Dd2', 'NF54'}
+    for strain, fit in GARNIE_VOLUME_FITS.items():
+        a_fl, k, t_i, growth_end, knots = fit
+        assert a_fl > 0 and k > 0 and t_i > 0, strain
+        assert knots[-1][1] == 0.0, f'{strain} must reach zero'
+        ages = [age for age, _ in knots]
+        assert ages == sorted(ages) and ages[0] > growth_end, strain
+
+    # The per-strain aliases are the shared function, not separate code.
+    for age in (18.0, 25.0, 32.0, 36.0, 40.0, 44.0, 45.5):
+        assert garnie_dd2_vol_dv_fl(age) == garnie_vol_dv_fl(age, 'Dd2')
+        assert garnie_nf54_vol_dv_fl(age) == garnie_vol_dv_fl(age, 'NF54')
+
+    # Dd2 needs two collapse segments, NF54 one - a fitted difference.
+    assert len(GARNIE_VOLUME_FITS['Dd2'][4]) == 2
+    assert len(GARNIE_VOLUME_FITS['NF54'][4]) == 2
+    assert GARNIE_VOLUME_FITS['Dd2'][3] == 32.0
+    assert GARNIE_VOLUME_FITS['NF54'][3] == 40.0
+
+    try:
+        garnie_vol_dv_fl(30.0, 'NotAStrain')
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('unknown strain must raise')
+
+
+def test_dd2_volume_schedule_is_unchanged_by_the_unification():
+    """Values recorded before the two schedules were merged into one function."""
+    from haem_kinetics.models.helpers import garnie_dd2_vol_dv_fl
+
+    for age, vol in ((20.0, 0.6752), (24.0, 2.2783), (28.0, 3.2216),
+                     (32.0, 3.5571), (34.0, 2.1602), (36.0, 0.7634),
+                     (40.0, 0.4581), (44.0, 0.1527), (46.0, 0.0)):
+        assert abs(garnie_dd2_vol_dv_fl(age) - vol) < 1e-3, age

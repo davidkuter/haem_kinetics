@@ -3,118 +3,115 @@ import math
 from typing import Tuple
 
 
-# Garnie, Egan & Wicht, Commun. Biol. (2025) Fig. 2B — Dd2 aqueous DV lumen.
+# Garnie, Egan & Wicht, Commun. Biol. (2025) — aqueous DV lumen volume.
 # https://doi.org/10.1038/s42003-025-08991-z
-# Growth: Gompertz Y = A·exp(−exp(−k·(age−t_i))); A = 3.7 fL is the published
-# Dd2 peak (plateau begins near 32 h). k and t_i are reconstructed by least
-# squares to mean lumen volumes in data/garnie/phrodo_Dd2.xlsx at 20, 24, 32 h
-# (the paper does not print fit coefficients).
-# Collapse: linear to (46 h, 0) as published; slope from 36 h and 40 h means
-# constrained through that point. 32–36 h is a linear join between the two
-# published pieces (Garnie fitted growth and collapse separately).
-_DD2_GOMPERTZ_A_FL = 3.7
-_DD2_GOMPERTZ_K_PER_H = 0.31377421
-_DD2_GOMPERTZ_TI_H = 21.69318223
-_DD2_GROWTH_END_H = 32.0
-_DD2_COLLAPSE_START_H = 36.0
-_DD2_COLLAPSE_END_H = 46.0
-_DD2_COLLAPSE_SLOPE_FL_PER_H = 0.07634190716418995
+#
+# ONE functional form for both strains, with per-strain fitted values:
+#
+#   growth    Gompertz  V(age) = A . exp(-exp(-k (age - t_i)))   up to t_end
+#   collapse  piecewise linear through measured knots, anchored on the
+#             Gompertz value at t_end so the two pieces MEET
+#
+# Continuity is structural, not incidental: the ODEs carry concentrations and
+# convert to amounts with V_DV(t), so a step in V creates or destroys iron.
+# An earlier NF54 schedule took its collapse slope straight from the measured
+# 40 h and 44 h means, leaving a 0.027 fL step at the join, and total Fe
+# jumped 0.93 fg there (test_both_strain_volume_schedules_are_continuous).
+#
+# Dd2 (data/garnie/phrodo_Dd2.xlsx, per-cell means):
+#   20 h 0.677   24 h 2.275   32 h 3.565   36 h 0.807   40 h 0.385
+# A = 3.7 fL is the published peak; k and t_i are least squares to the 20, 24
+# and 32 h means (the paper does not print fit coefficients). The collapse
+# needs two segments because the Dd2 lumen empties fast (3.56 -> 0.76 fL over
+# 32-36 h) and then decays slowly to the published zero at 46 h; one straight
+# line cannot do both.
+#
+# NF54 (data/garnie/pHrodo NF54.xlsx, per-cell means, n = 12-23 per age):
+#   20 h 0.237   24 h 0.326   28 h 0.989   32 h 1.641
+#   36 h 2.124   40 h 2.771   44 h 1.116
+# Gompertz least squares over the rising phase 20-40 h, R^2 = 0.993. One
+# collapse segment suffices: through the measured 44 h mean, reaching zero at
+# 46.74 h — consistent with rupture and with Dd2's 46 h.
+# Caveat: the 20 h and 24 h sheets record one volume repeated for every cell
+# (sd = 0), a single estimate rather than a per-cell mean, so those two knots
+# are weaker than the rest and are the two the Gompertz fits worst.
+#
+# NF54's lumen is a materially different organelle trajectory from Dd2's -
+# peaking at 40 h and 2.77 fL against 32 h and 3.70 fL - so the schedules are
+# not interchangeable.
+
+#: strain -> (A_fL, k_per_h, t_i_h, growth_end_h, collapse_knots)
+#: collapse_knots are (age_h, volume_fL) after growth_end, ending at zero.
+GARNIE_VOLUME_FITS = {
+    'Dd2': (3.7, 0.31377421, 21.69318223, 32.0,
+            ((36.0, 0.7634190716418995), (46.0, 0.0))),
+    'NF54': (4.2346, 0.10299871, 31.88585461, 40.0,
+             ((44.0, 1.116), (46.7405, 0.0))),
+}
 
 
-def _dd2_gompertz_fl(age_h: float) -> float:
-    return _DD2_GOMPERTZ_A_FL * math.exp(
-        -math.exp(-_DD2_GOMPERTZ_K_PER_H * (age_h - _DD2_GOMPERTZ_TI_H))
+def _gompertz_fl(age_h: float, a_fl: float, k: float, t_i: float) -> float:
+    return a_fl * math.exp(-math.exp(-k * (age_h - t_i)))
+
+
+def _gompertz_dfl_per_h(age_h: float, a_fl: float, k: float, t_i: float) -> float:
+    return _gompertz_fl(age_h, a_fl, k, t_i) * k * math.exp(
+        -k * (age_h - t_i)
     )
 
 
-def _dd2_gompertz_dfl_per_h(age_h: float) -> float:
-    y = _dd2_gompertz_fl(age_h)
-    return y * _DD2_GOMPERTZ_K_PER_H * math.exp(
-        -_DD2_GOMPERTZ_K_PER_H * (age_h - _DD2_GOMPERTZ_TI_H)
-    )
+def _collapse_points(a_fl, k, t_i, growth_end_h, knots):
+    """Collapse polyline, anchored on the Gompertz value at growth_end_h."""
+    return ((growth_end_h, _gompertz_fl(growth_end_h, a_fl, k, t_i)),) + tuple(knots)
+
+
+def garnie_vol_dv_fl(age_h: float, strain: str = 'Dd2') -> float:
+    """Aqueous DV lumen volume (fL) vs hours post-invasion, for `strain`."""
+    try:
+        a_fl, k, t_i, growth_end_h, knots = GARNIE_VOLUME_FITS[strain]
+    except KeyError:
+        raise ValueError(
+            f'unknown strain {strain!r}; known: {sorted(GARNIE_VOLUME_FITS)}'
+        ) from None
+    if age_h <= growth_end_h:
+        return _gompertz_fl(age_h, a_fl, k, t_i)
+    pts = _collapse_points(a_fl, k, t_i, growth_end_h, knots)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if age_h <= x1:
+            return y0 + (y1 - y0) * (age_h - x0) / (x1 - x0)
+    return 0.0          # past rupture there is no lumen
+
+
+def garnie_dvol_dv_fl_per_h(age_h: float, strain: str = 'Dd2') -> float:
+    """d(lumen volume)/d(age) in fL/h, matching garnie_vol_dv_fl."""
+    a_fl, k, t_i, growth_end_h, knots = GARNIE_VOLUME_FITS[strain]
+    if age_h <= growth_end_h:
+        return _gompertz_dfl_per_h(age_h, a_fl, k, t_i)
+    pts = _collapse_points(a_fl, k, t_i, growth_end_h, knots)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if age_h <= x1:
+            return (y1 - y0) / (x1 - x0)
+    return 0.0
 
 
 def garnie_dd2_vol_dv_fl(age_h: float) -> float:
-    """Dd2 DV lumen volume (fL) vs hours post-invasion (Garnie Fig. 2B form)."""
-    if age_h <= _DD2_GROWTH_END_H:
-        return _dd2_gompertz_fl(age_h)
-    v_growth_end = _dd2_gompertz_fl(_DD2_GROWTH_END_H)
-    v_collapse_start = _DD2_COLLAPSE_SLOPE_FL_PER_H * (
-        _DD2_COLLAPSE_END_H - _DD2_COLLAPSE_START_H
-    )
-    if age_h < _DD2_COLLAPSE_START_H:
-        span = _DD2_COLLAPSE_START_H - _DD2_GROWTH_END_H
-        frac = (age_h - _DD2_GROWTH_END_H) / span
-        return v_growth_end + frac * (v_collapse_start - v_growth_end)
-    return _DD2_COLLAPSE_SLOPE_FL_PER_H * (_DD2_COLLAPSE_END_H - age_h)
+    """Dd2 DV lumen volume (fL). Thin alias; see garnie_vol_dv_fl."""
+    return garnie_vol_dv_fl(age_h, 'Dd2')
 
 
 def garnie_dd2_dvol_dv_fl_per_h(age_h: float) -> float:
-    """dV/d(age_h) in fL/h for garnie_dd2_vol_dv_fl."""
-    if age_h <= _DD2_GROWTH_END_H:
-        return _dd2_gompertz_dfl_per_h(age_h)
-    v_growth_end = _dd2_gompertz_fl(_DD2_GROWTH_END_H)
-    v_collapse_start = _DD2_COLLAPSE_SLOPE_FL_PER_H * (
-        _DD2_COLLAPSE_END_H - _DD2_COLLAPSE_START_H
-    )
-    if age_h < _DD2_COLLAPSE_START_H:
-        span = _DD2_COLLAPSE_START_H - _DD2_GROWTH_END_H
-        return (v_collapse_start - v_growth_end) / span
-    return -_DD2_COLLAPSE_SLOPE_FL_PER_H
-
-
-# Garnie, Egan & Wicht, Commun. Biol. (2025) — NF54 aqueous DV lumen.
-# Mean "Calculated DV Volume" per timepoint from
-# data/garnie/pHrodo NF54.xlsx, sheets T20-T44 (n = 12-23 cells per age):
-#
-#   20 h 0.237   24 h 0.326   28 h 0.989   32 h 1.641
-#   36 h 2.124   40 h 2.771   44 h 1.116   (fL)
-#
-# NF54's DV is a materially different organelle trajectory from Dd2's: it
-# peaks at 40 h and 2.77 fL where Dd2 peaks at 32 h and 3.70 fL, so NF54
-# cannot be run on the Dd2 schedule. Same functional form as Dd2 for
-# comparability: Gompertz through the rising phase (20-40 h, least squares,
-# R^2 = 0.993), then linear collapse through the measured 40 h and 44 h means,
-# which reaches zero at 46.7 h — consistent with rupture and with Dd2's 46 h.
-#
-# Caveat: the 20 h and 24 h sheets record one volume repeated for every cell
-# (sd = 0), i.e. a single estimate rather than a per-cell mean, so the two
-# earliest knots are weaker than the rest. They are the two the Gompertz fits
-# worst (0.141 against 0.237; 0.445 against 0.326).
-_NF54_GOMPERTZ_A_FL = 4.2346
-_NF54_GOMPERTZ_K_PER_H = 0.10299871
-_NF54_GOMPERTZ_TI_H = 31.88585461
-_NF54_GROWTH_END_H = 40.0
-_NF54_COLLAPSE_SLOPE_FL_PER_H = -0.41371
-_NF54_COLLAPSE_END_H = 46.70
-
-
-def _nf54_gompertz_fl(age_h: float) -> float:
-    return _NF54_GOMPERTZ_A_FL * math.exp(
-        -math.exp(-_NF54_GOMPERTZ_K_PER_H * (age_h - _NF54_GOMPERTZ_TI_H))
-    )
+    """dV/d(age_h) in fL/h for Dd2."""
+    return garnie_dvol_dv_fl_per_h(age_h, 'Dd2')
 
 
 def garnie_nf54_vol_dv_fl(age_h: float) -> float:
-    """NF54 DV lumen volume (fL) vs hours post-invasion."""
-    if age_h <= _NF54_GROWTH_END_H:
-        return _nf54_gompertz_fl(age_h)
-    # Linear collapse through the measured 40 h and 44 h means, to zero at
-    # 46.7 h. Clamped at zero: beyond rupture there is no lumen, and a
-    # negative volume would make the concentration ODEs undefined rather than
-    # merely wrong.
-    return max(0.0, -_NF54_COLLAPSE_SLOPE_FL_PER_H
-               * (_NF54_COLLAPSE_END_H - age_h))
+    """NF54 DV lumen volume (fL). Thin alias; see garnie_vol_dv_fl."""
+    return garnie_vol_dv_fl(age_h, 'NF54')
 
 
 def garnie_nf54_dvol_dv_fl_per_h(age_h: float) -> float:
-    """d(NF54 lumen volume)/d(age) in fL/h."""
-    if age_h <= _NF54_GROWTH_END_H:
-        y = _nf54_gompertz_fl(age_h)
-        return y * _NF54_GOMPERTZ_K_PER_H * math.exp(
-            -_NF54_GOMPERTZ_K_PER_H * (age_h - _NF54_GOMPERTZ_TI_H)
-        )
-    return _NF54_COLLAPSE_SLOPE_FL_PER_H
+    """dV/d(age_h) in fL/h for NF54."""
+    return garnie_dvol_dv_fl_per_h(age_h, 'NF54')
 
 
 def garnie_nf54_vol_dv_L(
