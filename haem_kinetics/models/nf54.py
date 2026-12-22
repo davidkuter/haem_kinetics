@@ -81,6 +81,7 @@ NF54_UPTAKE_A_FG = 8.5753
 NF54_UPTAKE_B_PER_MIN = 1.017497e-3
 
 
+
 def as_nf54(cls, model_name=None):
     """Return `cls` reconfigured for NF54: volume schedule, budget, target.
 

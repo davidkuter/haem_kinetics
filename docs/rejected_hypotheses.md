@@ -201,3 +201,74 @@ lattice geometry) was deleted with the model.
 3. The 23 h "outlier" that several earlier analyses had to argue around
    (Hm/Hz = 11.0 % against ~6.5 % either side) was an artefact. At the source
    value the ratio is 6.2 % and there is no outlier.
+
+### R6 — lysis clocked by the measured DV volume. REJECTED (was briefly "Model 20").
+
+**Premise.** Model 19 argues that inner-vesicle lysis is a membrane process,
+so its capacity scales with area, and uses the parasite's growth exponent as a
+stand-in (`k ∝ exp(⅔·B·t)`). R6 replaced the stand-in with the measured
+vacuole: `k ∝ V_DV(t)^(⅔)`, with
+
+```
+V_DV = aqueous lumen (Garnie pHrodo, per strain)
+     + crystal volume (from measured haemozoin Fe, Pagola cell)
+```
+
+The crystal term is exact and free of parameters — `V_Hz = 7.6337e-3 fL per
+fg Fe`, implied density 1.446 g/cm³ against β-haematin's 1.4–1.5. That part
+survives, in `models/haemozoin.py`.
+
+**What it did.** Anchors refitted per strain, as A and B already are:
+
+| | Dd2 χ² | NF54 χ² |
+|---|---|---|
+| Model 19 (growth clock) | **18.83** | 3005 |
+| R6 (measured DV) | 91.96 | **115.7** |
+
+A 26-fold gain on NF54 — by far the best NF54 fit this project has produced,
+Hb χ²_red 419 → 6.8 — and five times worse on Dd2.
+
+**Why it was rejected.** Three reasons, in increasing order of weight.
+
+1. **The crystal term does no work where the model wins.** With `V_ref`
+   finely optimised for each:
+
+   | | lumen only | lumen + crystal |
+   |---|---|---|
+   | Dd2 | 159.1 | **91.9** |
+   | NF54 | 116.3 | **115.7** |
+
+   On NF54 the elaboration is worth 0.6 χ² out of 116. The mechanistic
+   novelty — that the membrane encloses the crystal too — matters only in
+   Dd2, the strain where the model fails. Where it succeeds it reduces to
+   "lysis ∝ lumen^(⅔)".
+
+2. **The two volumes are nearly the same curve.** Normalised to its own mean,
+   lumen + crystal tracks lumen at **r = 0.992 (Dd2) and 0.988 (NF54)**. There
+   was never much room for the crystal term to change the shape.
+
+3. **It is close to fitting the data with itself.** The pHrodo lumen is
+   independent of the fractionation assay, but the crystal term is built from
+   haemozoin, which is **91 % of the iron being fitted**, so the clock depends
+   on the model's own principal output. Both datasets also come from the same
+   cultures in the same study.
+
+Add that the strain difference still has to be absorbed into a 10×
+difference in the anchor — 1.6 fL for Dd2, 0.15 fL for NF54, i.e. NF54 lysing
+4.7× faster at equal DV volume — and the volume term is supplying shape within
+a strain rather than explaining the difference between them.
+
+**What survives.**
+
+- `models/haemozoin.py`: crystal volume from iron, with no free parameter.
+- `examples/dv_volume.py`: the measured DV composition for both strains. It
+  shows that at 44 h haemozoin is **83 % of Dd2's vacuole**, so the apparent
+  late "lumen collapse" (23× in aqueous terms) is only ~4× in
+  membrane-enclosed terms — largely crystal displacing aqueous space.
+- The observation itself: **a lumen-driven clock fits NF54 twenty times
+  better than any growth-driven one.** That is a real feature of the NF54
+  data and the next NF54 mechanism should explain it. It is not, on this
+  evidence, a mechanism.
+
+**Still open.** Whether Dd2's late DV membrane really shrinks at all. If it
+does not, the quantity driving lysis is neither volume used here.
