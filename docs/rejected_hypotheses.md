@@ -3,7 +3,14 @@
 Hypotheses that were built, scored and **rejected**. They are recorded here
 rather than as rungs because none survived: the ladder in `docs/models/` is the
 record of what worked, this file the record of what did not, so neither is
-retried by accident. Referenced as R1–R5.
+retried by accident. Referenced as R1–R7.
+
+**Numbering convention.** A withdrawn rung does *not* consume its model
+number. R6 and R7 were briefly built as "Model 20" and "Model 21"; both were
+removed, so **20 is the next free number** and the ladder stays contiguous.
+Rejected work is cited as R*n*, never by the model number it briefly held,
+precisely so a number can be reused without ambiguity. Enforced by
+`test_docs_consistency.test_model_numbers_are_contiguous`.
 
 **R5 is the important one**: it was briefly committed as "Model 18" and then
 withdrawn when the Dd2 table it was fitted to turned out to be wrong.
@@ -202,7 +209,7 @@ lattice geometry) was deleted with the model.
    (Hm/Hz = 11.0 % against ~6.5 % either side) was an artefact. At the source
    value the ratio is 6.2 % and there is no outlier.
 
-### R6 — lysis clocked by the measured DV volume. REJECTED (was briefly "Model 20").
+### R6 — lysis clocked by the measured DV volume. REJECTED.
 
 **Premise.** Model 19 argues that inner-vesicle lysis is a membrane process,
 so its capacity scales with area, and uses the parasite's growth exponent as a
@@ -384,7 +391,7 @@ membrane, but nothing here tests that and no model should assume it.
 nothing: an empirical exponent plus a per-strain constant is two fitted
 quantities standing in for a mechanism, which is what rule 1 forbids.
 
-### R7 — the PfCRT peptide pool as a model rung. REJECTED (was briefly "Model 21").
+### R7 — the PfCRT peptide pool as a model rung. REJECTED.
 
 **Premise.** `lysis_strain_difference.md` makes a well-supported literature
 case that Dd2's slower haemoglobin processing follows from its CQR *pfcrt*

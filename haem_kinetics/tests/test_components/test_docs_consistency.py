@@ -63,6 +63,24 @@ def test_every_runnable_model_has_a_figure():
     assert not missing, f'run.py plots these but the file is absent: {missing}'
 
 
+def test_model_numbers_are_contiguous():
+    """A withdrawn rung releases its number; the ladder has no gaps.
+
+    R6 and R7 were briefly Model 20 and Model 21. Both were removed, so 20 is
+    the next free number. A gap would mean either a rung was deleted without
+    being recorded, or a number was skipped.
+    """
+    nums = sorted({int(m.group(1)) for m in
+                   (re.match(r'model(\d+)', s) for s in
+                    _stems(os.path.join(MODELS_DIR, 'model*.py'), 3))
+                   if m and int(m.group(1)) < 90})
+    assert nums, 'no numbered models found'
+    expected = list(range(1, max(nums) + 1))
+    assert nums == expected, (
+        f'gap in the ladder: have {nums}, expected {expected}. A withdrawn '
+        'rung must release its number - see docs/rejected_hypotheses.md.')
+
+
 def test_withdrawn_rungs_are_recorded_not_dangling():
     """A rejected rung leaves no model page, module or figure behind."""
     rejected = open(os.path.join('docs', 'rejected_hypotheses.md'),
