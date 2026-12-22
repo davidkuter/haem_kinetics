@@ -80,6 +80,11 @@ from haem_kinetics.models.model17b import Model17b
 NF54_UPTAKE_A_FG = 8.5753
 NF54_UPTAKE_B_PER_MIN = 1.017497e-3
 
+#: NF54 carries wild-type pfcrt. Shafik 2020 Fig. 4a uses PfCRT3D7 as the
+#: reference isoform and 3D7 is a clone of NF54, so NF54 is the 100 % arm and
+#: Dd2's 40.5 +- 0.8 % (n = 5) is the measured deficit.
+NF54_PFCRT_ACTIVITY = 1.0
+
 
 
 def as_nf54(cls, model_name=None):
@@ -97,6 +102,11 @@ def as_nf54(cls, model_name=None):
     if hasattr(cls, 'UPTAKE_A_FG') and hasattr(cls, 'UPTAKE_B_PER_MIN'):
         attrs['UPTAKE_A_FG'] = NF54_UPTAKE_A_FG
         attrs['UPTAKE_B_PER_MIN'] = NF54_UPTAKE_B_PER_MIN
+    if hasattr(cls, 'PFCRT_ACTIVITY'):
+        # Shafik 2020: PfCRT3D7 is the reference isoform and 3D7 is an NF54
+        # clone, so NF54 runs at full peptide-transport capacity while Dd2
+        # runs at the measured 40.5 %.
+        attrs['PFCRT_ACTIVITY'] = NF54_PFCRT_ACTIVITY
     name = f'{cls.__name__}NF54'
     variant = type(name, (cls,), attrs)
     variant.__doc__ = f'{cls.__name__} on NF54 (see nf54.as_nf54).'

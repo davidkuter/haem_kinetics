@@ -20,7 +20,10 @@ DEFAULT_SPECIES_MAP = {
 }
 
 HOST_KEY = 'conc_hb_rbc'
-SKIP_TOTAL = {'conc_fe3pp_free', 'conc_hb_assay', 'conc_hb_dv_obs'}
+# Derived or non-iron columns that must not enter a total-Fe sum.
+# conc_pep is haemoglobin PEPTIDE, which carries no iron: the haem was already
+# counted when it was released. Summing it into total Fe would invent iron.
+SKIP_TOTAL = {'conc_fe3pp_free', 'conc_hb_assay', 'conc_hb_dv_obs', 'conc_pep'}
 
 # The only independent measurements. DV_Fe is Hb + Hm + Hz, so including it in
 # a likelihood, an information criterion, or a residual count would weight the
