@@ -272,3 +272,54 @@ a strain rather than explaining the difference between them.
 
 **Still open.** Whether Dd2's late DV membrane really shrinks at all. If it
 does not, the quantity driving lysis is neither volume used here.
+
+## What separates Dd2 from NF54, measured
+
+Data only, from `examples/strain_comparison.py` and `examples/dv_volume.py`.
+Both strains interpolated onto a common 20–44 h grid where compared.
+
+**1. Haemoglobin differs most; haemozoin barely differs at all.** Mean share
+of each strain's own total Fe:
+
+| species | Dd2 % | NF54 % | Dd2/NF54 |
+|---|---|---|---|
+| Hb | 3.52 | 1.08 | **3.26** |
+| Hm | 5.82 | 7.89 | 0.74 |
+| Hz | 90.66 | 91.02 | **1.00** |
+
+**2. The strains are not simply time-shifted.** Shift that best aligns NF54's
+shape onto Dd2's:
+
+| | Hz | Hm | Hb | aqueous lumen | total DV |
+|---|---|---|---|---|---|
+| best shift | **0.00 h** | 2.00 h | 12.00 h | **8.75 h** | 9.00 h |
+
+Haemozoin is synchronous between the strains while their vacuoles are ~9 h
+apart. Whatever sets the crystallisation schedule is not the vacuole.
+
+**3. Of the three species, only haemoglobin tracks the vacuole.** Correlation
+of each species' Dd2/NF54 difference with the volume difference across ages:
+
+| species | vs lumen | vs total DV | log–log slope |
+|---|---|---|---|
+| **Hb** | **0.809** | **0.877** | **+0.348** |
+| Hm | 0.157 | 0.204 | +0.024 |
+| Hz | 0.651 | 0.631 | +0.035 |
+
+Fitting `Hb_ratio ∝ (lumen_ratio)^p` gives **p = 0.348, R² = 0.879**. Hm and
+Hz have slopes indistinguishable from zero — they do not respond to volume at
+all. So the vacuole difference accounts for the haemoglobin difference and
+nothing else.
+
+**4. But volume does not normalise the amounts.** Converting each species to a
+lumen concentration makes the strain gap *worse*, not better — the scatter of
+the Dd2/NF54 ratio across ages rises from 50.8 % to 91.5 % for Hb, 16.8 % to
+118.7 % for Hm and 11.7 % to 123.7 % for Hz. The species amounts are not set
+by lumen concentration, which is why R6's volume-driven clock failed on Dd2.
+
+**Reading.** The haemoglobin pool is vacuole-associated with a sub-linear
+exponent (~⅓), while haem and haemozoin are volume-independent. A mechanism
+for the Hb pool should therefore couple to vacuole size, and must do so
+without making crystallisation volume-dependent — which the current rate law
+already satisfies, since `dn_Hz/dt = k_hz · n_aq` is volume-free in amount
+terms.
