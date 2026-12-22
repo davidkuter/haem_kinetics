@@ -211,3 +211,39 @@ literature and would need targeted quantitative proteomics (PRM-MS or SILAC)
 on asexual Dd2 and NF54. What the model can say meanwhile is that the
 remaining 27 % of the gap is **consistent with a modest (~0.7×) expression
 deficit**, and that is a prediction rather than an input.
+
+## P1 revisited: N_pep is derivable, not a literature lookup
+
+Peptides per haemoglobin tetramer does not need a paper. A tetramer is
+2 α (141 aa) + 2 β (146 aa) = **574 residues**, so
+
+    N_pep = 574 / (mean exported peptide length)
+
+Shafik's own peptidomics gives the length distribution directly: 125
+haemoglobin-derived peptides, mean length **11.8**, median 12.
+
+| mean length | N_pep | required PfCRT turnover at peak |
+|---|---|---|
+| 7 aa | 82 | ~205 s⁻¹ |
+| **11.8 aa (observed)** | **48.5** | **~121 s⁻¹** |
+| 14 aa | 41 | ~102 s⁻¹ |
+
+So **N_pep ≈ 50**, and the required turnover is **~120 s⁻¹** — comfortably
+inside the 1–1000 s⁻¹ band for transporters, but high enough that PfCRT must
+be working hard. That is the regime in which a 60 % loss of Vmax becomes
+rate-limiting, which is the mechanism's central claim.
+
+This closes P1 without Lewis.
+
+## What remains genuinely missing
+
+Only one thing blocks an absolute model: **transporters per oocyte**, which
+converts Shafik's `pmol/oocyte/h` into a `kcat` in s⁻¹. It is not in that
+paper (expression was normalised to PfCRT3D7, not counted) and no other source
+was found. Absolute PfCRT copies per parasite (P3) is equally unavailable.
+
+Consequence for how the model gets built: **throughput becomes a scanned
+parameter rather than an input.** The ratio 0.405 is fixed by measurement,
+N_pep ≈ 50 is fixed by arithmetic, and the scan reports which absolute
+turnover reproduces both strains — turning the missing number into a
+prediction with error bars that a future PRM-MS experiment can test.
