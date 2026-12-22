@@ -32,6 +32,7 @@ Every addition to the ladder must be **mechanistically accountable** (chemistry 
 | [Model 15a / 15b](models/model15.md) | `model15a.py`, `model15b.py` | Lower Model 13's **early Hb amounts** (not flatten the shape); **not** Garnie Fig. 5B. 15a softer lysis clock (best Hb χ² 0.43); 15b Elliott 24–30 h cytostome gate (starves early Fe) |
 | [Model 16](models/model16.md) | `model16.py` | Model 12a chemistry + **accelerating absolute delivery calibrated to Garnie**; fixes 12a's late Hm turnover, removes the Myburgh Hz bias and the Model 13 MCHC raise |
 | [Model 17 / 17b](models/model17.md) | `model17.py`, `model17b.py` | Model 16 + **lysis decoupled from the plasmepsin blot**; removes the 25 h Hb bump and the simultaneous haem-production stall. 17b damps rather than discards the blot (best AICc on the ladder, one fitted `f`) |
+| [Model 18](models/model18.md) | `model18.py` | Model 16 with **`s_PM(t)` removed entirely**: inner-vesicle lysis is clocked by the parasite growth already in the delivery law, `k_release = k_Klemba·exp(B(t−t_ref))`. Best χ²/AICc/BIC in the ladder at k = 3, removes a data dependency, and drops the 24 h Hb bump the blot was imposing |
 | [Model 99](models/model99.md) | `model99.py` | **What-if** (not mechanistic): Model 9a with Garnie-tuned `k_release` and `K_xtal` (`f_exp` unchanged) |
 
 Hypotheses that were built, scored and rejected: [`docs/rejected_hypotheses.md`](rejected_hypotheses.md) (R1–R4).
