@@ -16,7 +16,7 @@ A hybrid: **Myburgh (2023) Hm/Hz speciation on our HTV Hb machinery.** Myburgh's
 > and Model 17b from 32.8 to 23.5 (K ≈ 431) — logP 2.653 and 2.634, both inside
 > a ±0.1 logP error. Roughly 11–20 χ² units of this ladder's standing residual
 > are therefore a free-haem reservoir-amplitude error rather than a kinetic
-> defect. See `docs/models/model18.md`. The shipped value is kept here
+> defect. See `docs/rejected_hypotheses.md`, R5. The shipped value is kept here
 > because the ladder documents one change per rung; the correction belongs to
 > whichever rung adopts it.
 

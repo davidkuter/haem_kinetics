@@ -190,9 +190,22 @@ def enzyme_logistic_scale(
 # Garnie Fig. 3 (NF54), Figshare “PM I and PM IV raw data_enzyme analysis.xlsx”
 # https://doi.org/10.6084/m9.figshare.28801805
 # Sheet column “Average of Percent values”: mean blot % of total PM signal
-# (amount per 50k parasites), n = 4 except 24 h where the spreadsheet dropped
-# an outlier (PM I: NF2; PM IV: NF1). Amount, not vs BiP. Immunoblot ≠ the
-# Dd2 Hb/Hm/Hz scoring target.
+# (amount per 50k parasites), n = 4 except 24 h where the spreadsheet drops one
+# replicate (PM I: NF2 3.415; PM IV: NF1 0.23) and 28 h in PM IV (NF1 6.98).
+# Amount, not vs BiP. Immunoblot ≠ the Dd2 Hb/Hm/Hz scoring target.
+#
+# THE 24 h DIP IS REAL, and this project previously had that backwards.
+# It was recorded as an artefact of the dropped replicate and used to justify
+# decoupling lysis from the blot (Model 17). Checking the raw sheet:
+#
+#   PM I  24 h replicates: 5.84, 3.42, 10.01, 7.54   (20 h mean 9.74)
+#   PM IV 24 h replicates: 0.23, 0.82,  4.98, 10.06  (20 h mean 7.28)
+#
+# every series is below its own 20 h and 28 h value, in two independent
+# proteases across four blots. Averaging all four replicates instead of the
+# sheet's three gives s_PM(24 h) = 0.2555 against the shipped 0.3117 — the
+# exclusion makes the dip SHALLOWER, so the shipped knots are the conservative
+# choice and are kept. Dropping the dip is not supported by the source.
 _GARNIE_PM_AGES_H = (20.0, 24.0, 28.0, 32.0, 36.0, 40.0, 44.0)
 _GARNIE_PM_I_PERCENT = (
     9.7395, 7.796667, 11.15625, 16.206, 17.22275, 19.62675, 19.348,

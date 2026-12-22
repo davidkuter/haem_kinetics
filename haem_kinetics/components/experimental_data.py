@@ -42,46 +42,43 @@ class ExperimentalData:
         self.data = self.data.merge(df_temp, left_index=True, right_index=True)
 
     def no_drug_nf54(self):
-        """NF54 no-drug fractionation (fg Fe/cell); prefer Dd2 for Garnie 2025 alignment.
+        """NF54 no-drug fractionation (fg Fe/cell) — Garnie et al. Commun. Biol. 2025.
 
-        *** THE Hb COLUMN BELOW IS ALMOST CERTAINLY WRONG. DO NOT SCORE AGAINST IT. ***
+        Re-extracted 2026-12-22 from the Figshare source, file
+        "Haem fractionation_NF54 raw data.xlsx", sheet "Collated Results",
+        blocks "Absolute Haemoglobin" / "Absolute Haem" / "Absolute Haemozoin"
+        (figshare 28801805 v4; local copy in data/garnie/). Values are the
+        sheet's own Average and Std Error rows, n = 6 (2 experiments x 3
+        replicates); SEM = SD/sqrt(6) checks out against the sheet's Std Dev.
 
-        Two independent checks:
+        This REPLACES an earlier hand-entered table that was wrong in both
+        axes: it listed ten ages 21-47 h where the source has seven at
+        20-44 h, and its Hb column peaked at 26.55 fg Fe/cell, ~80x the
+        source's 0.32 fg. The volume-budget contradiction recorded against
+        that table (26.55 fg Fe as Hb needs ~22 fL of haemoglobin in a ~1 fL
+        lumen) is now resolved: the digits were simply not Garnie's. The
+        source Hb column rises 0.32 -> 1.59 fg, matching the published
+        0.28 -> 1.3 fg to within the quoted errors, so it is usable.
 
-        1. Volume budget. 26.55 fg Fe as haemoglobin is 7.68 pg of protein,
-           which needs ~22.5 fL at red-cell [Hb]. At 21 h post-invasion the
-           Garnie pHrodo lumen is ~1.1 fL and the whole infected cell is 90 fL.
-           A 21 h parasite cannot hold 22 fL of haemoglobin. Seven of the ten
-           points exceed the measured lumen volume.
-        2. Literature search of the published Garnie NF54 series reports
-           Hb-Fe rising 0.28 +- 0.02 fg/cell (20 h) to 1.3 +- 0.2 fg/cell
-           (44 h) -- about 95x below the first value here. The Dd2 table in
-           this module matches its published counterpart (max 2.46 vs 2.4
-           +- 0.4), so the error is specific to this series.
-
-        Check 2 has NOT been verified against the paper directly; check 1 is
-        arithmetic and stands on its own. Either way this series must be
-        re-extracted from the source before use. docs/models.md cross-cutting
-        issue 3 already flagged these digits as doubtful; the volume budget
-        turns that doubt into a contradiction.
+        Total Fe reaches 119.5 fg/cell at 44 h, above the ~106 fg mean-cell
+        budget this project uses for Dd2 — NF54 is scored on its own totals.
         """
-        self.time = [21, 24, 27, 30, 33, 36, 39, 41, 44, 47]  # In hours
+        self.time = [20, 24, 28, 32, 36, 40, 44]  # In hours
 
         # Haemoglobin: fg/cell, SEM
-        self.hb = [[26.5546875, 3.515625], [21.609375, 1.5], [11.6015625, 1.3828125], [4.1015625, 0], [1.4765625, 0],
-                   [3.4453125, 0.9140625], [2.296875, 1.3828125], [2.296875, 1.8046875], [1.40625, 0.5390625],
-                   [1.6875,	0.9375]]
+        self.hb = [[0.323310, 0.169543], [0.412004, 0.097925], [0.276868, 0.018726],
+                   [0.609236, 0.146832], [0.978443, 0.189298], [1.271323, 0.216981],
+                   [1.586706, 0.506577]]
 
         # Free haem: fg/cell, SEM
-        self.hm = [[1.430397727, 0.183238636], [1.630681818, 0.213068182], [2.393465909, 0.323863636],
-                   [2.457386364, 0.136363636], [2.921875, 0.191761364], [3.936079545, 0.289772727],
-                   [5.142045455, 0.098011364], [6.066761364, 0.519886364], [5.704545455, 0.234375],
-                   [5.815340909, 0.524147727]]
+        self.hm = [[2.685602, 0.427281], [3.132840, 0.280518], [3.382272, 0.281470],
+                   [4.502218, 0.343059], [6.018556, 0.610794], [7.584050, 0.372369],
+                   [9.499326, 0.683348]]
 
-        # Haemozoin: # fg/cell, SEM
-        self.hz = [[6.089965398, 2.76816609], [10.51903114,	0], [23.99077278, 3.875432526], [30.08073818, 3.783160323],
-                   [35.80161476, 4.290657439], [40.23068051, 4.705882353], [51.30334487, 0], [56.83967705, 6.551326413],
-                   [65.88235294, 2.952710496], [69.38869666, 8.581314879]]
+        # Haemozoin: fg/cell, SEM
+        self.hz = [[27.826544, 2.875722], [33.021317, 2.142893], [37.785237, 1.983901],
+                   [55.645779, 2.545631], [78.947214, 10.113071], [92.777190, 6.272044],
+                   [108.405914, 13.173286]]
 
         # Convert to dataframe
         self._convert_to_dataframe()
@@ -91,20 +88,45 @@ class ExperimentalData:
 
         Saponin-trophozoite Combrinck assay, scored as DV-associated inventory.
         See docs/garnie_fractionation.md.
+
+        Re-extracted 2026-12-22 by `components/garnie_source.py` from
+        "Haem fractionation_Dd2 raw data.xlsx" (figshare 28801805 v4, local copy
+        in data/garnie/), pooling every A/B/C replicate across all four
+        experiments at each age; SEM = SD/sqrt(n), n = 6-12 by age.
+
+        This REPLACES a hand-entered table that matched the source at only 14 of
+        27 entries, with errors up to 38 %. The corrections that matter:
+
+          * Hm at 23 h was 3.115, source 2.344. That single digit created the
+            "23 h outlier" (Hm/Hz 11.0 % against ~6.5 % either side) which
+            several earlier analyses had to argue around. At the source value
+            the ratio is 6.2 % and the outlier does not exist.
+          * Hz at 23 h was 28.22, source 37.96; Hz at 41 h was 76.97, source
+            83.36. The other seven Hz ages were already right.
+          * Hb at 29-41 h was high by 10-26 %.
+
+        47 h is present in the source (Hb 2.563, Hm 9.084, Hz 155.874, n = 6)
+        and is deliberately NOT included: the Garnie pHrodo volume schedule
+        takes the DV lumen to zero at 46 h, so V_DV(47 h) <= 0 and the
+        concentration ODEs are undefined there. See garnie_source.UNSCOREABLE_AGES.
         """
         self.time = [20, 23, 26, 29, 32, 35, 38, 41, 44]  # In hours
 
         # Haemoglobin: fg/cell, SEM
-        self.hb = [[1.217, 0.2035], [1.441, 0.3788], [2.107, 0.3346], [1.649, 0.4148], [1.678, 0.141], [2.16, 0.3945],
-                   [2.174, 0.7867], [2.459, 0.3721], [1.976, 0.8357]]
+        self.hb = [[1.215155, 0.215718], [1.442124, 0.195706], [2.105445, 0.244173],
+                   [1.457085, 0.410286], [1.992378, 0.569313], [1.751511, 0.435371],
+                   [1.948677, 0.540987], [1.946350, 0.546244], [1.975915, 0.528479]]
 
         # Free haem: fg/cell, SEM
-        self.hm = [[1.48, 0.033], [3.115, 0.9283], [2.082, 0.2012], [2.272, 0.3602], [2.492, 0.1986], [3.878, 0.2985],
-                   [3.95, 0.8316], [5.171, 0.8572], [5.83,	1.699]]
+        self.hm = [[1.478706, 0.183486], [2.343709, 0.706583], [1.815144, 0.332819],
+                   [2.040953, 0.362917], [4.043424, 1.539595], [3.535609, 0.449488],
+                   [3.672532, 0.666138], [5.171523, 0.681990], [5.830353, 0.890830]]
 
-        # Haemozoin: # fg/cell, SEM
-        self.hz = [[23.05, 8.49], [28.22, 8.72], [31.29, 7.3], [33.76, 4.125], [43.75, 5.025], [54.6, 7.592],
-                   [66.76, 12.63], [76.97, 15.91], [97.65, 20.75]]
+        # Haemozoin: fg/cell, SEM
+        self.hz = [[23.046665, 4.511561], [37.961407, 6.143289], [31.287603, 4.717355],
+                   [33.762871, 2.956915], [43.751599, 4.570174], [54.594269, 5.829435],
+                   [66.762871, 8.497170], [83.362101, 8.921433], [97.652952, 11.972083]]
 
         # Convert to dataframe
         self._convert_to_dataframe()
+

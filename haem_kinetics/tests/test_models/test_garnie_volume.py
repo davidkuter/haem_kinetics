@@ -41,7 +41,6 @@ from haem_kinetics.models.model15b import Model15b
 from haem_kinetics.models.model16 import Model16
 from haem_kinetics.models.model17 import Model17
 from haem_kinetics.models.model17b import Model17b
-from haem_kinetics.models.model18 import Model18, Model18b
 from haem_kinetics.models.model99 import Model99
 
 
@@ -71,7 +70,7 @@ def _assert_seed_fg_and_total_fe(model):
     hb_cols = [c for c in (
         'conc_hb_htv', 'conc_hb_dv', 'conc_hb_globin',
         'conc_fe2pp', 'conc_fe3pp', 'conc_fe3pp_aq', 'conc_fe3pp_lip',
-        'conc_fe3pp_xtal', 'conc_fe3pp_ads', 'conc_hz',
+        'conc_fe3pp_xtal', 'conc_hz',
     ) if c in df.columns]
     start = float(df.iloc[0][hb_cols].sum())
     assert abs(start - (0.018 + 0.36) * Constants().mw_fe) < 0.05
@@ -759,22 +758,31 @@ def test_model16_late_hm_rises_and_host_survives():
 
 
 def test_model16_hz_has_no_systematic_bias():
-    """Myburgh-calibrated uptake puts all nine Hz residuals on one sign.
+    """Myburgh-calibrated uptake over-delivers on Dd2; Garnie-calibrated must not.
 
-    Garnie-calibrated uptake must not. This is the defect runs_test exists to
-    catch and that chi2_red cannot see (Hz SEMs are ~30% of the values).
+    Stated as a bias in the Hz residuals, which is the defect, rather than as a
+    runs count. On the hand-entered Dd2 table all nine Model 12b Hz residuals
+    were positive and the runs count was 1; re-extracting the table from the
+    published workbook (components/garnie_source.py) raised Hz at 23 h from
+    28.22 to 37.96 fg and flipped that one point, so the runs count is no
+    longer the right instrument. The over-delivery itself is unchanged: 8 of 9
+    residuals positive, mean +3.2 fg.
     """
-    from haem_kinetics.components.fit_metrics import runs_test
-    for cls, expect_systematic in ((Model12b, True), (Model16, False)):
-        model = cls()
-        model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
-        resid = model.residuals()
-        hz = resid[resid['series'] == 'Hz'].sort_values('age_h')['resid']
-        r = runs_test(hz)
-        if expect_systematic:
-            assert r['runs'] == 1, f'{cls.__name__} Hz should be all one sign'
-        else:
-            assert r['z'] > -1.96, f'{cls.__name__} Hz residuals are systematic: {r}'
+    from haem_kinetics.components.fit_metrics import runs_test, sign_test
+    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+
+    m12b = Model12b(); m12b.run(**kw)
+    r12b = m12b.residuals()
+    hz12b = r12b[r12b['series'] == 'Hz'].sort_values('age_h')['resid']
+    assert hz12b.mean() > 2.0, hz12b.mean()          # systematically high
+    assert (hz12b > 0).sum() >= 8, list(hz12b)
+    assert sign_test(hz12b)['p_value'] < 0.1, sign_test(hz12b)
+
+    m16 = Model16(); m16.run(**kw)
+    r16 = m16.residuals()
+    hz16 = r16[r16['series'] == 'Hz'].sort_values('age_h')['resid']
+    assert abs(hz16.mean()) < abs(hz12b.mean()), (hz16.mean(), hz12b.mean())
+    assert runs_test(hz16)['z'] > -1.96, runs_test(hz16)
 
 
 def _hb_assay_curve(model):
@@ -800,18 +808,6 @@ def test_model17_preserves_seed_fg_and_total_fe():
 
 def test_model17b_preserves_seed_fg_and_total_fe():
     model = Model17b()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
-    _assert_seed_fg_and_total_fe(model)
-
-
-def test_model18_preserves_seed_fg_and_total_fe():
-    model = Model18()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
-    _assert_seed_fg_and_total_fe(model)
-
-
-def test_model18b_preserves_seed_fg_and_total_fe():
-    model = Model18b()
     model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 

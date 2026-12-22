@@ -75,11 +75,19 @@ class Model16(Model12a):
 
     # Least-squares fit of T(t) = A exp(B t) to the Garnie Dd2 cumulative DV
     # inventory (Hb + Hm + Hz) at the nine measured ages, t in minutes from
-    # invasion. R^2 = 0.990. Verified against experimental_data.py by
+    # invasion. R^2 = 0.933 on log T. Verified against experimental_data.py by
     # test_model16_uptake_is_garnie_calibrated_exponential.
+    #
+    # REFITTED 2026-12-22 (was A = 7.9471, B = 9.62985e-4, R^2 0.990) when the
+    # Dd2 table was re-extracted from the published workbook by
+    # components/garnie_source.py: the previous table was hand-entered and
+    # wrong at 13 of 27 entries. These constants are fitted to the data, so a
+    # corrected target means a refit, not a kept value. The poorer R^2 is the
+    # honest one - the old table's 23 h and 41 h Hz digits happened to sit
+    # closer to a clean exponential than the real measurements do.
     # Compare Myburgh's own fit: A = 13.1 fg, B = 8.3e-4 /min.
-    UPTAKE_A_FG = 7.9471
-    UPTAKE_B_PER_MIN = 9.62985e-4
+    UPTAKE_A_FG = 9.0257
+    UPTAKE_B_PER_MIN = 9.145697e-4
     PARASITE_T0_MIN = 16.0 * 60.0
 
     def __init__(self, model_name: str = 'Model 16'):
