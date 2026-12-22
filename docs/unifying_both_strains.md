@@ -202,6 +202,57 @@ same trend error as the ⅔ clock, with the wobble now correct. So the measured
 schedule has the right *local structure* and the wrong *global trend*, and
 nothing tested so far has both.
 
+### Two defects upstream of lysis
+
+Found while pushing the clock. Both are upstream of `k_release`, and because
+`k_required ≈ v_up/H`, **every lysis conclusion on this page inherits them.**
+
+**1. The haemoglobin seed is undocumented and strain-blind.** The ladder seeds
+`init = [0.018, 0, 0, 0.36]`; the Hz term is traceable (0.36 M ≈ the 20 fg
+`n_Hz_start`), but the 0.018 M ≈ **1.005 fg** of vesicle haemoglobin has no
+stated source anywhere in the docs or code — it is carried from Model 1. It is
+also the same for both strains, which suits Dd2 (measured 1.215 fg at 20 h) and
+not NF54 (0.323 fg), so NF54 must shed 68 % of its seed in the 4 h lead-in.
+
+It is, however, **numerically inert**: removing it entirely gives Dd2 χ² 18.4
+(from 18.8) and NF54 108.6 (from 109.0), with NF54's fitted capacity unchanged
+at 6.77. The 16 → 20 h lead-in washes out the initial condition before the first
+scored point. Worth setting to zero as a provenance fix — it deletes an
+unsourced parameter and slightly improves both strains — but it is not the cause
+of NF54's Hb error.
+
+**2. Delivery ignores host depletion, and NF54's measured delivery declines.**
+Model 16 onward uses `v_up = A·B·exp(B·t)`, a pure exponential that accelerates
+indefinitely and is only "truncated when the finite host is spent". Taking
+`d/dt` of each strain's own measured inventory (Hb + Hm + Hz, central
+differences) gives the delivery that actually occurred:
+
+| age | NF54 measured (fg/min) | fitted law | obs/model |
+|---|---|---|---|
+| 20 | 0.0239 | 0.0296 | 0.81 |
+| 28 | 0.0504 | 0.0482 | 1.05 |
+| **32** | **0.0927** | 0.0616 | 1.51 |
+| 36 | 0.0852 | 0.0786 | 1.08 |
+| 40 | 0.0699 | 0.1003 | 0.70 |
+| 44 | 0.0744 | 0.1281 | **0.58** |
+
+**NF54's delivery peaks near 32 h and then declines**, while the fitted law is
+still accelerating and overshoots by 1.7× at 44 h. Dd2's ratios stay near 1
+(0.90–1.31 over 29–44 h), so the law is adequate there and wrong for NF54.
+
+A decline is what a depletion-limited process does: cytostomal uptake samples
+host cytosol, so its rate should scale with the haemoglobin remaining, which is
+Model 2a's original first-order form. The exponential was fitted to *cumulative*
+inventory and is not a mechanism; in the model the host does deplete (NF54
+reaches 0.4 % left at 44 h) but delivery does not respond to it until it hits
+the truncation, giving a cliff where the data show a smooth roll-off.
+
+This is the simplest generalizable candidate found so far, and it should be
+settled **before** more work on the clock, since the required `k` is computed
+from `v_up`. Note it makes NF54's clock harder, not easier: recomputed on
+measured delivery, NF54's required `k` falls from 0.182 (28 h) to 0.047 (44 h),
+a 3.9× decline, against the ⅔ clock's 2.65× rise.
+
 ### Lysis mechanisms tested and rejected on shape
 
 - **Saturable lysis** (`release = V·H/(K+H)`, one shared `K`): best joint
