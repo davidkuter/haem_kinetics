@@ -792,3 +792,75 @@ measured plasmepsin schedule has produced, while Dd2 simultaneously requires a
 clock rising 2.4× — which the geometric ⅔ growth clock already delivers to
 within 4 %.
 
+---
+
+## R12 — Peptide backup from PfCRT inhibiting LYSIS (not digestion)
+
+**The hypothesis, and why it is not R8 again.** NF54 is the base case: its
+required lysis rate is flat across 20–44 h, which is what a constant rate
+constant gives. Dd2 is the modified one — 4–5× slower and rising 2.4×. So
+something *slows* lysis in Dd2. Candidate: haemoglobin-derived peptides
+accumulate because Dd2's mutant PfCRT exports them more slowly (Shafik 2020:
+Vmax(Dd2)/Vmax(3D7) = **0.405 ± 0.008**, n = 5), and compete for the same
+hydrolases that attack the inner-vesicle membrane.
+
+R8 put this feedback on bulk **digestion**, where it was inert because
+digestion runs at ~1000× excess over supply, so inhibiting it changes nothing.
+**Lysis is different**: it is the rate-limiting step that sets standing Hb, and
+the vesicle membrane is a poor substrate, so those enzymes are *not* saturated
+with respect to it. Competition from an abundant peptide pool can bite there
+while remaining irrelevant to bulk digestion. That made this worth testing
+despite R7 and R8.
+
+    d[P]/dt = N_pep·v_dig/4 − Vmax_crt·(V_ref/V_DV)·[P]/(Km + [P])
+    k_lysis = k_release(t) / (1 + [P]/Ki)
+
+`N_pep = 48.5` (574 residues ÷ 11.8 aa observed mean length) and the 0.405
+ratio are measured; `Km ≈ 200 µM` is Shafik's apparent value; the absolute
+turnover and `Ki` are scanned, as `peptide_transport_model.md` proposes. PfCRT
+is a membrane transporter, so its capacity enters as a per-parasite **amount**
+rate converted by `V_ref/V_DV(t)`, the same bookkeeping the enzymes use.
+
+**Rejected on magnitude.** With the shared baseline set to NF54's rate so that
+peptides have to slow Dd2 down from it — the correct form of "NF54 is the base
+case" — the best joint is **273.7** against Model 19's 127.0, and Dd2's Hb
+degrades to χ²_red 16.77 from 0.73.
+
+| Vmax | Ki | Dd2 χ² | Dd2 Hb | NF54 χ² | joint |
+|---|---|---|---|---|---|
+| 3e-2 | 1e-3 | 463.7 | 48.55 | 104.6 | 568.3 |
+| **6e-2** | **3e-4** | **163.6** | **16.77** | **110.2** | **273.7** |
+| 1e-1 | 1e-3 | 187.5 | 19.45 | 108.1 | 295.7 |
+
+**Why it is capped, independently of the scan.** At steady state export carries
+production, so with Vmax(Dd2) = 0.405·Vmax(NF54):
+
+    P_D/(Km + P_D) = 2.47 · P_N/(Km + P_N)
+
+As `P_N → 0` this gives at most **P_D/P_N = 2.47**, and the inhibition factors
+`(1 + P/Ki)` therefore differ by at most 2.47× as well. Above saturation Dd2
+cannot export its production at all and the pool diverges — which is the
+`Vmax = 1e-2` row, where both strains collapse past χ² 10 000.
+
+**The lysis difference required is 6.77×.** So a measured 2.47× transport
+deficit supplies about **47 % of it on a log scale** (ln 2.47 / ln 6.77). The
+direction is right and the mechanism is real; the magnitude is roughly half
+what the data demand, and forcing more drives the model into the divergent
+regime where Dd2's haemoglobin blows up.
+
+### Status of the PfCRT account after R7, R8 and R12
+
+Three distinct tests, three different failure modes:
+
+- **R7** — constant capacity ratio: absorbed by the lysis anchor.
+- **R8** — feedback on digestion: absorbed by the peptide pool, because
+  digestion is never rate-determining.
+- **R12** — feedback on lysis: *not* absorbed, and in the right direction, but
+  capped at 2.47× by the measured isoform ratio against a required 6.77×.
+
+R12 is the most informative of the three: it is the first in which PfCRT
+actually moves standing haemoglobin. It establishes that peptide backup is a
+**contributing** factor and cannot be the whole explanation. Roughly half the
+strain difference in lysis is still unaccounted for, and no candidate for the
+remainder has survived (see R9–R11 and `unifying_both_strains.md`).
+
