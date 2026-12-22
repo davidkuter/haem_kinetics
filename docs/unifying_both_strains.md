@@ -4,19 +4,27 @@ The binding requirement: **one model, decent fits to both strains.** Model 19
 does not meet it — Dd2 χ² 18.8, NF54 χ² 3005. This file records where that
 stands and what has been ruled in and out.
 
-## Why it is hard, stated exactly
+## Why it is hard
 
-Solving the lysis clock from each strain's own data,
-`k(t) = (v_up − dHb/dt)/Hb`:
+Every clock in Models 6–19 is built from age or parasite growth, so it has the
+same shape in both strains and differs only through a fitted per-strain
+anchor. No setting of that anchor fits both.
+
+**Correction to an earlier version of this page.** It argued that the required
+clock "reverses" — rising 2.68× in Dd2 and falling to 0.81× in NF54 — from
+solving `k = (v_up − dHb/dt)/Hb`. That inversion assumes haemoglobin is at
+quasi-steady state, and it is not: the clock moves by more than an order of
+magnitude across the window, so Hb is a transient. In the model that actually
+works, **both** clocks fall (Dd2 0.19×, NF54 0.05×). The numbers below are
+kept because the inversion is still a useful descriptive summary of the data,
+but it is not a constraint the model has to satisfy.
 
 | | 20 h | 44 h | change |
 |---|---|---|---|
 | Dd2 required `k` | 1.08 h⁻¹ | 2.89 h⁻¹ | **rises 2.68×** |
 | NF54 required `k` | 6.35 h⁻¹ | 4.70 h⁻¹ | **falls to 0.81×** |
 
-**The clock must move in opposite directions.** Any clock built from parasite
-age or growth rises in both, which is why every growth-based rung fits Dd2 and
-fails NF54.
+Read as a descriptive summary only, for the reason above.
 
 ## The one measured quantity that also reverses
 
@@ -27,8 +35,9 @@ DV lumen volume, because the strains' vacuoles peak 8 h apart:
 | Dd2 | 0.68 fL | 3.56 @ 32 h | 0.15 | **falls 0.23×** |
 | NF54 | 0.14 fL | 2.74 @ 40 h | 1.12 | **rises 7.9×** |
 
-So `k ∝ V^(−p)` gives a rising clock in Dd2 and a falling one in NF54 **with
-no strain-specific parameter**.
+So `k ∝ V^(−p)` gives two **materially different clock shapes** from one law,
+**with no strain-specific parameter** — which is what the rung needed. (Under
+the envelope both clocks fall; they differ in how fast and when.)
 
 **R6 tested the wrong sign.** It used `k ∝ V^(+2/3)` (membrane area). The data
 want a negative exponent. That was my error, and it is why R6's rejection does
@@ -78,9 +87,15 @@ NF54's shape is right. Dd2's is low throughout and non-monotone. Note the
 volume ratio is 1.30 against an observed Hb ratio of 1.25 — so this looks like
 a level problem in Dd2 rather than a shape problem.
 
-**Next concrete step:** find out whether Dd2's deficit is in the clock or in
-the delivery it is divided by. `Hb_ss = v_up/k`, and `A`, `B` were fitted per
-strain to totals that may over-read (see `constants.py`). Refitting delivery
-jointly, or testing whether a single shared delivery law plus the shared
-volume clock closes Dd2's level, is the cheapest remaining test and needs no
-new data.
+**Delivery is ruled out as the cause.** A shared `A`, `B` fitted to the pooled
+inventory (A = 8.7981 fg, B = 9.6124e-4 /min, R² 0.930) changes `v_up` by less
+than 1.2× in either strain, against a 2–10× deficit in Dd2's Hb.
+
+**Built as Model 20** (`models/model20.py`): `k = k_Klemba · V_ref / V_env(t)`
+with one shared `V_ref = 4 fL`. Dd2 χ² 107.9, NF54 110.8, joint 218.8 against
+Model 19's 3023.5 — and the two strains are now comparable rather than one
+being unfittable. Parameter count for the pair falls from six to five.
+
+**What remains.** Dd2's Hb is still χ²_red 10.5 (runs z = −2.33, systematic)
+and NF54's Hm is now the worst series at 10.15 (sign test p = 0.016, all
+residuals one sign). Those are the two targets.
