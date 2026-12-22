@@ -34,6 +34,7 @@ Every addition to the ladder must be **mechanistically accountable** (chemistry 
 | [Model 17 / 17b](models/model17.md) | `model17.py`, `model17b.py` | Model 16 + **lysis decoupled from the plasmepsin blot**; removes the 25 h Hb bump and the simultaneous haem-production stall. 17b damps rather than discards the blot (best AICc on the ladder, one fitted `f`) |
 | [Model 18](models/model18.md) | `model18.py` | Model 16 with **`s_PM(t)` removed entirely**: inner-vesicle lysis is clocked by the parasite growth already in the delivery law, `k_release = k_Klemba·exp(B(t−t_ref))`. Best χ²/AICc/BIC in the ladder at k = 3, removes a data dependency, and drops the 24 h Hb bump the blot was imposing |
 | [Model 19](models/model19.md) | `model19.py` | Model 18 with the lysis clock scaled by parasite **surface area** instead of mass, `k_release = k_Klemba·exp(⅔·B(t−t_ref))` — lysis is a membrane process, delivery is a volume one. The ⅔ is geometry, not a fit. Best χ²/AICc/BIC in the ladder at k = 3; Hb finally rises instead of sitting flat |
+| [Model 20](models/model20.md) | `model20.py` | **Lysis inhibited by the peptides it produces**: a lumenal peptide pool, exported by PfCRT at the measured 0.405 isoform ratio, divides the lysis rate constant. Against measured delivery NF54 needs a clock that falls 3.9×, and product inhibition supplies it — NF54 Hb χ²_red 5.76 → **1.86**. **Regresses Dd2 (18.4 → 217.0); Model 19 remains better for the pair** |
 | [Model 99](models/model99.md) | `model99.py` | **What-if** (not mechanistic): Model 9a with Garnie-tuned `k_release` and `K_xtal` (`f_exp` unchanged) |
 
 Hypotheses that were built, scored and rejected: [`docs/rejected_hypotheses.md`](rejected_hypotheses.md) (R1–R4).
@@ -342,6 +343,7 @@ Legacy imports: `from haem_kinetics.models.legacy import LegacyModel3` (etc.).
 | Model 17b | 25.5 | 3 | 32.6 | 1.51 / 0.54 / 0.79 | 7202.4 | 3 | 7209.8 | 1017.40 / 10.31 / 1.21 |
 | Model 18 | 22.1 | 3 | 29.1 | 1.11 / 0.56 / 0.78 | 9089.8 | 3 | 9097.2 | 1288.17 / 9.02 / 1.34 |
 | Model 19 | 18.4 | 3 | 25.5 | 0.73 / 0.54 / 0.78 | 108.6 | 3 | 116.0 | 5.76 / 8.74 / 1.02 |
+| Model 20 | 217.0 | 5 | 229.9 | 22.15 / 0.98 / 0.98 | 88.1 | 5 | 102.1 | 1.86 / 9.70 / 1.02 |
 
 Dd2 is scored on 27 points (9 ages × 3 series), NF54 on 21 (7 ages).
 Each strain is scored against its own measured fractionation table,

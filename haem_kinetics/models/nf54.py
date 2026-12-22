@@ -121,7 +121,11 @@ def as_nf54(cls, model_name=None):
         attrs['UPTAKE_A_FG'] = NF54_UPTAKE_A_FG
         attrs['UPTAKE_B_PER_MIN'] = NF54_UPTAKE_B_PER_MIN
     if hasattr(cls, 'LYSIS_CAPACITY_REL'):
-        attrs['LYSIS_CAPACITY_REL'] = NF54_LYSIS_CAPACITY_REL
+        # A rung may fit its own NF54 capacity (Model 20 does, because the
+        # peptide term changes what the capacity has to absorb). Its own value
+        # wins over the module default.
+        attrs['LYSIS_CAPACITY_REL'] = getattr(
+            cls, 'NF54_CAPACITY_REL', NF54_LYSIS_CAPACITY_REL)
     name = f'{cls.__name__}NF54'
     variant = type(name, (cls,), attrs)
     variant.__doc__ = f'{cls.__name__} on NF54 (see nf54.as_nf54).'

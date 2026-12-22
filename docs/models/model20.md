@@ -1,0 +1,92 @@
+# Model 20 — lysis inhibited by the peptides it produces
+
+**Code:** [`model20.py`](../../haem_kinetics/models/model20.py) ·
+**Figure:** [`model20.png`](../../examples/model20.png) ·
+**Parent:** [Model 19](model19.md)
+
+## The single change
+
+A lumenal peptide pool is tracked, and the inner-vesicle lysis rate constant is
+divided by a product-inhibition term in it:
+
+```
+d[P]/dt = N_pep · v_dig(t)/4  −  Vmax_crt · (V_ref/V_DV) · [P]/(Km + [P])
+k_lysis = k_release(t) / (1 + [P]/Ki)
+```
+
+PfCRT is a membrane transporter, so its capacity enters as a per-parasite
+**amount** rate converted by `V_ref/V_DV(t)` — the bookkeeping every enzyme
+amount already gets. Production is already a lumen concentration rate, so both
+scale alike and the balance is volume-independent.
+
+## Why
+
+NF54's haemoglobin is the ladder's worst-fitted series (Model 19 χ²_red 5.76,
+systematically low from 32 h). Inverting the ODE against **measured** delivery —
+the derivative of NF54's own inventory, not the exponential law, which
+overshoots 1.7× by 44 h — shows the required lysis rate **declines 3.9×** from
+28 h (0.181 → 0.046 /min). Lysis must start fast and slow down.
+
+Product inhibition gives exactly that: the pool builds as digestion proceeds, so
+the rate falls. The mechanism is ordinary enzymology — Hb-derived peptides
+compete for the same hydrolases that attack the inner-vesicle membrane — and
+lysis is the one place such feedback can act, because it is rate-limiting and
+the vesicle membrane is a poor substrate, so those enzymes are **not** saturated
+with respect to it. Bulk Hb digestion runs at ~1000× excess and is unaffected,
+which is why the same feedback was inert in [R8](../rejected_hypotheses.md).
+
+## Scores
+
+| | Dd2 χ² | Dd2 Hb | NF54 χ² | NF54 Hb | joint |
+|---|---|---|---|---|---|
+| Model 19 | **18.4** | **0.73** | 108.6 | 5.76 | **127.0** |
+| Model 20 | 217.0 | 22.15 | **88.1** | **1.86** | 305.2 |
+
+**NF54's haemoglobin improves 3.1×**, every residual inside ±1.9σ — the best
+fit any rung has achieved to that series, and the first time it has been fitted
+on a mechanism rather than a tuned clock. Iron is conserved in both strains
+(drift ~1e-4 fg), no negative species.
+
+## This rung costs Dd2, badly
+
+Dd2 goes 18.4 → **217.0** even with its own capacity refitted to 45. The
+inhibition NF54 needs is more than Dd2 can absorb: Dd2's haemoglobin is flat, so
+its lysis must keep pace with a delivery rising 3.7×, and a falling rate
+constant cannot. There is no shared setting that improves both:
+
+| Vmax, Ki | NF54 χ² (Hb) | Dd2 χ² (Hb) | joint |
+|---|---|---|---|
+| 4e-2, 2e-5 *(shipped)* | **88.1 (1.86)** | 217.0 (22.15) | 305.2 |
+| 5e-2, 3e-3 | 134.1 (9.42) | 26.3 (1.52) | 160.4 |
+| 1e-1, 1e-2 | 136.5 (9.78) | 18.4 (0.73) | 154.9 |
+
+The last row is the no-inhibition limit, where the rung reduces to Model 19. So
+**Model 20 is an NF54-targeted rung and a regression on Dd2**, kept because the
+NF54 mechanism is the first that works and Dd2 is next. **Model 19 remains the
+better model for Dd2 and for the pair.**
+
+## Measured vs fitted
+
+**Measured:** `N_PEP` = 48.5 (574 residues ÷ 11.8 aa observed mean length),
+`KM_CRT_M` ≈ 200 µM (Shafik 2020 Fig. 4a, range 166–253), and the **0.405**
+isoform transport ratio (Shafik Fig. 4a source data, n = 5; 3D7 is an NF54
+clone, so NF54 is the 100 % arm).
+
+**Fitted to NF54, empirically:** `VMAX_CRT`, `KI_PEP_M`, and each strain's
+`LYSIS_CAPACITY_REL`. This is a fit, not a derivation. Shafik normalised PfCRT
+expression rather than counting it, so no absolute turnover is obtainable and
+`VMAX_CRT` cannot be sourced.
+
+## Known violation, left standing
+
+The implied vesicle half-life runs 22 min at 20 h to **1070 min at 40 h** — the
+model says lysis very nearly stops after ~30 h. Klemba 2004 reports t½ < 20 min
+as an **upper** bound, so this contradicts that measurement everywhere except
+the first timepoint. It is reported rather than suppressed and is the strongest
+argument against this rung: either Klemba's bound does not hold across the whole
+window, or the inhibition is standing in for something else.
+
+The rate is also not quite monotone — it recovers slightly at 44 h, because
+NF54's lumen collapses from 2.74 to 1.12 fL there, raising `V_ref/V_DV` on
+export and relieving the inhibition. That comes from the measured volume
+schedule, not the inhibition term.
