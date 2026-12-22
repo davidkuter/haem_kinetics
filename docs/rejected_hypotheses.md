@@ -456,3 +456,81 @@ rung and is testable by targeted proteomics or single-molecule work.
 `conc_pep` is left in `fit_metrics.SKIP_TOTAL`: peptide carries no iron, and
 if a pool is ever reinstated that exclusion must be there from the start or
 the model invents iron.
+
+### R8 — no vesicle pool; peptide feedback on digestion; PfCRT rate-limiting. REJECTED.
+
+**Premise.** Drop the inner-vesicle compartment, let haemoglobin stand in the
+lumen, and make digestion self-limiting through the peptides it produces:
+
+```
+d[Hb]/dt = v_up − v_dig − [Hb]V̇/V
+v_dig    = native-Hb MM / (1 + [P]/Ki)
+d[P]/dt  = (N_pep/4)·v_dig − v_export − [P]V̇/V
+v_export = kcat·n_PfCRT·a_strain·[P]/(Km_crt + [P])
+```
+
+The attraction: the strain difference would stop being fitted. Dd2 and NF54
+would differ *only* in `a_strain` — PfCRT's measured 40.5 % vs 100 % — and
+because capacity enters a **saturable** term, an anchor could not absorb it
+the way R7 showed it absorbs a constant ratio.
+
+**It needed one extra thing, and that was defensible.** Feedback scales the
+*rate*, so with zero-order digestion the pool is still undetermined — verified
+directly: at the peptide-assay Km, predicted Hb sits at its seed value
+whatever the feedback. A standing pool requires digestion first-order in Hb,
+i.e. `Km ≫ [Hb]`. That is the "peptide vs native-Hb kinetics" gap `AGENTS.md`
+already flags, so raising it was legitimate.
+
+**Metrics at the joint optimum** (kcat 800 s⁻¹, Ki 30 µM, Km × 1e5):
+
+| | χ² | k | AICc | Hb | Hm | Hz |
+|---|---|---|---|---|---|---|
+| Model 19 Dd2 | **18.8** | 3 | **25.9** | 0.74 | 0.46 | 0.88 |
+| R8 Dd2 | 212.2 | 5 | 225.1 | 22.05 | 0.40 | 1.13 |
+| Model 19 NF54 | 3004.7 | 3 | 3012.1 | 419.2 | 9.06 | 1.01 |
+| **R8 NF54** | **167.3** | 5 | 181.3 | 13.00 | 9.72 | 1.17 |
+
+So NF54 improves 18-fold and Dd2 degrades 11-fold, for two extra parameters.
+That alone would be arguable. What kills it is the direction.
+
+**It gets the strain order backwards.**
+
+| | observed | R8 |
+|---|---|---|
+| mean Dd2/NF54 assay Hb | **2.26** | **0.38** |
+
+Dd2 holds *more* haemoglobin than NF54 in the data and *less* in the model.
+No parameter set in the scanned range (kcat 50–800, Ki 1–1000 µM,
+Km × 1e4–1e5) produced a ratio above 0.82.
+
+**And PfCRT contributes nothing.** Holding delivery fixed and swapping only
+the transport capacity:
+
+| | mean Hb |
+|---|---|
+| NF54 delivery, NF54 PfCRT (1.0) | 0.510 |
+| NF54 delivery, **Dd2 PfCRT (0.405)** | **0.510** |
+
+**A factor of 1.00.** At the joint optimum PfCRT export is fast enough that
+`[P] ≪ Ki`, the inhibition never engages, and the entire strain difference in
+the model comes from the fitted delivery constants. The mechanism the rung
+exists to test is inert in it.
+
+**Why that happens, and what it means.** At steady state the peptide pool
+adjusts until export carries the whole production, so `v_dig = v_up`
+regardless of capacity — the pool absorbs the strain difference instead of
+passing it to haemoglobin. For the feedback to bite, `[P]` must sit near `Ki`
+in one strain and below it in the other, and the scan found no corner of the
+parameter space where that coincides with a usable fit.
+
+**Status of the PfCRT account after R7 and R8.** The literature case
+(`lysis_strain_difference.md`) is unchanged and still strong, and the
+agreement between Shafik's measured 0.405 and our fitted 0.293 still stands.
+What two attempts have now shown is that **this dataset cannot be made to
+test it**: as a constant ratio it is absorbed by the lysis anchor (R7), and as
+a saturable feedback it is absorbed by the peptide pool (R8). Both failures
+are structural, not numerical.
+
+The discriminating experiments named in R7 are unchanged and are now the only
+route: a third strain (7G8 at 71.7 %, Ecu1110 at 61.5 % of wild-type peptide
+transport) or a vacuole-resolved peptide measurement.
