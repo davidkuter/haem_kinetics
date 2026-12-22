@@ -60,6 +60,46 @@ withdrawn Model 20 (219).
 
 Iron is conserved in both runs (drift ~1e-4 fg) with no negative species.
 
+### Where the remaining error actually sits
+
+Diagnostics only — no model change was made from these.
+
+| | Hb | Hm (free haem) | Hz |
+|---|---|---|---|
+| Dd2, χ²_red | 0.74 | 0.46 | 0.88 |
+| Dd2, share of its χ² | 36 % | 22 % | 42 % |
+| NF54, χ²_red | 5.76 | **8.69** | 1.11 |
+| NF54, share of its χ² | 37 % | **56 %** | 7 % |
+
+Dd2 is fitted across all three series. **NF54's largest single block is free
+haem, not haemoglobin**, and the two are driven by different things:
+
+- **Free haem is completely decoupled from lysis.** Scaling `k_hz` from 1.0×
+  down to 0.02× leaves NF54's Hb χ²_red at *exactly* 5.76 throughout, while Hm
+  moves over four orders of magnitude. The residuals are one-signed —
+  under-predicted at all seven ages, −1.97σ to −4.55σ — and a **20 % slower
+  crystallisation fixes them**: at `k_hz × 0.80`, Hm falls 8.69 → **0.77** and
+  NF54's total χ² falls 109.0 → **52.8**, with Hz slightly improved (1.02).
+  Dd2 wants 1.0× and is made worse by any reduction, so this is a ~20 % strain
+  difference in effective crystallisation rate. **No mechanism is offered and
+  none is shipped** — the obvious candidate is lipid-mediated β-haematin
+  formation (Egan), where the rate follows neutral-lipid interfacial area, but
+  there is no strain-resolved lipid measurement to calibrate against.
+
+- **NF54's haemoglobin resists lysis in both scale and shape.** It is a shape
+  mismatch, not a level one: observed Hb rises 4.9× across 20–44 h (0.32 →
+  1.59 fg) while the model rises 1.6× (0.26 → 0.43). Refitting the capacity
+  cannot change a shape, and refitting the *exponent* barely helps — scanning
+  `LYSIS_AREA_EXPONENT` with the capacity re-optimised at each value gives
+  χ² 109.0 (p = ⅔), 108.2 (0.5), 112.2 (⅓), 101.1 (0). The quasi-steady-state
+  estimate `Hb ~ exp((1−p)Bt)` predicts p = 0 should give a 4.33× rise and so
+  nearly fix it; it does not, because Hb is a transient rather than at
+  quasi-steady state — the same error corrected earlier on this page.
+
+So lysis is the only lever that moves standing Hb, but it has now been scanned
+in both its scale and its exponent without fixing NF54's Hb, and it cannot
+touch the larger free-haem block at all.
+
 ### How the strain difference is carried
 
 An anchor age of −9 h is not a time any parasite experiences, so the same
