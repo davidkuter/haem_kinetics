@@ -332,6 +332,38 @@ def garnie_pm_amount_scale(
 
     Plateau (40–44 h) = 1. Ages 16–20 h held at the first measured (20 h) point.
     Applied to all haem-releasing proteases (only I and IV were blotted).
+
+    WHAT THIS IS ACTUALLY FOR. s_PM enters the ladder in two places and only
+    one of them carries anything:
+
+      (a) Model 3 onward, the protease schedule
+          [E](t) = s_PM(t) · n_E / V_DV(t)
+          INERT. Switching it off moves chi2 by 0.0001 out of 38.94, and
+          Model 3 — whose single documented change IS this schedule — is a
+          numerical relabel of Model 2b (identical chi2_red to 4 dp). The
+          proteases run at ~1300x excess, so lumen Hb never accumulates and
+          digestion is delivery-limited. Every rung from 3 up carries this
+          term and none of them is affected by it.
+
+      (b) Model 6 onward, the inner-vesicle lysis clock
+          k_release(t) = k_htv_release · s_PM(t)
+          LOAD-BEARING. Switching it off costs ~15 chi2 (38.94 -> 54.39,
+          Hb chi2_red 2.85 -> 4.59). This is the only reason s_PM is in the
+          model at all.
+
+    Both pinned by test_spm_in_the_enzyme_term_is_inert_but_in_the_release_term_is_not
+    and test_model3_is_a_numerical_relabel_of_model2b.
+
+    OPEN QUESTION, and it is a real one. In role (b) s_PM is not functioning
+    as a plasmepsin measurement. It is functioning as an empirical
+    DV-maturation curve that happens to have been obtained by blotting
+    plasmepsins. Nothing here argues that an aspartic protease acting on
+    haemoglobin sets the rate at which a transport-vesicle membrane lyses, and
+    the ladder should not be read as claiming it does. What s_PM supplies is a
+    measured, mostly monotone maturation time course with a reproducible dip
+    at 24 h. A mechanistic replacement — whatever actually lyses the inner
+    vesicle — is the honest next step, and would also remove the awkwardness
+    that this curve is NF54 data driving Dd2 runs (see constants.py).
     """
     age_h = parasite_t0_h + t_min / 60.0
     return _interp_hold(age_h, _GARNIE_PM_AGES_H, _garnie_pm_scale_knots())

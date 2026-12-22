@@ -104,3 +104,86 @@ def test_k_htv_release_is_klemba_half_life_bound():
     import math
     c = Constants()
     assert abs(c.k_htv_release - math.log(2) / 20.0) < 1e-15
+
+
+def test_spm_in_the_enzyme_term_is_inert_but_in_the_release_term_is_not():
+    """s_PM(t) enters twice and only one of the two carries anything.
+
+      (a) Model 3 onward:  [E](t)        = s_PM(t) . n_E / V_DV(t)
+      (b) Model 6 onward:  k_release(t)  = k_Klemba . s_PM(t)
+
+    (a) is inert for the same reason the absolute abundances are: the
+    proteases run far in excess, so lumen Hb never accumulates and digestion
+    is delivery-limited. (b) is load-bearing - it is the inner-vesicle lysis
+    clock, and switching it off costs ~15 chi2.
+
+    This matters for how s_PM is described. In (b) it is not functioning as a
+    plasmepsin measurement; it is functioning as an empirical DV-maturation
+    curve that happens to have been measured by blotting plasmepsins. What
+    actually lyses the transport vesicle membrane is not an aspartic protease
+    acting on haemoglobin, and the ladder should not imply that it is.
+    """
+    from haem_kinetics.components.fit_metrics import (
+        information_criteria, residual_table,
+    )
+    from haem_kinetics.models.helpers import garnie_pm_amount_scale
+    from haem_kinetics.models.model1 import Model1
+    from haem_kinetics.models.model16 import Model16
+
+    def variant(enzyme_spm, release_spm):
+        class V(Model16):
+            def _enzyme_conc(self, enzyme, t):
+                base = Model1._enzyme_conc(self, enzyme, t)
+                return garnie_pm_amount_scale(t) * base if enzyme_spm else base
+
+            def _k_release(self, t):
+                k = self.const.k_htv_release
+                return k * garnie_pm_amount_scale(t) if release_spm else k
+        return V
+
+    def chi2(enzyme_spm, release_spm):
+        m = variant(enzyme_spm, release_spm)()
+        m.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+              t_eval=range(0, 1700, 20))
+        resid = residual_table(
+            m.concentrations, m.exp_data,
+            species_map={'Hb': 'conc_hb_assay', 'Hm': 'conc_fe3pp_free',
+                         'Hz': 'conc_hz'},
+            free_haem_cols=['conc_fe3pp_aq', 'conc_fe3pp_lip'],
+        )
+        return information_criteria(resid, m.N_FREE_PARAMS)['chi2']
+
+    both = chi2(True, True)
+    no_enzyme_schedule = chi2(False, True)
+    no_release_clock = chi2(True, False)
+
+    # (a) is inert: dropping it changes nothing measurable.
+    assert abs(both - no_enzyme_schedule) < 1e-2, (both, no_enzyme_schedule)
+    # (b) is not: dropping it costs real chi2.
+    assert no_release_clock - both > 10.0, (both, no_release_clock)
+
+
+def test_model3_is_a_numerical_relabel_of_model2b():
+    """Model 3's single documented change is the s_PM enzyme schedule, and it
+    does nothing. Recorded rather than removed: the rung is history, but the
+    docs must not present an inert term as a mechanistic step.
+    """
+    import numpy as np
+
+    from haem_kinetics.models.model2b import Model2b
+    from haem_kinetics.models.model3 import Model3
+
+    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+              t_eval=range(0, 1700, 20))
+    m2b = Model2b(); m2b.run(**kw)
+    m3 = Model3(); m3.run(**kw)
+
+    for col in (c for c in m2b.concentrations.columns if c.startswith('conc_')):
+        scale = max(float(np.max(np.abs(m2b.concentrations[col]))), 1e-30)
+        diff = float(np.max(np.abs(m2b.concentrations[col]
+                                   - m3.concentrations[col])))
+        assert diff / scale < 1e-3, (col, diff / scale)
+
+    s2b, s3 = m2b.score_vs_experiment(), m3.score_vs_experiment()
+    for series in ('Hb', 'Hm', 'Hz'):
+        assert abs(s2b[series]['chi2_red'] - s3[series]['chi2_red']) < 1e-3
