@@ -697,7 +697,25 @@ from the measurement. No assay supports raising Km by the required ~1000×.
 kcat.** This was the open worry in `docs/enzyme_kinetics.md`: that the ~1000×
 capacity overstatement was what forced the vesicle to exist. It is not.
 Saturation forces it, and saturation holds at the *observed* haemoglobin level
-regardless of turnover number. The kcat artefact remains real and still matters
+regardless of turnover number.
+
+Strictly, what the argument requires is **a protease-inaccessible haemoglobin
+compartment that drains at a finite rate** — not specifically a vesicle. But the
+vesicle is the realisation with direct morphological support rather than an
+invented device. Milani et al. (*mBio* 2015, `data/`) describe the cytostome
+pinching off into a double-membrane haemoglobin-filled vesicle which is
+transported to the DV, where "the outer membrane of the vesicle fuses with the
+DV plasma membrane, resulting in the delivery of a single-membrane,
+hemoglobin[-filled vesicle]" into the lumen. That single-membrane vesicle
+sitting in the DV lumen, which must be lysed before its cargo meets the
+proteases, is exactly `conc_hb_htv`. The same paper shows E64-treated cells
+accumulate "undigested hemoglobin in the DV", confirming the cargo is intact Hb.
+
+Three independent lines now support the compartment: saturation (this entry),
+the measured flatness of Dd2's Hb (1.63×) against a 23× swing in its aqueous
+lumen (R9), and Milani's morphology. What remains unsupported is the **rate**
+at which it drains — `k_release` has only Klemba's upper bound, and the 6.77×
+strain difference in it is fitted. The kcat artefact remains real and still matters
 for anything that makes digestion rate-determining — it just cannot remove the
 vesicle.
 
