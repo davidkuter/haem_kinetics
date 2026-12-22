@@ -628,3 +628,82 @@ that slows inner-vesicle lysis ~3.45× in Dd2**, which is neither delivery,
 nor lumen volume, nor pH, nor PfCRT peptide transport (absorbed structurally
 in R7 and R8).
 
+---
+
+## R10 — No vesicle: rate-determining digestion via a native-Hb kcat rescale
+
+**The hypothesis.** `docs/enzyme_kinetics.md` shows the shipped peptide `kcat`
+values overstate digestive capacity ~1000×. If native-Hb turnover is that much
+slower, digestion becomes rate-determining, haemoglobin is no longer pinned
+near zero, and the inner-vesicle compartment — introduced precisely because
+`dHb/dt = v_up − Vmax` has no stable fixed point when `Vmax ≫ v_up` — might be
+unnecessary. That would be a simpler model: one haemoglobin pool, delivered
+straight into the lumen, with digestion as its only sink.
+
+It is also well-posed as a strain test. With **one shared** `kcat` scale
+applied identically to both strains and no per-strain digestion parameter, any
+difference in standing Hb would have to come from the measured delivery
+constants `A` and `B` alone — zero fitted per-strain quantities.
+
+**Built and scanned** (Model 16 chemistry, vesicle slot empty for all time,
+`k_enzymes_native` kcat × one shared scale). Iron conserved throughout, drift
+~1e-4 fg:
+
+| scale | Dd2 χ² | Dd2 Hb | NF54 χ² | NF54 Hb | joint |
+|---|---|---|---|---|---|
+| 1.0 (peptide values) | 255.9 | 26.79 | 396.4 | 46.86 | 652 |
+| 1e-2 | 255.9 | 26.78 | 396.2 | 46.83 | 652 |
+| **6e-3 (best)** | **255.8** | **26.78** | **394.8** | **45.35** | **651** |
+| 4e-3 | 243.0 | 25.02 | 1358.0 | 170.20 | 1601 |
+| 3e-3 | 525.5 | 55.00 | 6387.0 | 873.18 | 6913 |
+| 1e-3 | 18487 | 2034 | 574914 | 81999 | 593401 |
+| 1e-5 | 64070 | 7058 | 2148535 | 306690 | 2212605 |
+
+**Rejected: no scale fits, and the failure is structural.** The best joint is
+651 against Model 19's 128, and Hb never approaches χ²_red 1 anywhere. Above
+~6e-3 haemoglobin is pinned too *low* (χ²_red 26.8); below ~4e-3 it diverges.
+There is no intermediate where it is right — the scan passes straight from
+collapse to runaway.
+
+### Why rescaling kcat cannot work, whatever the value
+
+Because it changes `Vmax` but **not the order of the reaction**. Even in the
+best-fitting no-vesicle run, lumenal haemoglobin sits far above every `Km`:
+
+| age | [Hb] tetramer | [S]/Km (vs the smallest Km, 0.49 µM) |
+|---|---|---|
+| 20 h | 1.08e-5 M | 22 |
+| 26 h | 7.63e-5 M | 156 |
+| 32 h | 1.77e-4 M | 362 |
+| 38 h | 7.01e-5 M | 143 |
+| 44 h | 7.83e-5 M | 160 |
+
+(`k_enzymes_native` Km: PM I 0.49 µM, FP-2 0.90 µM, PM II 2.6 µM.)
+
+So digestion is saturated and therefore **independent of haemoglobin
+concentration**: `v_dig ≈ Vmax`. With no Hb-dependence there is no negative
+feedback, so `dHb/dt = v_up − Vmax` admits no stable standing pool — Hb
+collapses if `Vmax > v_up` and grows without bound if `Vmax < v_up`. Scaling
+`kcat` only moves which side of that knife-edge the model falls on, which is
+exactly why the scan is flat across two orders of magnitude and then explodes.
+
+For digestion to self-regulate, the lumen would have to hold `[Hb] ≲ Km`,
+i.e. ~100–400× *less* haemoglobin than even this run carries and further still
+from the measurement. No assay supports raising Km by the required ~1000×.
+
+### What R10 establishes
+
+**The vesicle compartment is a real inference, not an artefact of the bad
+kcat.** This was the open worry in `docs/enzyme_kinetics.md`: that the ~1000×
+capacity overstatement was what forced the vesicle to exist. It is not.
+Saturation forces it, and saturation holds at the *observed* haemoglobin level
+regardless of turnover number. The kcat artefact remains real and still matters
+for anything that makes digestion rate-determining — it just cannot remove the
+vesicle.
+
+Also confirmed: the simpler architecture gets the **strain order wrong too**
+(Hb ratio 0.03–1.00 against the observed 2.26 across the whole usable range),
+so the measured delivery constants do not by themselves generate the strain
+difference. That is now the third independent route to the same conclusion,
+after R9 and the anchor/volume tests.
+

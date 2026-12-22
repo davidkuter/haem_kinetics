@@ -219,9 +219,18 @@ The excess is load-bearing for the ladder's structure, not just its parameters:
   fixed point when `Vmax ≫ v_up`.
 
 If native-Hb capacity is instead within ~1–10× of delivery, digestion becomes
-rate-determining, haemoglobin is no longer pinned, and all three of those
-consequences change. That is a structural question about the ladder, and it is
-currently decided by a substrate mismatch rather than by evidence.
+rate-determining, haemoglobin is no longer pinned, and the first two of those
+consequences change.
+
+**The third does not — tested and settled.** A no-vesicle model with the kcat
+rescale scanned over five orders of magnitude was built and rejected as
+[R10](rejected_hypotheses.md): best joint χ² 651 against Model 19's 128, with
+no scale fitting at all. Rescaling `kcat` moves `Vmax` but not the *order* of
+the reaction, and at the observed haemoglobin level the lumen sits 22–362×
+above the smallest `Km`, so digestion is saturated and Hb-independent whatever
+the turnover number. With no Hb-dependence there is no negative feedback and no
+stable standing pool. **The vesicle compartment is therefore a real inference,
+not an artefact of this overstatement.**
 
 ### What cannot be fixed from the literature
 
