@@ -864,3 +864,53 @@ actually moves standing haemoglobin. It establishes that peptide backup is a
 strain difference in lysis is still unaccounted for, and no candidate for the
 remainder has survived (see R9–R11 and `unifying_both_strains.md`).
 
+---
+
+## R13 — Depletion-limited delivery, ruled out by NF54's late data
+
+**The hypothesis.** `v_up = A·B·e^{Bt}` accelerates indefinitely and is only
+truncated when the host is spent. Cytostomal uptake samples host cytosol, so
+its rate should fall as that cytosol is consumed:
+
+    v_up = A·B·e^{Bt} · host(t)/host(0)
+
+with the closed form `H(t) = H₀·exp[−(A/H₀)(e^{Bt} − e^{Bt₀})]`. This was the
+most mechanically defensible delivery change available, and it **fits the
+inventory better** than the bare exponential — Dd2 R² 0.9487 against 0.930,
+NF54 0.9895 against 0.979 — while reproducing the measured roll-off: NF54's
+delivery peaks at 0.090 fg/min near 36 h against a measured 0.093 near 32 h,
+where the old law runs to 0.128.
+
+**Rejected: it empties the upstream pools exactly where the data fill them.**
+Scanned with peptide-inhibited lysis and the crystallisation rate free (base
+clock exponent, capacity, export capacity, Ki, `k_hz`), NF54's Hb cannot get
+below χ²_red **6.67**, against 5.76 for Model 19 and 2.89 without the depletion
+term. The trajectory shows why:
+
+| age | Hb obs | Hb model | Hm obs | Hm model | total obs | total model |
+|---|---|---|---|---|---|---|
+| 36 | 0.978 | 0.520 | 6.019 | 5.511 | 85.9 | 83.2 |
+| 40 | 1.271 | 0.446 | 7.584 | 5.131 | 101.6 | 103.6 |
+| 44 | 1.587 | **0.242** | 9.499 | **3.234** | 119.5 | 118.0 |
+
+Total iron tracks well throughout, so this is not a calibration failure. What
+breaks is the partition: the host falls to 6.7 fg by 44 h, delivery stops, and
+both upstream pools drain into crystal (model Hz 114.5 against 108.4 measured)
+while the measurement shows **Hb and Hm still rising**.
+
+**What that tells us, and it is not small.** NF54 has internalised 119.5 of
+124.7 fg by 44 h — **96 % of its host** — and yet still holds 1.59 fg of
+haemoglobin and 9.5 fg of free haem, both climbing. A pipeline that is still
+full and filling is incompatible with a supply that is first-order in what
+remains. So either
+
+- the Fe budget is materially larger than the red-cell ceiling allows (but
+  124.7 fg is already MCH 36, the top of the adult reference range), or
+- **delivery is not limited by remaining host haemoglobin** over this window.
+
+The second is the lesser evil but it leaves the bare exponential's late
+overshoot (1.7× at 44 h) unexplained. This is the same knot as the Egan 2002
+tension (trophozoites hold 61 ± 2 % of parasitised-cell iron against the ~96 %
+these data imply) and it now blocks a delivery law that is otherwise better on
+every other measure.
+
