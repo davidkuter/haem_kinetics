@@ -323,3 +323,63 @@ for the Hb pool should therefore couple to vacuole size, and must do so
 without making crystallisation volume-dependent — which the current rate law
 already satisfies, since `dn_Hz/dt = k_hz · n_aq` is volume-free in amount
 terms.
+
+### Digging into the Hb–vacuole link: what the lysis rate actually requires
+
+The Hb pool is set by `Hb_ss = v_up / k_release`, so asking what drives Hb is
+asking what drives `k`. Solving it from each strain's own data,
+`k(t) = (v_up − dHb/dt) / Hb` with Hb smoothed by a quadratic:
+
+| age | Dd2 k (h⁻¹) | NF54 k (h⁻¹) | k ratio | V ratio |
+|---|---|---|---|---|
+| 22 | 1.11 | 6.35 | 0.17 | 5.61 |
+| 30 | 1.41 | 6.21 | 0.23 | 2.73 |
+| 38 | 2.04 | 5.03 | 0.41 | 0.25 |
+| 42 | 2.56 | 4.70 | 0.54 | 0.16 |
+
+Two things stand out. **NF54 lyses ~3.4× faster throughout** (strain means
+1.68 vs 5.74 h⁻¹), and the two rates move in **opposite directions** with age —
+Dd2's rises 2.68× while NF54's falls to 0.81×.
+
+This is not an artefact of NF54's suspect absolute calibration: `k` is
+scale-invariant, since a uniform calibration factor multiplies `v_up`, `Hb`
+and `dHb/dt` alike and cancels.
+
+**A single law does not fit both strains** if it must also reproduce their
+levels. Pooled regression of `ln k` reaches R² ≤ 0.18 with 83–87 % mean error
+on Dd2, whatever combination of volume and age is used.
+
+**But one law does fit, once each strain has its own rate constant.** Fitting
+`k_s(t) = C_s · X(t)^a` — one exponent `a` shared, prefactor `C_s` per strain:
+
+| driver X | a | R² |
+|---|---|---|
+| **aqueous lumen** | **−0.189** | **0.944** |
+| total DV | −0.222 | 0.925 |
+| DV area (V^⅔) | −0.334 | 0.925 |
+| delivery `v_up` | +0.189 | 0.898 |
+| age | +0.013 | 0.902 |
+
+with `C_Dd2 / C_NF54 = 0.290` in every case. A second driver adds almost
+nothing (R² 0.944 → 0.964), so one suffices.
+
+**Reading.** The vacuole does modulate the haemoglobin pool, weakly and
+inversely — a bigger vacuole gives slower lysis, `k ∝ V^(−0.19)`. That
+exponent has no obvious geometric meaning (it is neither ⅓ nor ⅔), so it is
+empirical. What volume does **not** explain is the **3.45× difference in the
+rate constant between the strains**, and that is the larger effect by far.
+
+The volume association is nonetheless real rather than an age artefact: after
+removing the common age trend, the partial correlation of the Hb ratio with
+the volume ratio is **+0.70**, while the same control on haemozoin collapses
+to **+0.05** — exactly as it should, since Hz is volume-independent.
+
+**So the question has moved.** It is no longer "does volume drive Hb" — it
+modulates it — but "what makes NF54's inner-vesicle lysis 3.4× faster than
+Dd2's at every age". That is a strain property, not a geometric one. An
+obvious candidate is PfCRT, which is mutant in Dd2 and sits in the DV
+membrane, but nothing here tests that and no model should assume it.
+
+**Not built as a rung.** `k ∝ C_s · V^(−0.19)` would fit well and explain
+nothing: an empirical exponent plus a per-strain constant is two fitted
+quantities standing in for a mechanism, which is what rule 1 forbids.
