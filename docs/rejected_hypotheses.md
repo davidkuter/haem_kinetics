@@ -534,3 +534,97 @@ are structural, not numerical.
 The discriminating experiments named in R7 are unchanged and are now the only
 route: a third strain (7G8 at 71.7 %, Ecu1110 at 61.5 % of wild-type peptide
 transport) or a vacuole-resolved peptide measurement.
+
+---
+
+## R9 — Vesicle lysis diluted by the vacuole (`k ∝ 1/V_DV`), shipped briefly as Model 20
+
+**The hypothesis.** Every proteolytic rate in the ladder is driven by a
+concentration obtained by dividing a per-parasite enzyme amount by the lumen
+volume (`_enzyme_conc = n_E / V_DV(t)`, from `model3.py` onward). Inner-vesicle
+lysis is the same kind of event — lumenal hydrolases attacking a membrane
+suspended in that lumen — yet Models 6–19 applied `k_release` as a bare
+constant, the one rate exempted from that bookkeeping. Removing the exemption
+gives
+
+    k_release(t) = k_htv_release · V_ref / V_DV(t)
+
+with a single `V_ref` shared by both strains. The strain difference then comes
+entirely from the measured volumes, with no per-strain parameter. This was
+attractive because it is a *consistency correction* rather than a new term.
+
+**Why it is rejected: it gets the strain order backwards.**
+
+The binding requirement is one model fitting Dd2 and NF54. The sharpest
+strain observable is standing haemoglobin, which is **2.26× higher in Dd2**.
+
+| | mean assay Hb, Dd2 | NF54 | ratio | observed |
+|---|---|---|---|---|
+| raw lumen `V_DV(t)` (the mechanism) | 0.451 | 0.720 | **0.63** | 2.26 |
+| running maximum `V_env(t)` (as shipped) | 1.187 | 0.966 | **1.23** | 2.26 |
+
+Applied honestly the law predicts Dd2 holds *less* haemoglobin than NF54 — the
+same sign error that killed R8. The shipped version only got the order right
+because it replaced `V_DV(t)` with its running maximum, which **dilutes a
+lumenal enzyme by a volume it does not occupy**. That substitution, not the
+mechanism, was carrying the result: it also supplied the entire difference
+between joint χ² 219 (envelope) and 247 (raw lumen).
+
+**Why the raw lumen inverts the order.** Dd2's aqueous lumen collapses 23×
+after 32 h as haemozoin displaces it (3.56 fL → 0.15 fL). A dissolved
+hydrolase is concentrated by that collapse, so lysis *accelerates* late and
+drains the haemoglobin the data say is still there. The envelope suppressed
+exactly this prediction. It is a genuine consequence of the mechanism and
+cannot be removed without abandoning it.
+
+**The magnitude never worked either.** On mean volumes the law predicts a
+lysis ratio k(NF54)/k(Dd2) of 1.21 against the 3.45 the data require, so even
+with the sign repaired it supplies about 15 % of the gap on a log scale. The
+remaining fit came from the *timing* of V(t) — the lumens peak eight hours
+apart — not from the dilution itself.
+
+**`V_ref` was admissible, which is not enough.** The fitted 4.25 fL exceeds
+both strains' peak lumen (Dd2 3.56, NF54 2.74 fL), so the implied half-life
+stays at 0.6–16.7 min throughout. Klemba 2004 reports t½ < 20 min as an
+*upper* bound, so a capacity above it is permitted rather than contradicted.
+The parameter was therefore legitimate; the law it parameterised was not.
+
+### What R9 establishes for the next rung
+
+1. **The sign problem is structural, not a tuning failure.** With *any*
+   strain-blind clock the architecture predicts the wrong order. Holding
+   Model 19's law and sharing its anchor across strains gives a ratio of
+   0.76 at a 38 h anchor, 0.78 at 32 h and 0.75 at 44 h — essentially
+   anchor-independent. NF54 stands higher because its iron budget is larger
+   (124.7 vs 106.0 fg), and nothing in the clock overturns that.
+
+2. **The standing pool is vesicular, and the data agree.** Dd2's measured Hb
+   is nearly flat across the window (1.215 → 1.976 fg, 1.63×) while its
+   aqueous lumen swings 23×. A lumenal pool would track the volume; a
+   vesicular transit pool, set by `v_up / k_release`, does not. This supports
+   the vesicle compartment and localises the strain difference to
+   `k_release`, which must be **3.45× slower in Dd2**.
+
+3. **DV acidity is not the lever — ruled out by Garnie's own data.** If
+   acid-dependent hydrolases lysed the vesicle more slowly in a less acidic
+   Dd2 vacuole, that would have the right sign. The pHrodo workbooks
+   (`data/garnie/phrodo_Dd2.xlsx`, `pHrodo NF54.xlsx`) give lumen pHrodo
+   concentration as intensity/volume:
+
+   | strain | ages | mean intensity/volume |
+   |---|---|---|
+   | Dd2 | 24 h | 66 106 |
+   | NF54 | 20–44 h | 63 738 – 67 114 |
+
+   Strain- and age-invariant to within 5 %. The two vacuoles are equally
+   acidic, so pH cannot supply a 3.45× difference in lysis.
+
+4. **Delivery and crystal volume stay ruled out** (carried over from Model 20's
+   scans): a shared `A, B` moves `v_up` by under 1.2× against a 2–10× deficit,
+   and including the crystal volume moves the joint fit by 1 unit.
+
+So the surviving requirement is sharp: a **measured, strain-resolved quantity
+that slows inner-vesicle lysis ~3.45× in Dd2**, which is neither delivery,
+nor lumen volume, nor pH, nor PfCRT peptide transport (absorbed structurally
+in R7 and R8).
+

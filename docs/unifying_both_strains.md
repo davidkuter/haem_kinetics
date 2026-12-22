@@ -43,59 +43,50 @@ the envelope both clocks fall; they differ in how fast and when.)
 want a negative exponent. That was my error, and it is why R6's rejection does
 not close this direction.
 
-## What a shared volume clock achieves
+## A shared volume clock was tried, and rejected (R9)
 
-All variants below use **one shared law, no strain-specific lysis parameter**;
-only the measured volume trajectories differ.
+`k_release ∝ 1/V_DV(t)` — diluting the lytic activity by the same lumen volume
+that already divides every protease amount — reached joint χ² 218 against
+Model 19's 3024, and was shipped briefly as Model 20. **It is withdrawn.**
 
-| lysis law | Dd2 χ² | Dd2 Hb | NF54 χ² | NF54 Hb | joint |
-|---|---|---|---|---|---|
-| Model 19 growth clock, **per-strain** anchor | **18.8** | **0.74** | 3005 | 419.2 | 3024 |
-| `k ∝ V^(−1)` shared | 162.0 | 16.60 | 92.3 | 2.61 | 254 |
-| `k ∝ 1/(V+V₀)` shared | 162.0 | 16.57 | 87.0 | 1.91 | 249 |
-| **`k ∝ 1/(Vₑₙᵥ+V₀)`, envelope** | **130.1** | **12.95** | **87.7** | **1.68** | **218** |
+The fit depended on replacing `V_DV(t)` with its running maximum, which
+dilutes a lumenal enzyme by a volume it does not occupy. Applied to the actual
+aqueous lumen the law predicts the **wrong strain order** for standing
+haemoglobin — 0.63 against the observed 2.26 — because Dd2's lumen collapses
+23× late and concentrates the hydrolase, accelerating lysis just where the
+data say haemoglobin is still standing. Full account, with the numbers, in
+[rejected_hypotheses.md](rejected_hypotheses.md) (R9).
 
-`Vₑₙᵥ` is the running maximum of the lumen volume — a vacuole membrane that
-has grown does not shrink back; the *aqueous* lumen falls late because crystal
-displaces it (83 % of Dd2's DV by 44 h).
+## What R9 pinned down
 
-**Joint χ² improves 14-fold, and NF54's haemoglobin goes from 419 to 1.68.**
-That is the first time NF54 has been fitted at all.
+The exercise was not wasted: it converted a vague target into a sharp one.
 
-## What is ruled out
+**1. The sign problem is structural.** With *any* strain-blind clock this
+architecture predicts NF54 standing higher in Hb, because NF54's iron budget
+is larger (124.7 vs 106.0 fg). Sharing Model 19's anchor across strains gives
+a ratio of 0.76 at a 38 h anchor, 0.78 at 32 h, 0.75 at 44 h — essentially
+anchor-independent. This cannot be tuned away.
 
-- **Adding the growth term back** (`k ∝ exp(⅔B t)·V^(−p)`): joint 2641, far
-  worse. The growth term pushes NF54's clock up, the wrong way.
-- **Diluting by lumen + crystal** instead of lumen alone: joint 253 vs 254 —
-  no effect, the same null R6 found.
-- **Saturating the dilution** alone: 249 vs 254, marginal.
+**2. The standing pool is vesicular.** Dd2's measured Hb is nearly flat
+(1.215 → 1.976 fg, 1.63×) while its aqueous lumen swings 23×. A lumenal pool
+would track the volume; a vesicular transit pool, set by `v_up / k_release`,
+does not. The strain difference therefore sits in `k_release`, which must be
+**3.45× slower in Dd2**.
 
-## What remains
+**3. DV acidity is ruled out, by Garnie's own data.** Less acidic vacuole →
+slower acid-hydrolase lysis would have the right sign. It does not happen: the
+pHrodo workbooks give lumen intensity/volume of 66 106 (Dd2, 24 h) and
+63 738–67 114 (NF54, 20–44 h) — strain- and age-invariant to within 5 %.
 
-**Dd2's haemoglobin is uniformly too low**, by 2–10×:
+**4. Still ruled out from before.** Delivery (a shared `A`, `B` moves `v_up`
+under 1.2× against a 2–10× deficit), crystal volume (1 χ² unit), adding the
+growth term back (joint 2641), and PfCRT peptide transport — absorbed by the
+anchor as a constant ratio (R7) and by the peptide pool as a feedback (R8).
 
-| age | Dd2 obs | model | NF54 obs | model |
-|---|---|---|---|---|
-| 20 | 1.22 | 0.11 | 0.32 | 0.06 |
-| 26 | 2.11 | 0.51 | 0.34 | 0.20 |
-| 32 | 1.99 | 0.87 | 0.61 | 0.54 |
-| 38 | 1.95 | 0.29 | 1.12 | 1.16 |
-| 44 | 1.98 | 0.20 | 1.59 | 0.89 |
+## The surviving requirement
 
-NF54's shape is right. Dd2's is low throughout and non-monotone. Note the
-**ratio** is well captured where the envelope applies — at 44 h the envelope
-volume ratio is 1.30 against an observed Hb ratio of 1.25 — so this looks like
-a level problem in Dd2 rather than a shape problem.
-
-**Delivery is ruled out as the cause.** A shared `A`, `B` fitted to the pooled
-inventory (A = 8.7981 fg, B = 9.6124e-4 /min, R² 0.930) changes `v_up` by less
-than 1.2× in either strain, against a 2–10× deficit in Dd2's Hb.
-
-**Built as Model 20** (`models/model20.py`): `k = k_Klemba · V_ref / V_env(t)`
-with one shared `V_ref = 4 fL`. Dd2 χ² 107.9, NF54 110.8, joint 218.8 against
-Model 19's 3023.5 — and the two strains are now comparable rather than one
-being unfittable. Parameter count for the pair falls from six to five.
-
-**What remains.** Dd2's Hb is still χ²_red 10.5 (runs z = −2.33, systematic)
-and NF54's Hm is now the worst series at 10.15 (sign test p = 0.016, all
-residuals one sign). Those are the two targets.
+A **measured, strain-resolved quantity that slows inner-vesicle lysis ~3.45×
+in Dd2** — not delivery, not lumen volume, not pH, not PfCRT peptide
+transport. Until one is found, the honest position is that no mechanistically
+admissible shared law has been demonstrated, and Model 19 with a per-strain
+anchor remains the best-fitting description of Dd2 alone.
