@@ -63,6 +63,71 @@ def garnie_dd2_dvol_dv_fl_per_h(age_h: float) -> float:
     return -_DD2_COLLAPSE_SLOPE_FL_PER_H
 
 
+# Garnie, Egan & Wicht, Commun. Biol. (2025) — NF54 aqueous DV lumen.
+# Mean "Calculated DV Volume" per timepoint from
+# data/garnie/pHrodo NF54.xlsx, sheets T20-T44 (n = 12-23 cells per age):
+#
+#   20 h 0.237   24 h 0.326   28 h 0.989   32 h 1.641
+#   36 h 2.124   40 h 2.771   44 h 1.116   (fL)
+#
+# NF54's DV is a materially different organelle trajectory from Dd2's: it
+# peaks at 40 h and 2.77 fL where Dd2 peaks at 32 h and 3.70 fL, so NF54
+# cannot be run on the Dd2 schedule. Same functional form as Dd2 for
+# comparability: Gompertz through the rising phase (20-40 h, least squares,
+# R^2 = 0.993), then linear collapse through the measured 40 h and 44 h means,
+# which reaches zero at 46.7 h — consistent with rupture and with Dd2's 46 h.
+#
+# Caveat: the 20 h and 24 h sheets record one volume repeated for every cell
+# (sd = 0), i.e. a single estimate rather than a per-cell mean, so the two
+# earliest knots are weaker than the rest. They are the two the Gompertz fits
+# worst (0.141 against 0.237; 0.445 against 0.326).
+_NF54_GOMPERTZ_A_FL = 4.2346
+_NF54_GOMPERTZ_K_PER_H = 0.10299871
+_NF54_GOMPERTZ_TI_H = 31.88585461
+_NF54_GROWTH_END_H = 40.0
+_NF54_COLLAPSE_SLOPE_FL_PER_H = -0.41371
+_NF54_COLLAPSE_END_H = 46.70
+
+
+def _nf54_gompertz_fl(age_h: float) -> float:
+    return _NF54_GOMPERTZ_A_FL * math.exp(
+        -math.exp(-_NF54_GOMPERTZ_K_PER_H * (age_h - _NF54_GOMPERTZ_TI_H))
+    )
+
+
+def garnie_nf54_vol_dv_fl(age_h: float) -> float:
+    """NF54 DV lumen volume (fL) vs hours post-invasion."""
+    if age_h <= _NF54_GROWTH_END_H:
+        return _nf54_gompertz_fl(age_h)
+    # Linear collapse through the measured 40 h and 44 h means, to zero at
+    # 46.7 h. Clamped at zero: beyond rupture there is no lumen, and a
+    # negative volume would make the concentration ODEs undefined rather than
+    # merely wrong.
+    return max(0.0, -_NF54_COLLAPSE_SLOPE_FL_PER_H
+               * (_NF54_COLLAPSE_END_H - age_h))
+
+
+def garnie_nf54_dvol_dv_fl_per_h(age_h: float) -> float:
+    """d(NF54 lumen volume)/d(age) in fL/h."""
+    if age_h <= _NF54_GROWTH_END_H:
+        y = _nf54_gompertz_fl(age_h)
+        return y * _NF54_GOMPERTZ_K_PER_H * math.exp(
+            -_NF54_GOMPERTZ_K_PER_H * (age_h - _NF54_GOMPERTZ_TI_H)
+        )
+    return _NF54_COLLAPSE_SLOPE_FL_PER_H
+
+
+def garnie_nf54_vol_dv_L(
+    t_min: float,
+    parasite_t0_h: float = 16.0,
+) -> Tuple[float, float]:
+    """NF54 DV lumen volume (L) and dV/dt (L/min) at simulation time t_min."""
+    age_h = parasite_t0_h + t_min / 60.0
+    vol_L = garnie_nf54_vol_dv_fl(age_h) * 1e-15
+    dvol_L_per_min = garnie_nf54_dvol_dv_fl_per_h(age_h) * 1e-15 / 60.0
+    return vol_L, dvol_L_per_min
+
+
 def garnie_dd2_vol_dv_L(
     t_min: float,
     parasite_t0_h: float = 16.0,
@@ -81,17 +146,33 @@ def garnie_dd2_vol_dv_L(
     return vol_L, dvol_L_per_min
 
 
+#: Per-strain aqueous-lumen schedules, both from Garnie pHrodo measurements.
+VOLUME_SCHEDULES = {
+    'Dd2': garnie_dd2_vol_dv_L,
+    'NF54': garnie_nf54_vol_dv_L,
+}
+
+
 def variable_dv_volume_L(
     t_min: float,
     parasite_t0_h: float = 16.0,
+    strain: str = 'Dd2',
 ) -> Tuple[float, float]:
     """
     Variable DV lumen volume (L) and dV/dt (L/min) at simulation time t_min.
 
-    Generic bookkeeping API. The current numerical schedule is Garnie Dd2
-    aqueous lumen (`garnie_dd2_vol_dv_L`).
+    Generic bookkeeping API. `strain` selects the measured schedule; Dd2 is the
+    default because the ladder is scored against Dd2. The two are not
+    interchangeable - NF54's lumen peaks at 40 h / 2.77 fL against Dd2's 32 h /
+    3.70 fL.
     """
-    return garnie_dd2_vol_dv_L(t_min, parasite_t0_h)
+    try:
+        schedule = VOLUME_SCHEDULES[strain]
+    except KeyError:
+        raise ValueError(
+            f'unknown strain {strain!r}; known: {sorted(VOLUME_SCHEDULES)}'
+        ) from None
+    return schedule(t_min, parasite_t0_h)
 
 
 def fraction_exp_growth(t: float, a: float = 0.1578, b: float = 0.001102) -> float:

@@ -38,18 +38,26 @@ class KineticsModel:
     # A rate or budget chosen by looking at these series costs one each.
     # Override per model and say which parameters in the class docstring.
     N_FREE_PARAMS = 0
+    #: Which parasite strain this instance is configured for. Selects the
+    #: measured DV volume schedule, the host Fe budget and the scoring target.
+    #: Dd2 is the default: the numbered ladder is developed against Dd2, and
+    #: NF54 is a separate target, not a validation set for it (the two strains
+    #: differ in DV volume trajectory, Fe budget and pool partition).
+    STRAIN = 'Dd2'
     DV_SPECIES: List[str] = []
     # Species stored as moles/cell encoded as M at V_ref (1 fL). Not diluted by
     # dV_lumen/dt and converted to fg with V_ref, not Garnie lumen volume.
     AMOUNT_SPECIES: List[str] = []
 
-    def __init__(self, model_name):
+    def __init__(self, model_name, strain: Optional[str] = None):
 
         # General
         self.model_name = model_name
+        if strain is not None:
+            self.STRAIN = strain
 
         # Grab the constants required to integrate equations
-        self.const = Constants()
+        self.const = Constants(strain=self.STRAIN)
 
         # To be solved
         self.initial_values = {}    # Stores initial concentrations of haem species using in integration
@@ -59,7 +67,7 @@ class KineticsModel:
         self.concentrations = pd.DataFrame()    # Stores the solved time-course concentrations of haem species
         self.time = []              # Stores the time-series for the solution
         self.solution = None        # Stores the entire integrated solution (gives access to additional info if needed)
-        self.fit_metrics = None     # Dd2 fractionation scores after score_vs_experiment()
+        self.fit_metrics = None     # fractionation scores after score_vs_experiment()
 
     def _set_initial_conc(self, init):
         """
@@ -88,7 +96,7 @@ class KineticsModel:
         """Current DV lumen volume (L). Variable V_DV(t) unless a subclass opts out."""
         if not self.variable_dv_volume:
             return self.const.vol_dv
-        vol, _dvol = variable_dv_volume_L(t)
+        vol, _dvol = variable_dv_volume_L(t, strain=self.STRAIN)
         if vol <= 0.0:
             raise ValueError(
                 f'DV lumen volume is {vol} L at t={t} min; '
@@ -100,7 +108,7 @@ class KineticsModel:
         """dV_DV/dt (L/min)."""
         if not self.variable_dv_volume:
             return 0.0
-        _vol, dvol = variable_dv_volume_L(t)
+        _vol, dvol = variable_dv_volume_L(t, strain=self.STRAIN)
         return dvol
 
     def _dilution(self, t: float, conc: float) -> float:

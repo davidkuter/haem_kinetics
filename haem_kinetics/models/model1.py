@@ -24,7 +24,7 @@ class Model1(KineticsModel):
         super().__init__(model_name=model_name)
         self._set_initial_conc(init=[0.005, 0.0, 0.0, 0.0, self._full_hb_rbc_m()])
         self.exp_data = ExperimentalData()
-        self.exp_data.no_drug_dd2()
+        self.exp_data.load_strain(self.STRAIN)
 
     def _calc_enzyme_rate(self, enzyme, conc_hb_tetramer, t):
         if conc_hb_tetramer <= 0.0:

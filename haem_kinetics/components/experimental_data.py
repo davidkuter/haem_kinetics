@@ -41,6 +41,21 @@ class ExperimentalData:
         df_temp = pd.DataFrame(self.hz, columns=['Hz', 'Hz:SEM'], index=self.time)
         self.data = self.data.merge(df_temp, left_index=True, right_index=True)
 
+    #: Strain name -> loader. Both tables are extracted from the published
+    #: workbooks by components/garnie_source.py and pinned by its test.
+    STRAIN_LOADERS = {'Dd2': 'no_drug_dd2', 'NF54': 'no_drug_nf54'}
+
+    def load_strain(self, strain: str = 'Dd2'):
+        """Load the fractionation series for `strain` (default Dd2)."""
+        try:
+            loader = self.STRAIN_LOADERS[strain]
+        except KeyError:
+            raise ValueError(
+                f'unknown strain {strain!r}; known: {sorted(self.STRAIN_LOADERS)}'
+            ) from None
+        getattr(self, loader)()
+        return self
+
     def no_drug_nf54(self):
         """NF54 no-drug fractionation (fg Fe/cell) — Garnie et al. Commun. Biol. 2025.
 

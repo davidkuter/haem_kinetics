@@ -2,7 +2,28 @@ import math
 
 
 class Constants:
-    def __init__(self):
+    #: Host MCHC (g/dL) per strain. Both use the population mean: Garnie gives
+    #: no strain-specific host measurement, and inventing one to make the Fe
+    #: book balance would be a fudge.
+    #:
+    #: KNOWN TENSION, deliberately left visible. The NF54 series reaches
+    #: 119.5 fg Fe/cell at 44 h, 12.8 % above the 106 fg mean-cell budget, so
+    #: an NF54 run exhausts the host before the last timepoint and will show a
+    #: late Hz shortfall. That is the honest consequence of the measurement and
+    #: the budget disagreeing; it is not patched by raising MCHC. Candidate
+    #: explanations (untested here): larger host cells, multiply-infected
+    #: cells, or an absolute-calibration drift at late timepoints. The same
+    #: tension is sharper in Dd2's own 47 h point (167 fg), which is one of the
+    #: two reasons that age is excluded from scoring.
+    STRAIN_MCHC_G_PER_DL = {'Dd2': 34.0, 'NF54': 34.0}
+
+    def __init__(self, strain: str = 'Dd2'):
+        if strain not in self.STRAIN_MCHC_G_PER_DL:
+            raise ValueError(
+                f'unknown strain {strain!r}; '
+                f'known: {sorted(self.STRAIN_MCHC_G_PER_DL)}'
+            )
+        self.strain = strain
 
         # -------------------------------------------------------------------------------------
         # Miscellaneous Constants
@@ -50,6 +71,23 @@ class Constants:
         #   ([E] = f(ppm, N_prot, V_DV); not an independent constant).
         #   Source: PaxDB "P.falciparum 3D7 - Whole organism, Dd2, SC (Tao,MCP,2014)"
         #   https://pax-db.org/ — gene IDs in comments below.
+        #
+        #   STRAIN: these are Dd2 proteomics mapped onto 3D7 gene IDs, so they
+        #   match the Dd2 scoring target. They are NOT refitted for NF54 runs
+        #   (haem_kinetics/models/nf54.py) and do not need to be, because the
+        #   absolute level is inert: scaling every ppm from 0.1x to 10x leaves
+        #   chi2 unchanged at 38.94 and Hb/Hm/Hz at 2.85/0.68/0.79 to 2 dp.
+        #   The proteases run at ~1300x excess over supply, so lumen Hb sits at
+        #   ~3e-6 fg and digestion is delivery-limited, never enzyme-limited.
+        #   Getting strain-specific abundances would change nothing here; it
+        #   would only matter if a model ever made digestion rate-determining.
+        #
+        #   What is NOT inert is the time course s_PM(t) in models/helpers.py,
+        #   because it also clocks inner-vesicle lysis. That comes from Garnie
+        #   Fig. 3, and every blot in the Figshare workbook is labelled NF 1-4,
+        #   i.e. NF54. There is no Dd2 plasmepsin blot in the dataset, so the
+        #   Dd2 ladder runs an NF54-derived enzyme schedule. That is a real
+        #   borrowed assumption and cannot be fixed from Garnie's data.
         self.ppm_enzymes = {
             'plm_1': 752,     # PF3D7_1407900 / Q7KQM4
             'plm_2': 1204,    # PF3D7_1408000 / Q8I6V3
