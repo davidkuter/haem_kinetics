@@ -313,8 +313,16 @@ class Constants:
             'plm_2': {'kcat': 2.3, 'Km': 2.6e-6},
             'fp_2': {'kcat': 0.79, 'Km': 0.9e-6},
         }
-        # HTV / inner-vesicle cargo -> lumen (Model 5). First-order; lumps traffic,
-        # outer fusion, and inner-membrane lysis.
+        # HTV / inner-vesicle cargo -> lumen (Model 5). First-order.
+        #
+        # THIS IS LYSIS ONLY - it does NOT lump traffic or outer fusion, despite
+        # an earlier comment here saying so. Two facts fix that: A and B are
+        # fitted to Garnie's CUMULATIVE DV INVENTORY (Hb+Hm+Hz), i.e. iron
+        # already measured inside the vacuole, and conc_hb_htv is defined as
+        # "inner vesicles already inside the DV after outer-membrane fusion"
+        # (docs/garnie_fractionation.md). So the uptake law already carries
+        # traffic and fusion, and there is deliberately no transit compartment.
+        # k_htv_release covers only the inner-membrane rupture that follows.
         #
         # PROVISIONAL, AND WEAKER THAN IT LOOKS. Klemba JCB 2004 (data/200307147.pdf)
         # says verbatim: "The half-time for biosynthesis and maturation of untagged
@@ -339,8 +347,14 @@ class Constants:
         # haemoglobin. This constant lumps traffic, fusion and lysis into one
         # first-order rate, so the bound applies only to the first two.
         #
+        # CONSEQUENCE. Klemba's bound covers cytostome -> fusion, which _uptake_dv
+        # already absorbs; it does not reach this constant. If anything it
+        # JUSTIFIES the current delivery treatment: a transit step completing in
+        # under 20 min is short against the 20 min integration grid, so modelling
+        # arrival as instantaneous is right and no transit compartment is needed.
+        #
         # Do not describe a model whose LYSIS runs past 20 min as contradicting a
-        # measurement: there is no measured lysis rate.
+        # measurement: there is no measured lysis rate, and this bound is not one.
         # https://doi.org/10.1083/jcb.200307147
         # https://doi.org/10.1083/jcb.200307147
         self.k_htv_release = math.log(2) / 20.0  # min-1

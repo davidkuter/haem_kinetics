@@ -110,12 +110,19 @@ in the *vesicle membrane* and is cleaved when that membrane fuses with the food
 vacuole and exposes it to the acidic lumen. **Maturation therefore happens at
 outer-membrane fusion — before the inner vesicle lyses to release haemoglobin.**
 
-`constants.py` admits `k_release` "lumps traffic, outer fusion, and
-inner-membrane lysis". Klemba constrains the **pre-fusion** part; this rung
-slows the **post-fusion** part. They are different steps collapsed into one
-constant, which is why it looked like a contradiction.
-[model14.md](model14.md) flagged the same thing ("Klemba's <20 min bounds PM
-**trafficking**, not necessarily vesicle-membrane lysis").
+**And `k_release` never covered that step anyway.** `A, B` are fitted to
+Garnie's *cumulative DV inventory* (Hb+Hm+Hz) — iron already measured inside the
+vacuole — and `conc_hb_htv` is defined as "inner vesicles already inside the DV
+after outer-membrane fusion". So the uptake law already carries traffic and
+fusion, there is deliberately no transit compartment, and `k_release` covers
+only the inner-membrane rupture that follows. An earlier comment in
+`constants.py` claimed it lumped all three; that was wrong and is corrected.
+
+If anything Klemba **justifies** the delivery treatment: a transit step
+completing in under 20 min is short against the 20 min integration grid, so
+modelling arrival as instantaneous is right. [model14.md](model14.md) flagged
+the same distinction ("Klemba's <20 min bounds PM **trafficking**, not
+necessarily vesicle-membrane lysis").
 
 **There is therefore no measured lysis rate for this rung to contradict.**
 
