@@ -725,3 +725,70 @@ so the measured delivery constants do not by themselves generate the strain
 difference. That is now the third independent route to the same conclusion,
 after R9 and the anchor/volume tests.
 
+---
+
+## R11 — Two vesicle populations: the Elliott "Big Gulp" and SHVs
+
+**The hypothesis.** Models 5–19 hold one inner-vesicle pool with one
+first-order lysis rate, i.e. they assume the vesicle population is homogeneous
+and unchanging. Elliott 2008 (*PNAS*, FCR3) measures otherwise — two
+populations of very different size:
+
+- the **Big Gulp**, a single large ring-stage haemoglobin vacuole, which in
+  parasites ≤ 30 h old is **~95 % of haemoglobin-vacuole volume**;
+- **SHVs**, small double-membrane vesicles **68 nm** across, each **0.15 %** of
+  a Big Gulp by volume, formed continuously from the cytostome.
+
+Lysis is a membrane process, so rate per unit *cargo* goes as surface/volume,
+i.e. as 1/diameter. The measured volume ratio fixes the diameter ratio at
+(1/0.0015)^⅓, so SHV cargo lyses **8.74× faster per unit** than Big Gulp cargo
+— geometry from measured volumes, not a fitted factor:
+
+    d[BG]/dt  = −k(t)·BG                  (drains; a one-off ring event)
+    d[SHV]/dt = v_up(t) − 8.74·k(t)·SHV
+    assay Hb  = BG + SHV + lumen Hb
+
+The appeal was that one law gives two shapes: a Big-Gulp-dominated strain shows
+a **high, declining** Hb share as that slow pool drains (Dd2 falls 5.56 → 1.71 %)
+and an SHV-dominated one a **low, flat** share set by delivery ÷ lysis (NF54 is
+flat, 0.94 → 1.30 %). The strain quantity would be an amount in fg with a
+measurable value, not a dimensionless multiplier.
+
+**Rejected: both strains want no Big Gulp at all.**
+
+| Big Gulp (fg) | Dd2 χ² | NF54 χ² |
+|---|---|---|
+| **0** | **18.4** | **108.6** |
+| 1 | 92.9 | 108.1 |
+| 4 | 106.6 | 142.9 |
+| 15 | 312.0 | 412.5 |
+| 25 | 565.0 | 756.6 |
+
+At BG = 0 the model reduces exactly to Model 19 (verified: Dd2 18.4 / Hb 0.73,
+NF54 108.6 / Hb 5.76, at `REL = 1/8.74`), and every non-zero Big Gulp is worse.
+NF54's apparent best at 1 fg (108.1 against 108.6) is within rounding of the
+null and corresponds to a pool 1 % of the size Elliott's 95 % figure implies.
+
+**Why it cannot work, independently of the numbers.** A Big Gulp is *seeded and
+never replenished*, so its contribution can only **decay**. NF54's haemoglobin
+**rises** 4.9× across the window, and no draining pool can produce a rising
+pool. Dd2's absolute haemoglobin is roughly flat, which a draining pool cannot
+produce either — its share declines only because the iron total grows beneath
+it. So the two-population split is the wrong *sign* for NF54 and the wrong
+*shape* for Dd2.
+
+### What R11 establishes
+
+**No initial-condition explanation can work.** This closes off a whole family
+at once: anything seeded at t₀ and allowed to drain — a Big Gulp, the former
+1.005 fg haemoglobin seed, any ring-stage carry-over — decays, while NF54's
+standing haemoglobin grows in proportion to a throughput that quadruples. The
+rising pool must come from a *supply* term, not from a starting condition.
+
+Combined with the earlier scans, NF54's requirement is now very tightly
+bounded: a **flat** `k_release` across 20–44 h, which no clock built on
+parasite growth, lumen volume, cargo saturation, vesicle geometry or the
+measured plasmepsin schedule has produced, while Dd2 simultaneously requires a
+clock rising 2.4× — which the geometric ⅔ growth clock already delivers to
+within 4 %.
+
