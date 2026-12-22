@@ -15,78 +15,104 @@ class Constants:
     #: cells, or an absolute-calibration drift at late timepoints. The same
     #: tension is sharper in Dd2's own 47 h point (167 fg), which is one of the
     #: two reasons that age is excluded from scoring.
-    #: Host red-cell indices per strain: (MCHC g/dL, MCV fL). The Fe budget
-    #: is MCHC x MCV, and it is a hard ceiling - the parasite cannot
-    #: internalise more iron than the cell contains.
+    #: Host red-cell indices per strain: (MCHC g/dL, MCV fL).
     #:
-    #: Dd2 uses the population mean (34, 90) -> 106.0 fg Fe/cell. Its measured
-    #: total reaches 105.5 fg at 44 h, which the mean-cell budget just covers.
+    #: WHAT THIS IS. The Fe budget is a physical CEILING, set by the host cell
+    #: and nothing else: the parasite cannot internalise iron the red cell does
+    #: not contain. It is not a parameter to be tuned until the model reaches
+    #: the data, and it is not evidence about the parasite.
     #:
-    #: NF54 uses (36, 100) -> 124.7 fg. This is NOT a fit. Its measured total
-    #: reaches 119.5 fg Fe/cell at 44 h, so a 106 fg host is arithmetically
-    #: impossible: the model would be asked to deliver iron that does not
-    #: exist, and the host is exhausted before the last timepoint. (36, 100)
-    #: is the top of the standard adult reference range (MCHC 32-36 g/dL,
-    #: MCV 80-100 fL) and the smallest in-range value that accommodates the
-    #: measurement. Garnie's cultures use a particular blood batch, not the
-    #: population mean, so taking the upper end for one strain is a choice
-    #: about the host, not a tuned model parameter.
+    #: The natural unit is MCH, haemoglobin mass per cell (MCH = MCHC x MCV /
+    #: 100), because Fe per cell is simply 3.4633 fg per pg of haemoglobin
+    #: (4 Fe per 64.5 kDa tetramer). On that scale:
     #:
-    #: Raising it changes nothing on Dd2 (chi2 22.61 either way - the host is
-    #: already non-limiting at the mean) and removes a confounder on NF54:
-    #: free-haem chi2_red falls 30.79 -> 8.81. It does NOT rescue NF54, whose
-    #: Hb chi2_red stays at ~1290 across the whole range from 88.7 to 174.5 fg.
-    #: The budget was never the cause of that failure.
+    #:     MCH 27 pg  (reference floor)          ->   93.5 fg Fe
+    #:     MCH 30.6   (population mean)          ->  106.0 fg Fe
+    #:     MCH 33     (reference ceiling)        ->  114.3 fg Fe
+    #:     MCH 36     (both indices at their maxima, MCHC 36 x MCV 100)
+    #:                                           ->  124.7 fg Fe
+    #:     MCH 40     (macrocytic anaemia)       ->  138.5 fg Fe
     #:
-    #: OPEN TENSION, quantified but not resolved. The figure the model must
-    #: eventually answer to is Egan TJ, Combrinck JM, Egan J, Hearne GR,
-    #: Marques HM, Ntenteni S, et al. "Fate of haem iron in the malaria
-    #: parasite Plasmodium falciparum", Biochem J 365:343 (2002),
-    #: doi 10.1042/BJ20020793 - the source Combrinck 2015 cites for its
-    #: "62 +- 13 %" and the only direct measurement of the parasite's share of
-    #: host iron:
+    #: So a normal donor cell holds AT MOST about 114 fg Fe, and 125 fg is the
+    #: hard end of the adult reference range, reached only with both indices
+    #: simultaneously maximal. Anything above that is not a culture donor.
+    #:
+    #: WHAT THE DATA DO AGAINST THAT CEILING. Measured totals at 44 h, read as
+    #: iron that is entirely inside the parasite:
+    #:
+    #:     Dd2   105.5 +- 12.0 fg  = MCH 30.5 pg   99.5 % of a mean cell
+    #:     NF54  119.5 +- 13.2 fg  = MCH 34.5 pg   95.8 % of the 124.7 ceiling
+    #:     Dd2 at 47 h   167.5 fg  = MCH 48.4 pg   ABOVE ANY RED CELL
+    #:
+    #: Both 44 h points therefore require essentially complete consumption of
+    #: host haemoglobin, and NF54 additionally requires a donor at the top of
+    #: the reference range. That is already implausible; Egan 2002 (below)
+    #: makes it contradictory. The conclusion this project draws is that the
+    #: Garnie ABSOLUTE fg/cell over-read at late timepoints - most plausibly
+    #: through the flow-cytometry count, since missing parasites inflates
+    #: per-cell iron and leaves their percentage results untouched. The
+    #: percentages, which that paper leads with, are not in question here.
+    #:
+    #: WHY THESE VALUES. Dd2 uses the population mean (34, 90). NF54 uses
+    #: (36, 100), the top of the reference range, because its series exceeds
+    #: every lower choice. Neither is fitted and neither rescues anything:
+    #: Dd2 scores identically at either (chi2 22.61, host non-limiting at the
+    #: mean), and on NF54 raising the budget moves free haem (chi2_red 30.8 ->
+    #: 8.8, the late points stop being starved) while leaving haemoglobin at
+    #: ~1290 across every budget from 88.7 to 174.5 fg.
+    #:
+    #: THE MEASUREMENT THIS MUST ANSWER TO. Egan TJ, Combrinck JM, Egan J,
+    #: Hearne GR, Marques HM, Ntenteni S, et al., "Fate of haem iron in the
+    #: malaria parasite Plasmodium falciparum", Biochem J 365:343 (2002),
+    #: doi 10.1042/BJ20020793 - the source Combrinck et al. Malar J 14:253
+    #: (2015) cites for its "62 +- 13 %", and the only direct measurement of
+    #: the parasite's share of host iron:
     #:
     #:     trophozoites contain 61 +- 2 % of the iron within parasitized
     #:     erythrocytes, of which 92 +- 6 % is in the food vacuole, of which
     #:     88 +- 9 % is haemozoin
     #:
-    #: On a mean 106 fg cell that is 64.6 fg in the parasite. The Garnie
-    #: series passes 61 % at about 37 h (Dd2) and 34 h (NF54) and keeps going:
+    #: At 61 % occupancy the 44 h points would need hosts of 173 fg (Dd2) and
+    #: 196 fg (NF54), i.e. MCH 50 and 57 pg. Those cells do not exist. The two
+    #: measurements cannot both be read at face value at 44 h, and the reading
+    #: that survives is over-delivery in the assay's absolute scale.
     #:
-    #:     Dd2  44 h  105.46 fg =  99.5 % of a mean cell
-    #:     NF54 44 h  119.49 fg = 112.8 % of a mean cell
+    #: Where the two papers can be compared they agree: Egan's haemozoin share
+    #: of parasite iron is 0.92 x 0.88 = 0.81, against Garnie's 0.91 in both
+    #: strains. Note also that neither Garnie nor the Combrinck assay paper
+    #: measures iron in uninfected red cells at all.
     #:
-    #: Taking the 44 h points as 61 % instead would need a host of 173 fg
-    #: (Dd2) or 196 fg (NF54), i.e. MCHC x MCV near 5000-5700 against a normal
-    #: maximum of 3600. No red cell is that iron-rich, so the two measurements
-    #: cannot both be read at face value at 44 h.
-    #:
-    #: Three readings, none tested here:
-    #:   1. Egan's "trophozoites" are a mid-stage snapshot, not a ceiling, and
-    #:      uptake continues past it. Plausible, but 99-113 % of host iron
-    #:      inside the parasite contradicts the standing observation that
-    #:      infected cells retain haemoglobin.
-    #:   2. The Garnie absolute fg/cell run high at late timepoints - a
-    #:      flow-cytometry count that misses parasites inflates per-cell Fe,
-    #:      and would leave their percentage results untouched. This is the
-    #:      reading that would most affect this project, because the delivery
-    #:      law is fitted to those absolute totals.
-    #:   3. The host cells are unusually iron-rich. Bounded: even MCHC 36 /
-    #:      MCV 100 gives only 124.7 fg.
-    #:
-    #: The two papers do agree where they can be compared: Egan's haemozoin
-    #: share of parasite iron is 0.92 x 0.88 = 0.81, against Garnie's 0.91 in
-    #: both strains.
-    #:
-    #: The same tension is sharper in Dd2's own 47 h point (167.5 fg total,
-    #: above any normal red cell), one reason that age is excluded from
-    #: scoring. Note also that the original assay paper (Combrinck et al.,
-    #: Malar J 14:253, 2015) does NOT measure iron in uninfected red cells;
-    #: it reports haem Fe per isolated trophozoite only.
+    #: CONSEQUENCE FOR THE MODELS, not yet acted on: the delivery law is
+    #: fitted to those absolute totals, so if they over-read at late times the
+    #: fitted A and B over-deliver, which is why every model has to push ~95 %
+    #: host consumption to reach 44 h.
+
+    #: Haemoglobin mass per cell, adult reference range (pg).
+    MCH_REFERENCE_RANGE_PG = (27.0, 33.0)
+
     STRAIN_RBC_INDICES = {'Dd2': (34.0, 90.0), 'NF54': (36.0, 100.0)}
 
     #: Kept for callers that only need the MCHC.
     STRAIN_MCHC_G_PER_DL = {k: v[0] for k, v in STRAIN_RBC_INDICES.items()}
+
+    @staticmethod
+    def fe_fg_per_pg_hb() -> float:
+        """fg of Fe per pg of haemoglobin: 4 Fe atoms per 64.5 kDa tetramer."""
+        return 4.0 * 55.845 / 64_500.0 * 1000.0
+
+    @classmethod
+    def max_rbc_fe_fg(cls, mch_pg: float = None) -> float:
+        """Upper limit on iron in one red cell (fg), from its haemoglobin mass.
+
+        Defaults to the top of the adult MCH reference range (33 pg ->
+        114.3 fg). The absolute end of the range, both MCHC and MCV maximal
+        (MCH 36 pg), is 124.7 fg. Nothing a culture donor supplies exceeds
+        that; see STRAIN_RBC_INDICES for what the measured totals do against
+        this ceiling.
+        """
+        if mch_pg is None:
+            mch_pg = cls.MCH_REFERENCE_RANGE_PG[1]
+        return mch_pg * cls.fe_fg_per_pg_hb()
 
     def __init__(self, strain: str = 'Dd2'):
         if strain not in self.STRAIN_RBC_INDICES:

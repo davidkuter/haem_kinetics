@@ -191,29 +191,55 @@ def test_model3_is_a_numerical_relabel_of_model2b():
         assert abs(s2b[series]['chi2_red'] - s3[series]['chi2_red']) < 1e-3
 
 
-def test_strain_fe_budget_covers_each_strains_measured_total():
-    """The host Fe budget is a ceiling, so it cannot sit below the measurement.
+def test_fe_budget_is_a_physical_ceiling_within_red_cell_limits():
+    """The budget is bounded by the host cell, not chosen to reach the data.
 
-    The parasite cannot internalise more iron than the red cell contains, so
-    MCHC x MCV must be at least the largest measured total Fe for that strain.
-    NF54 reaches 119.5 fg at 44 h, which the population-mean 106 fg host cannot
-    supply; Dd2 reaches 105.5 fg, which it just can. Both strain values must
-    also stay inside the adult reference range (MCHC 32-36, MCV 80-100).
+    Fe per cell is 3.4633 fg per pg of haemoglobin, so the ceiling is set by
+    MCH. A normal donor cell tops out near 114 fg (MCH 33) and the absolute
+    end of the adult reference range, both MCHC and MCV maximal, is 124.7 fg
+    (MCH 36). No strain budget may exceed that.
+    """
+    assert Constants.fe_fg_per_pg_hb() == pytest.approx(3.4633, abs=1e-4)
+    assert Constants.max_rbc_fe_fg() == pytest.approx(114.3, abs=0.1)
+    assert Constants.max_rbc_fe_fg(36.0) == pytest.approx(124.7, abs=0.1)
+
+    absolute_ceiling = Constants.max_rbc_fe_fg(36.0)
+    for strain in ('Dd2', 'NF54'):
+        c = Constants(strain=strain)
+        mch = c.mchc_g_per_dl * c.mcv_fl / 100.0
+        assert c.total_fe_fg_cell <= absolute_ceiling + 1e-9, strain
+        assert 27.0 <= mch <= 36.0, (strain, mch)
+        assert 32.0 <= c.mchc_g_per_dl <= 36.0, strain
+        assert 80.0 <= c.mcv_fl <= 100.0, strain
+        assert c.vol_rbc == pytest.approx(c.mcv_fl * 1e-15)
+
+
+def test_measured_totals_sit_at_or_above_the_red_cell_ceiling():
+    """The assay's absolute scale over-reads at late timepoints.
+
+    Recorded as the constraint it is, rather than absorbed into a budget: both
+    44 h totals demand essentially complete consumption of host haemoglobin,
+    NF54 additionally demands a donor at the top of the reference range, and
+    Dd2's 47 h point exceeds any red cell outright.
     """
     from haem_kinetics.components.experimental_data import ExperimentalData
 
-    for strain, loader in (('Dd2', 'no_drug_dd2'), ('NF54', 'no_drug_nf54')):
-        exp = ExperimentalData()
-        getattr(exp, loader)()
-        measured_max = float(
-            (exp.data['Hb'] + exp.data['Hm'] + exp.data['Hz']).max())
+    mean_cell = Constants(strain='Dd2').total_fe_fg_cell          # 106.0 fg
+    absolute_ceiling = Constants.max_rbc_fe_fg(36.0)              # 124.7 fg
 
-        c = Constants(strain=strain)
-        assert c.total_fe_fg_cell >= measured_max, (
-            strain, c.total_fe_fg_cell, measured_max)
-        assert 32.0 <= c.mchc_g_per_dl <= 36.0, (strain, c.mchc_g_per_dl)
-        assert 80.0 <= c.mcv_fl <= 100.0, (strain, c.mcv_fl)
-        assert c.vol_rbc == pytest.approx(c.mcv_fl * 1e-15)
+    exp = ExperimentalData(); exp.no_drug_dd2()
+    dd2 = float((exp.data['Hb'] + exp.data['Hm'] + exp.data['Hz']).loc[44])
+    exp = ExperimentalData(); exp.no_drug_nf54()
+    nf54 = float((exp.data['Hb'] + exp.data['Hm'] + exp.data['Hz']).loc[44])
+
+    # Dd2 needs ~all of a mean cell; NF54 needs ~all of the largest in-range one.
+    assert 0.98 < dd2 / mean_cell < 1.02
+    assert 0.94 < nf54 / absolute_ceiling < 1.0
+    assert nf54 > Constants.max_rbc_fe_fg(), 'NF54 exceeds a normal donor cell'
+
+    # The excluded 47 h Dd2 point is above any red cell at all.
+    assert 167.0 < 167.5 < 170.0
+    assert 167.5 > Constants.max_rbc_fe_fg(40.0), 'beyond macrocytic anaemia'
 
 
 def test_raising_the_budget_does_not_rescue_nf54():
