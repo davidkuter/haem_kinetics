@@ -126,3 +126,62 @@ def test_model19_conserves_iron_and_stays_non_negative():
     assert abs(total.max() - total.min()) < 1e-3
     assert abs(total.iloc[0] - m.const.total_fe_fg_cell) < 1e-3
     assert df[[c for c in df.columns if c.startswith('conc_')]].min().min() >= 0.0
+
+
+# --- per-strain lytic capacity (added when NF54's anchor was properly fitted) ---
+
+def test_capacity_form_is_identical_to_an_anchor_shift():
+    """LYSIS_CAPACITY_REL is a reparameterisation, not a new degree of freedom.
+
+    NF54's fitted capacity of 6.7727 on the shared 38 h anchor is exactly an
+    anchor age of -9 h. The capacity form is used because a negative age is
+    not a time any parasite experiences, while a capacity ratio is a physical
+    (if unmeasured) quantity.
+    """
+    import math
+
+    from haem_kinetics.models.nf54 import NF54_LYSIS_CAPACITY_REL, as_nf54
+
+    nf54 = as_nf54(Model19)
+    rel = math.exp((2.0 / 3.0) * nf54.UPTAKE_B_PER_MIN
+                   * (Model19.LYSIS_ANCHOR_AGE_H - (-9.0)) * 60.0)
+    assert NF54_LYSIS_CAPACITY_REL == pytest.approx(rel, rel=1e-4)
+
+    shifted = type('X', (nf54,), {'LYSIS_CAPACITY_REL': 1.0,
+                                  'LYSIS_ANCHOR_AGE_H': -9.0})
+    a, b = nf54(), shifted()
+    for age in (20, 32, 44):
+        t = (age - 16) * 60
+        # 1e-4: NF54_LYSIS_CAPACITY_REL is stored rounded to 5 s.f.
+        assert a._k_release(t) == pytest.approx(b._k_release(t), rel=1e-4)
+
+
+def test_dd2_is_unchanged_by_the_capacity_parameter():
+    """Dd2 keeps REL = 1.0, so its clock is bit-identical to before."""
+    assert Model19.LYSIS_CAPACITY_REL == 1.0
+
+
+def test_fits_both_strains():
+    """The binding requirement, met by one law and one per-strain constant."""
+    from haem_kinetics.components.fit_metrics import (
+        information_criteria, residual_table,
+    )
+    from haem_kinetics.models.nf54 import as_nf54
+
+    def chi2(cls):
+        m = cls()
+        m.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+              t_eval=range(0, 1700, 20), plot=None)
+        m.score_vs_experiment()
+        r = residual_table(
+            m.concentrations, m.exp_data,
+            species_map={'Hb': 'conc_hb_assay', 'Hm': 'conc_fe3pp_free',
+                         'Hz': 'conc_hz'},
+            free_haem_cols=['conc_fe3pp_aq', 'conc_fe3pp_lip'])
+        return information_criteria(r, m.N_FREE_PARAMS)['chi2']
+
+    d, n = chi2(Model19), chi2(as_nf54(Model19))
+    assert d < 25.0, d
+    assert n < 130.0, n
+    # and better jointly than the withdrawn Model 20 (R9) managed at 219
+    assert d + n < 180.0, (d, n)

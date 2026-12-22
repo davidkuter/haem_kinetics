@@ -341,7 +341,7 @@ Legacy imports: `from haem_kinetics.models.legacy import LegacyModel3` (etc.).
 | Model 17 | 54.4 | 2 | 58.9 | 4.59 / 0.48 / 0.97 | 3590.6 | 2 | 3595.3 | 501.59 / 10.33 / 1.02 |
 | Model 17b | 26.2 | 3 | 33.3 | 1.51 / 0.50 / 0.90 | 7200.4 | 3 | 7207.9 | 1017.42 / 10.21 / 1.00 |
 | Model 18 | 22.6 | 3 | 29.7 | 1.15 / 0.47 / 0.89 | 9091.7 | 3 | 9099.1 | 1288.92 / 8.81 / 1.08 |
-| Model 19 | 18.8 | 3 | 25.9 | 0.74 / 0.46 / 0.88 | 9653.0 | 3 | 9660.4 | 1368.49 / 9.44 / 1.07 |
+| Model 19 | 18.8 | 3 | 25.9 | 0.74 / 0.46 / 0.88 | 109.0 | 3 | 116.4 | 5.76 / 8.69 / 1.11 |
 
 Dd2 is scored on 27 points (9 ages × 3 series), NF54 on 21 (7 ages).
 Each strain is scored against its own measured fractionation table,

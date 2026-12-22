@@ -100,12 +100,28 @@ class Model19(Model18):
     #: Age (h post-invasion) at which lysis runs at Klemba's measured rate.
     LYSIS_ANCHOR_AGE_H = 38.0
 
+    #: Per-parasite inner-vesicle LYTIC CAPACITY, relative to Dd2.
+    #:
+    #: PROVISIONAL AND UNMEASURED (AGENTS.md rule 4). This is kcat x amount of
+    #: the activity that lyses the inner vesicle membrane. No assay reports it
+    #: for either strain: Klemba 2004 gives only an upper bound on the
+    #: half-life (< 20 min) and Garnie's plasmepsin blots are all NF54 (NF 1-4
+    #: in PM_I_PM_IV_enzyme_analysis.xlsx), so there is no Dd2 protease
+    #: measurement to calibrate against.
+    #:
+    #: It is NOT a new term. Models 6-19 already carried one fitted per-strain
+    #: constant in the clock, as LYSIS_ANCHOR_AGE_H; this makes the same single
+    #: degree of freedom explicit and dimensionless instead of hiding it in an
+    #: anchor age that has to go negative to fit NF54. Parameter count for the
+    #: pair is unchanged, and Dd2 keeps 1.0, so Dd2 output is bit-identical.
+    LYSIS_CAPACITY_REL = 1.0
+
     def __init__(self, model_name: str = 'Model 19'):
         super().__init__(model_name=model_name)
 
     def _k_release(self, t):
         """Lysis capacity scaled by parasite surface area."""
         t_ref = (self.LYSIS_ANCHOR_AGE_H - 16.0) * 60.0
-        return self.const.k_htv_release * math.exp(
+        return self.const.k_htv_release * self.LYSIS_CAPACITY_REL * math.exp(
             self.LYSIS_AREA_EXPONENT * self.UPTAKE_B_PER_MIN * (t - t_ref)
         )

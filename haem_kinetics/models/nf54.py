@@ -66,9 +66,21 @@ The conclusion is not that NF54 parasites eat more. It is that the assay's
 ABSOLUTE fg/cell over-read at late timepoints; the percentages Garnie lead
 with are not in question.
 
-Raising the budget removes a confounder and fixes nothing: NF54 free-haem
-chi2_red falls from 30.8 to 8.8, while Hb stays at ~1290 across every budget
-from 88.7 to 174.5 fg. The partition failure below is not a budget artefact.
+Raising the budget removes a confounder and fixes nothing on its own: NF54
+free-haem chi2_red falls from 30.8 to 8.8, while Hb stays at ~1290 across every
+budget from 88.7 to 174.5 fg. The partition failure is not a budget artefact.
+
+Partition, resolved
+-------------------
+That Hb of ~1290 was measured with the lysis anchor left at Dd2's 38 h. It is
+not a property of the model: the anchor had only ever been scanned down to
+22 h, and NF54's optimum is near -9 h. Carried as an explicit relative lytic
+capacity (NF54_LYSIS_CAPACITY_REL = 6.7727 on the shared 38 h anchor, which is
+the same thing), NF54 scores chi2 109.0 with Hb/Hm/Hz 5.76/8.69/1.11, and the
+two strains together score 127.8. The capacity itself is UNMEASURED and
+labelled provisional - see Model19.LYSIS_CAPACITY_REL - so the strain
+difference is parameterised, not explained. Free haem (8.69) is now NF54's
+worst series rather than Hb.
 
 """
 from haem_kinetics.models.model16 import Model16
@@ -84,6 +96,12 @@ NF54_UPTAKE_B_PER_MIN = 1.017497e-3
 #: reference isoform and 3D7 is a clone of NF54, so NF54 is the 100 % arm and
 #: Dd2's 40.5 +- 0.8 % (n = 5) is the measured deficit.
 NF54_PFCRT_ACTIVITY = 1.0
+
+#: NF54 inner-vesicle lytic capacity, relative to Dd2 (Model 19 and later).
+#: PROVISIONAL AND UNMEASURED - see Model19.LYSIS_CAPACITY_REL. Fitted to
+#: NF54's own fractionation table on the shared 38 h anchor; equivalently an
+#: anchor age of -9 h, which is why the capacity form is used instead.
+NF54_LYSIS_CAPACITY_REL = 6.7727
 
 
 
@@ -102,6 +120,8 @@ def as_nf54(cls, model_name=None):
     if hasattr(cls, 'UPTAKE_A_FG') and hasattr(cls, 'UPTAKE_B_PER_MIN'):
         attrs['UPTAKE_A_FG'] = NF54_UPTAKE_A_FG
         attrs['UPTAKE_B_PER_MIN'] = NF54_UPTAKE_B_PER_MIN
+    if hasattr(cls, 'LYSIS_CAPACITY_REL'):
+        attrs['LYSIS_CAPACITY_REL'] = NF54_LYSIS_CAPACITY_REL
     name = f'{cls.__name__}NF54'
     variant = type(name, (cls,), attrs)
     variant.__doc__ = f'{cls.__name__} on NF54 (see nf54.as_nf54).'

@@ -43,6 +43,50 @@ the envelope both clocks fall; they differ in how fast and when.)
 want a negative exponent. That was my error, and it is why R6's rejection does
 not close this direction.
 
+## Where it now stands: joint χ² 128
+
+**The premise that drove Models 20 and 21 was wrong.** "Model 19 fits Dd2 at
+χ² 18.8 and fails NF54 at 3005" was an artefact of a too-narrow scan: NF54's
+lysis anchor had only ever been tried down to 22 h. Scanned properly it
+optimises near **−9 h**, giving NF54 χ² **109.0** and a **joint χ² of 127.8** —
+better than every shared-law variant built to replace it, including the
+withdrawn Model 20 (219).
+
+| | Dd2 χ² | Hb/Hm/Hz | NF54 χ² | Hb/Hm/Hz | joint |
+|---|---|---|---|---|---|
+| Model 19, anchor never scanned below 22 h | 18.8 | 0.74/0.46/0.88 | 3005 | 419/9.1/1.0 | 3024 |
+| Model 20 (withdrawn, R9) | 107.9 | 10.5/0.47/1.00 | 110.8 | 4.54/10.2/1.14 | 219 |
+| **Model 19, capacity fitted** | **18.8** | **0.74/0.46/0.88** | **109.0** | **5.76/8.69/1.11** | **128** |
+
+Iron is conserved in both runs (drift ~1e-4 fg) with no negative species.
+
+### How the strain difference is carried
+
+An anchor age of −9 h is not a time any parasite experiences, so the same
+single degree of freedom is now written explicitly as a **relative
+inner-vesicle lytic capacity**, `LYSIS_CAPACITY_REL`, on the shared 38 h
+anchor:
+
+    k_release(t) = k_Klemba · REL · exp(⅔ · B · (t − t_ref))
+
+with REL = 1.0 for Dd2 and **6.7727** for NF54 — algebraically identical to the
+−9 h anchor (`test_capacity_form_is_identical_to_an_anchor_shift`). Parameter
+count for the pair is unchanged, and Dd2's output is bit-identical.
+
+**This is a labelled provisional unknown, not an explanation.** REL is kcat ×
+amount of whatever lyses the inner vesicle membrane, and nothing measures it:
+Klemba 2004 gives only an upper bound on the half-life (< 20 min), and
+Garnie's plasmepsin blots are **all NF54** (NF 1–4 in
+`PM_I_PM_IV_enzyme_analysis.xlsx`) so there is no Dd2 protease measurement to
+calibrate against. AGENTS.md rule 4 permits provisional unknowns; it does not
+permit calling one a mechanism. The honest statement is that **one model with
+one set of rate laws fits both strains, with the strain difference
+parameterised rather than derived.**
+
+The implied half-lives are 16–39 min (Dd2) and 2.3–6.1 min (NF54). Note Dd2's
+exceeds Klemba's 20 min bound before 38 h — a pre-existing property of Model
+19's anchor, not introduced here, and worth revisiting.
+
 ## A shared volume clock was tried, and rejected (R9)
 
 `k_release ∝ 1/V_DV(t)` — diluting the lytic activity by the same lumen volume
