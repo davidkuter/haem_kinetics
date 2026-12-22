@@ -59,6 +59,39 @@ from haem_kinetics.models.model16 import Model16
 from haem_kinetics.models.model17 import Model17
 from haem_kinetics.models.model17b import Model17b
 
+#: NF54 delivery, least squares of T(t) = A exp(B t) to its own cumulative DV
+#: inventory at the seven measured ages. R^2 = 0.979 on log T.
+NF54_UPTAKE_A_FG = 8.5753
+NF54_UPTAKE_B_PER_MIN = 1.017497e-3
+
+
+def as_nf54(cls, model_name=None):
+    """Return `cls` reconfigured for NF54: volume schedule, budget, target.
+
+    Delivery is refitted where the model exposes the Garnie exponential
+    constants (Model 12b and later). Earlier rungs parameterise uptake through
+    `f_exp`, whose coefficients were fitted to Dd2; those are NOT refitted
+    here, so an NF54 run of an early rung shows that rung's chemistry on NF54's
+    organelle and target while still being fed at the Dd2 rate. That is a
+    like-for-like view of the chemistry, not a fair test of the early rung, and
+    figures built from it should be read accordingly.
+    """
+    attrs = {'STRAIN': 'NF54'}
+    if hasattr(cls, 'UPTAKE_A_FG') and hasattr(cls, 'UPTAKE_B_PER_MIN'):
+        attrs['UPTAKE_A_FG'] = NF54_UPTAKE_A_FG
+        attrs['UPTAKE_B_PER_MIN'] = NF54_UPTAKE_B_PER_MIN
+    name = f'{cls.__name__}NF54'
+    variant = type(name, (cls,), attrs)
+    variant.__doc__ = f'{cls.__name__} on NF54 (see nf54.as_nf54).'
+    if model_name is not None:
+        original_init = variant.__init__
+
+        def __init__(self, *a, **kw):
+            kw.setdefault('model_name', model_name)
+            original_init(self, *a, **kw)
+        variant.__init__ = __init__
+    return variant
+
 
 class _NF54Mixin:
     """Strain switch plus NF54's own delivery calibration.

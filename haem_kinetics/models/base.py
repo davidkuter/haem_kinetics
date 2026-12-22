@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from scipy.integrate import solve_ivp
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from haem_kinetics.components.constants import Constants
 from haem_kinetics.components.experimental_data import ExperimentalData
@@ -190,12 +190,14 @@ class KineticsModel:
                 out[col] = df[col] * vol_series * factor
         return out
 
-    def _plot(self, save_file: str, title: str, columns: Optional[List[str]] = None,
-              exp_data: Optional[ExperimentalData] = None,
-              free_haem_cols: Optional[List[str]] = None,
-              plot_total_fe: bool = False):
-        # Plot the converted solution as-is (no clipping). Negatives mean the
-        # integrator failed the stated ODEs — do not hide that in the figure.
+    def _plot_frame(self, columns: Optional[List[str]] = None,
+                    free_haem_cols: Optional[List[str]] = None,
+                    plot_total_fe: bool = False):
+        """Build the fg/cell frame this model plots. No clipping.
+
+        Negatives mean the integrator failed the stated ODEs - they must stay
+        visible in the figure rather than be hidden.
+        """
         df_plot = self.concentrations.copy()
         if free_haem_cols:
             df_plot['conc_fe3pp_free'] = df_plot[free_haem_cols].sum(axis=1)
@@ -204,62 +206,113 @@ class KineticsModel:
             species = [c for c in df_plot.columns
                        if c.startswith('conc_') and c not in skip]
             if self.HOST_KEY in df_plot.columns:
-                df_plot['conc_fe_total'] = df_plot[species].sum(axis=1) + df_plot[self.HOST_KEY]
+                df_plot['conc_fe_total'] = (df_plot[species].sum(axis=1)
+                                            + df_plot[self.HOST_KEY])
             else:
                 df_plot['conc_fe_total'] = df_plot[species].sum(axis=1)
+        plot_df = df_plot if columns is None else df_plot[columns]
+        return df_plot, plot_df
 
-        if columns is None:
-            plot_df = df_plot
-        else:
-            plot_df = df_plot[columns]
-
-        # Set up plot
-        n_axes = 3 if plot_total_fe else 2
-        fig, axes = plt.subplots(1, n_axes, figsize=(10 * n_axes, 10))
-        if n_axes == 2:
-            axes = list(axes)
-        font_size = 16
-        # Font sizes are set per-axes below; do not mutate the global
-        # plt.rcParams, which leaks styling into every later figure.
-        fig.suptitle(title, fontsize=font_size + 8)
-        x_range = range(int(self.time[-1]), int(self.time[0]), -5)
+    def _draw_row(self, axes, columns=None, exp_data=None, free_haem_cols=None,
+                  plot_total_fe=False, row_label=None, font_size=16):
+        """Draw this model's three panels onto one row of axes."""
+        df_plot, plot_df = self._plot_frame(columns, free_haem_cols,
+                                            plot_total_fe)
         for ax in axes:
             ax.xaxis.label.set_fontsize(font_size)
             ax.yaxis.label.set_fontsize(font_size)
             ax.tick_params(axis='x', labelsize=font_size)
             ax.tick_params(axis='y', labelsize=font_size)
+        x_range = range(int(self.time[-1]), int(self.time[0]), -5)
+        plt.setp(axes, xticks=x_range, xlabel='Time (hrs)',
+                 ylabel='Fe (fg/cell)')
 
-        plt.setp(axes, xticks=x_range, xlabel='Time (hrs)', ylabel='Fe (fg/cell)')
-
-        # Plot Hz
+        # Haemozoin
         axes[1].plot(plot_df.index, plot_df['conc_hz'], 'r', label='conc_hz')
         if exp_data is not None and not exp_data.data.empty:
-            axes[1].errorbar(exp_data.data.index, exp_data.data['Hz'], yerr=exp_data.data['Hz:SEM'].values,
-                             label='Exp Hz', fmt="o", mfc='white', ecolor='r', color='r')
+            axes[1].errorbar(exp_data.data.index, exp_data.data['Hz'],
+                             yerr=exp_data.data['Hz:SEM'].values,
+                             label='Exp Hz', fmt="o", mfc='white',
+                             ecolor='r', color='r')
         axes[1].legend(loc='upper left')
 
-        # Plot remaining Haem species
-        cols = [col for col in plot_df.columns if col not in ('conc_hz', 'conc_fe_total')]
+        # Remaining haem species
+        cols = [c for c in plot_df.columns
+                if c not in ('conc_hz', 'conc_fe_total')]
         axes[0].plot(plot_df.index, plot_df[cols], label=cols)
         if exp_data is not None and not exp_data.data.empty:
-            axes[0].errorbar(exp_data.data.index, exp_data.data['Hm'], yerr=exp_data.data['Hm:SEM'].values,
-                             label='Exp Haem', fmt="o", mfc='white', ecolor='orange', color='orange')
-            axes[0].errorbar(exp_data.data.index, exp_data.data['Hb'], yerr=exp_data.data['Hb:SEM'].values,
-                             label='Exp Hb', fmt="o", mfc='white', ecolor='b', color='b')
+            axes[0].errorbar(exp_data.data.index, exp_data.data['Hm'],
+                             yerr=exp_data.data['Hm:SEM'].values,
+                             label='Exp Haem', fmt="o", mfc='white',
+                             ecolor='orange', color='orange')
+            axes[0].errorbar(exp_data.data.index, exp_data.data['Hb'],
+                             yerr=exp_data.data['Hb:SEM'].values,
+                             label='Exp Hb', fmt="o", mfc='white',
+                             ecolor='b', color='b')
         axes[0].legend(loc='upper left')
 
         if plot_total_fe and 'conc_fe_total' in df_plot.columns:
             budget = self.const.total_fe_fg_cell
-            axes[2].plot(df_plot.index, df_plot['conc_fe_total'], 'k', label='Total Fe (model)')
+            axes[2].plot(df_plot.index, df_plot['conc_fe_total'], 'k',
+                         label='Total Fe (model)')
             axes[2].axhline(budget, color='gray', linestyle='--',
                             label=f'Budget ({budget:.0f} fg)')
-            # Avoid matplotlib offset notation (e.g. +1.06e2 with ±0.015 ticks),
-            # which makes conserved ~106 fg look like values near zero.
+            # Avoid matplotlib offset notation (e.g. +1.06e2 with +/-0.015
+            # ticks), which makes a conserved ~106 fg look like near zero.
             axes[2].ticklabel_format(axis='y', style='plain', useOffset=False)
             ymin = min(0.0, float(df_plot['conc_fe_total'].min()) * 0.95)
-            ymax = max(budget * 1.15, float(df_plot['conc_fe_total'].max()) * 1.05)
+            ymax = max(budget * 1.15,
+                       float(df_plot['conc_fe_total'].max()) * 1.05)
             axes[2].set_ylim(ymin, ymax)
             axes[2].legend(loc='upper left')
+
+        if row_label:
+            axes[0].set_ylabel(f'{row_label}\nFe (fg/cell)',
+                               fontsize=font_size)
+
+    def _plot(self, save_file: str, title: str, columns: Optional[List[str]] = None,
+              exp_data: Optional[ExperimentalData] = None,
+              free_haem_cols: Optional[List[str]] = None,
+              plot_total_fe: bool = False,
+              companion: Optional[Tuple['KineticsModel', str]] = None,
+              row_label: Optional[str] = None):
+        """Save the figure. With `companion`, stack two strains as two rows.
+
+        `companion` is (model, label) for the lower row - normally the same
+        chemistry run on the other strain, each against its own measured
+        target, volume schedule and Fe budget. The rows are NOT on shared axes:
+        the strains differ in magnitude (NF54 reaches 119.5 fg total against
+        Dd2's 105.5) and forcing a common scale would hide that.
+        """
+        # Models override run() with their own column lists and forward
+        # **kwargs to the solver, so a second strain cannot be threaded
+        # through run(). It is attached to the instance instead.
+        if companion is None:
+            companion = getattr(self, 'plot_companion', None)
+        if row_label is None:
+            row_label = getattr(self, 'plot_row_label', None)
+
+        n_axes = 3 if plot_total_fe else 2
+        n_rows = 2 if companion is not None else 1
+        fig, axes = plt.subplots(n_rows, n_axes,
+                                 figsize=(10 * n_axes, 10 * n_rows),
+                                 squeeze=False)
+        font_size = 16
+        # Font sizes are set per-axes; do not mutate the global plt.rcParams,
+        # which leaks styling into every later figure.
+        fig.suptitle(title, fontsize=font_size + 8)
+
+        self._draw_row(axes[0], columns=columns, exp_data=exp_data,
+                       free_haem_cols=free_haem_cols,
+                       plot_total_fe=plot_total_fe,
+                       row_label=row_label, font_size=font_size)
+        if companion is not None:
+            other, other_label = companion
+            other._draw_row(axes[1], columns=columns,
+                            exp_data=getattr(other, 'exp_data', None),
+                            free_haem_cols=free_haem_cols,
+                            plot_total_fe=plot_total_fe,
+                            row_label=other_label, font_size=font_size)
 
         fig.savefig(save_file)
         # Release the figure. Without this a batch run (examples/run.py plots

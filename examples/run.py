@@ -26,6 +26,7 @@ from haem_kinetics.models.model16 import Model16
 from haem_kinetics.models.model17 import Model17
 from haem_kinetics.models.model17b import Model17b
 from haem_kinetics.models.model18 import Model18
+from haem_kinetics.models.nf54 import as_nf54
 from haem_kinetics.models.model99 import Model99
 from haem_kinetics.models.degradation import Degradation
 
@@ -68,28 +69,52 @@ runs = [
     ('examples/degradation.png', Degradation, [0.018, 0.0], {}),
 ]
 
-for plot_name, cls, init, extra in runs:
-    model = cls()
-    kwargs = dict(t_eval=t_eval, plot=plot_name, **extra)
-    print(f'Running {cls.__name__} -> {plot_name} ...')
-    model.run(t=t_span, init=init, **kwargs)
+
+def _summarise(model, label):
+    """Print end-state and fit metrics for one strain, or say why they are skipped."""
     host = model.concentrations['conc_hb_rbc']
     dv_cols = [c for c in model.concentrations.columns
                if c.startswith('conc_') and c != 'conc_hb_rbc'
                and c not in ('conc_hb_dv_obs', 'conc_hb_assay', 'conc_fe3pp_free')]
     tot = float(model.concentrations[dv_cols].iloc[-1].sum() + host.iloc[-1])
-    hz = float(model.concentrations['conc_hz'].iloc[-1]) if 'conc_hz' in model.concentrations.columns else 0.0
-    print(f'  end total Fe={tot:.2f} fg  Hz={hz:.2f} fg  host={float(host.iloc[-1]):.2f} fg')
-    has_hm = (
-        'conc_fe3pp' in model.concentrations.columns
-        or 'conc_fe3pp_aq' in model.concentrations.columns
-    )
+    hz = (float(model.concentrations['conc_hz'].iloc[-1])
+          if 'conc_hz' in model.concentrations.columns else 0.0)
+    print(f'  [{label}] end total Fe={tot:.2f} fg  Hz={hz:.2f} fg  '
+          f'host={float(host.iloc[-1]):.2f} fg')
+    has_hm = ('conc_fe3pp' in model.concentrations.columns
+              or 'conc_fe3pp_aq' in model.concentrations.columns)
     if has_hm and 'conc_hz' in model.concentrations.columns:
         model.score_vs_experiment()
         print(model.format_fit_metrics())
         model.select()
         print(model.format_selection())
     else:
-        print('  fit metrics skipped (sandbox / incomplete speciation)')
+        print('    fit metrics skipped (sandbox / incomplete speciation)')
+
+
+for plot_name, cls, init, extra in runs:
+    model = cls()
+    print(f'Running {cls.__name__} -> {plot_name} ...')
+
+    # Lower row: the same chemistry on NF54's measured volume schedule, Fe
+    # budget and fractionation target. Delivery is refitted for NF54 only
+    # where the model exposes the Garnie exponential constants; see
+    # nf54.as_nf54 for what that does and does not make a fair comparison.
+    companion = None
+    try:
+        other = as_nf54(cls)()
+        other.run(t=t_span, init=init, t_eval=t_eval, plot=None, **extra)
+        companion = (other, 'NF54')
+    except Exception as exc:                       # noqa: BLE001 - diagnostic
+        print(f'  [NF54] run failed, plotting Dd2 only: '
+              f'{type(exc).__name__}: {exc}')
+
+    model.plot_companion = companion
+    model.plot_row_label = 'Dd2' if companion is not None else None
+    model.run(t=t_span, init=init, t_eval=t_eval, plot=plot_name, **extra)
+
+    _summarise(model, 'Dd2')
+    if companion is not None:
+        _summarise(companion[0], 'NF54')
 
 print('Done.')

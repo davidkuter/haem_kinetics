@@ -23,6 +23,31 @@ Best fit and best AICc/BIC in the ladder, at the same parameter count as 17b,
 while **removing** a data dependency rather than adding one. Runs tests
 z = −0.82 / 0.00 / −1.04 and sign tests p ≥ 0.5 on all three series.
 
+## NF54 (21 points) — fails, and usefully
+
+| model | χ² | k | AICc | Hb | Hm | Hz |
+|---|---|---|---|---|---|---|
+| Model 17 | 3728.9 | 2 | 3733.6 | 500.7 | 30.96 | 1.01 |
+| Model 17b | 7338.8 | 3 | 7346.2 | 1016.6 | 30.83 | 0.98 |
+| Model 18 | 9254.4 | 3 | 9261.8 | 1290.2 | 30.79 | **1.05** |
+
+Run on NF54's own volume schedule, Fe budget and target, with delivery
+refitted to NF54's inventory. **Haemozoin transfers (χ²_red ≈ 1); the
+partition does not.** The model puts ~2 fg in Hb where NF54 measures 0.3–1.6,
+and under-predicts free haem throughout — the strain difference in the
+opposite direction to Dd2.
+
+The ordering is also informative: on NF54 the clock that *fits Dd2 best* does
+*worst*, because a slower early clock holds even more Hb. NF54's Hb SEMs are
+very tight (0.019 fg at 28 h), so these χ² values are large by construction;
+the direction matters, not the magnitude.
+
+Two things are mixed into that failure and should be separated before reading
+it as a mechanism result: NF54 reaches 119.5 fg Fe/cell at 44 h against the
+106 fg mean-cell budget, so the host is exhausted before the last timepoint
+(the late cliff in the figures), and the enzyme schedule removed here was NF54
+data to begin with.
+
 ## Why `s_PM` had to go
 
 It entered in two places and only one ever did anything:
