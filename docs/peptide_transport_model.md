@@ -120,3 +120,94 @@ that PfCRT function sets FV size, not that resistance does.
    from peptide load alone — the volume schedule becomes an output instead of
    an input, which would be the strongest validation available, since it uses
    data the model is not fitted to.
+
+---
+
+# Data hunt: what the papers gave and what they did not
+
+## P0 — PfCRT kinetics. Ratio: settled. Absolute: not available.
+
+**The ratio is solid, and expression-controlled.** Shafik's SI (Supplementary
+Fig. 4) reports that PfCRT isoform levels in the oocyte membrane were
+semiquantified by western blot and that "there were no significant differences
+in expression levels between the various PfCRT isoforms (P > 0.05; one-way
+ANOVA)", concluding that transport differences "can thus be attributed to
+differences in their transport properties rather than variations in expression
+levels." So **Dd2's 40.5 % is a genuine per-molecule deficit**, not an
+artefact.
+
+**The absolute is a dead end in this paper.** Expression was normalised *to
+PfCRT3D7*, not to an absolute transporter count, so `pmol/oocyte/h` cannot be
+converted into a `kcat` in s⁻¹. Shafik's apparent constants are Km ~166–253 µM
+and Vmax ~10–41 pmol/oocyte/h, but without transporters per oocyte the
+throughput scale stays unknown.
+
+## Useful numbers Shafik supply in passing
+
+From Supplementary Note 2, their own DV arithmetic:
+
+- the parasite consumes **50–80 % of host haemoglobin** — an independent
+  bracket on the consumption question, and consistent with Egan's 61 ± 2 %
+- intraerythrocytic **[Hb] ≈ 5 mM**, erythrocyte **≈ 75 fL**
+- **DV "estimated to reach ~7 fL" in the trophozoite** — against Garnie's
+  measured peak of 3.89 fL total DV (lumen + crystal) for Dd2, a 1.8× gap
+  worth reconciling
+- peptide copies per haemoglobin tetramer: **VF-6 ×2, DL and HL ×6, VD ×8**
+- if nothing were exported or degraded, VF-6 alone would reach **27–43 mM**
+
+## P1 — peptidomics. Partly answered by Shafik, not Lewis.
+
+Shafik's Supplementary Data 3 (`41467_2020_17781_MOESM7_ESM.xlsx`) is a
+peptidomic comparison of **C4^Dd2 against C2^GC03 — isogenic lines differing
+only in *pfcrt***, which is a cleaner comparison than Lewis's cross progeny.
+
+- **125 of 144** quantified peptides are haemoglobin-derived (HBA 55, HBB 42,
+  HBD 28)
+- median accumulation in the Dd2-*pfcrt* line: **1.33×**; the top peptides
+  reach **3.5–8.6×** (VAHVDDMPNAL 8.6×, FSDGLAHLDN 6.2×, VNVDEVGGEA 5.7×)
+- median length 11 residues; **51 %** fall in Shafik's 4–11 transport window
+
+**Direction confirmed, specificity not.** If export capacity falls to 0.405×
+and production is unchanged, peptides should rise **2.47×** in the first-order
+regime. Measured median is 1.38× for in-window peptides. And the accumulation
+is **not length-specific**: in-window 1.38× against out-of-window 1.28×,
+Welch t = +1.07 on 142 df — not significant. A PfCRT-specific block should
+have spared the >11-residue peptides it cannot transport.
+
+Caveat that may explain both: the peptidomics is on **whole infected
+erythrocytes**, not isolated vacuoles, so peptides that have already left the
+DV dilute the signal.
+
+## P3 — PfCRT copy number. Does not exist.
+
+No absolute quantification was found. PaxDB's P. falciparum datasets give
+PfCRT anywhere from **8.7 to 537 ppm** — a 60× spread — so PaxDB cannot
+supply an absolute abundance for this protein:
+
+| dataset | PfCRT ppm |
+|---|---|
+| Lasonder mixed infected erythrocyte (**asexual**) | **8.74** |
+| F gametocyte | 18.2 |
+| Tao 2014 **Dd2** gametocyte | 34 |
+| integrated | 38.4 |
+| M gametocyte | 94 |
+| GPM 2014 | 498 |
+| Tao 2014 **GiRBC (NF54)** gametocyte | 537 |
+
+**Can the sexual-stage numbers stand in for a Dd2 vs NF54 ratio?** Tempting,
+because Tao measured both in one study, which controls for method: it gives
+Dd2/NF54 = 34/537 = **0.063**. But it should not be used.
+
+1. Wrong life stage — stage V gametocytes, the same trap that put gametocyte
+   plasmepsin abundances into this project for months.
+2. Spectral counting on a 10-TM membrane protein, n = 1 per arm.
+3. It would **over-explain**. To close the gap between the isoform ratio
+   (0.405) and the processing ratio we measure (0.293) needs an expression
+   ratio of only **0.72** — Dd2 with ~28 % less PfCRT. The gametocyte numbers
+   claim 94 % less, which would make Dd2 far slower than observed.
+
+So the honest position on P3 is that the number does not exist in the
+literature and would need targeted quantitative proteomics (PRM-MS or SILAC)
+on asexual Dd2 and NF54. What the model can say meanwhile is that the
+remaining 27 % of the gap is **consistent with a modest (~0.7×) expression
+deficit**, and that is a prediction rather than an input.
