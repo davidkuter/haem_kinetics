@@ -69,18 +69,35 @@ class Constants:
         self.conc_supoxy = 0  # Molar
         # - Enzyme abundances (ppm) -> DV M via _dv_ppm_to_molar
         #   ([E] = f(ppm, N_prot, V_DV); not an independent constant).
-        #   Source: PaxDB "P.falciparum 3D7 - Whole organism, Dd2, SC (Tao,MCP,2014)"
-        #   https://pax-db.org/ — gene IDs in comments below.
+        #   Source: PaxDB "P.falciparum 3D7 - Whole organism, Mix infected
+        #   erythrocyte, NSAF (Lasonder E, Nucleic Acids Res, 2016)"
+        #   https://pax-db.org/downloads/latest/datasets/36329/
+        #   — gene IDs in comments below.
         #
-        #   STRAIN: these are Dd2 proteomics mapped onto 3D7 gene IDs, so they
-        #   match the Dd2 scoring target. They are NOT refitted for NF54 runs
-        #   (haem_kinetics/models/nf54.py) and do not need to be, because the
-        #   absolute level is inert: scaling every ppm from 0.1x to 10x leaves
-        #   chi2 unchanged at 38.94 and Hb/Hm/Hz at 2.85/0.68/0.79 to 2 dp.
-        #   The proteases run at ~1300x excess over supply, so lumen Hb sits at
-        #   ~3e-6 fg and digestion is delivery-limited, never enzyme-limited.
-        #   Getting strain-specific abundances would change nothing here; it
-        #   would only matter if a model ever made digestion rate-determining.
+        #   LIFE STAGE, corrected 2026-12-22. These were previously taken from
+        #   the PaxDB dataset "Whole organism, Dd2, SC (Tao,MCP,2014)". That
+        #   study (PMID 25056935, Tao et al. Mol Cell Proteomics 13:2705) is
+        #   "Sex-partitioning of the Plasmodium falciparum stage V gametocyte
+        #   proteome": BOTH of its PaxDB datasets, Dd2 and GiRBC
+        #   (gametocyte-infected RBC, the NF54 arm), are mature stage V
+        #   GAMETOCYTES. Gametocytes do not catabolise haemoglobin the way
+        #   asexual trophozoites do, so those abundances were the wrong life
+        #   stage for this model, independently of which strain they came from.
+        #   Lasonder's mixed-infected-erythrocyte set is asexual blood stage
+        #   and NSAF rather than spectral counting.
+        #
+        #   STRAIN: PaxDB has no asexual Dd2 dataset, so both the Dd2 and NF54
+        #   runs use these 3D7 values. For the record, in the gametocyte sets
+        #   PM II (Q8I6V3) reads 1204 ppm in Dd2 against 586 in GiRBC - a
+        #   factor of ~2 - while PM I, HAP and PM IV agree within 5 %.
+        #
+        #   NOTHING NUMERICAL DEPENDS ON ANY OF THIS. Scaling every ppm from
+        #   0.1x to 10x leaves chi2 at 38.94 and Hb/Hm/Hz at 2.85/0.68/0.79
+        #   unchanged to 2 dp, because the proteases run at ~1300x excess over
+        #   supply and lumen Hb sits at ~3e-6 fg: digestion is delivery-limited,
+        #   never enzyme-limited. The correction is made because the provenance
+        #   was wrong, not because the fit moves. It would start to matter the
+        #   moment a model makes digestion rate-determining.
         #
         #   What is NOT inert is the time course s_PM(t) in models/helpers.py,
         #   because it also clocks inner-vesicle lysis. That comes from Garnie
@@ -89,12 +106,12 @@ class Constants:
         #   Dd2 ladder runs an NF54-derived enzyme schedule. That is a real
         #   borrowed assumption and cannot be fixed from Garnie's data.
         self.ppm_enzymes = {
-            'plm_1': 752,     # PF3D7_1407900 / Q7KQM4
-            'plm_2': 1204,    # PF3D7_1408000 / Q8I6V3
-            'hap': 1373,      # PF3D7_1408100 / Q8IM15 (HAP; PaxDB: "PM III")
-            'plm_4': 3139,    # PF3D7_1407800 / Q8IM16
-            'fp_2': 20.2,     # PF3D7_1115700 / Q8I6U4 (falcipain-2a)
-            'fp_3': 23.5,     # PF3D7_1115400 / Q8IIL0
+            'plm_1': 897.0,   # PF3D7_1407900 / Q7KQM4   (was 752, gametocyte)
+            'plm_2': 935.0,   # PF3D7_1408000 / Q8I6V3   (was 1204, gametocyte)
+            'hap': 1721.0,    # PF3D7_1408100 / Q8IM15 (HAP; PaxDB "PM III")
+            'plm_4': 4438.0,  # PF3D7_1407800 / Q8IM16   (was 3139, gametocyte)
+            'fp_2': 5.2,      # PF3D7_1115700 / Q8I6U4 (falcipain-2a)
+            'fp_3': 77.4,     # PF3D7_1115400 / Q8IIL0
         }
         self.conc_enzymes = {
             name: self._dv_ppm_to_molar(ppm) for name, ppm in self.ppm_enzymes.items()
