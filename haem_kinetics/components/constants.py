@@ -37,25 +37,46 @@ class Constants:
     #: hard end of the adult reference range, reached only with both indices
     #: simultaneously maximal. Anything above that is not a culture donor.
     #:
-    #: WHAT THE DATA DO AGAINST THAT CEILING. Measured totals at 44 h, read as
-    #: iron that is entirely inside the parasite:
+    #: THE BUDGET ITSELF IS NOT THE PROBLEM. Measured totals at 44 h are
+    #: 105.5 +- 12.0 fg (Dd2) and 119.5 +- 13.2 fg (NF54). Those SEMs are
+    #: large - 11 % of the value - and every combination of strain and
+    #: in-range host sits within 1.6 sigma:
     #:
-    #:     Dd2   105.5 +- 12.0 fg  = MCH 30.5 pg   99.5 % of a mean cell
-    #:     NF54  119.5 +- 13.2 fg  = MCH 34.5 pg   95.8 % of the 124.7 ceiling
-    #:     Dd2 at 47 h   167.5 fg  = MCH 48.4 pg   ABOVE ANY RED CELL
+    #:     measurement vs host    mean cell   MCH 33     MCH 36
+    #:     Dd2  44 h              -0.05       -0.73      -1.60
+    #:     NF54 44 h              +1.02       +0.39      -0.39
     #:
-    #: Both 44 h points therefore require essentially complete consumption of
-    #: host haemoglobin, and NF54 additionally requires a donor at the top of
-    #: the reference range. That is already implausible; Egan 2002 (below)
-    #: makes it contradictory. The conclusion this project draws is that the
-    #: Garnie ABSOLUTE fg/cell over-read at late timepoints - most plausibly
-    #: through the flow-cytometry count, since missing parasites inflates
-    #: per-cell iron and leaves their percentage results untouched. The
-    #: percentages, which that paper leads with, are not in question here.
+    #: so both series are statistically consistent with a red cell inside the
+    #: reference range. The budget values below are comfortable on that basis,
+    #: not strained by the data.
+    #:
+    #: THE PROBLEM IS THE IMPLIED CONSUMPTION. Taken at face value, those
+    #: totals say the parasite ends up holding essentially all of the host's
+    #: iron. Share of host iron inside the parasite at 44 h:
+    #:
+    #:     host assumption        mean cell   MCH 33     MCH 36
+    #:     Dd2  44 h               99.5 %     92.3 %     84.6 %
+    #:     NF54 44 h              112.7 %    104.6 %     95.8 %
+    #:
+    #: Even granting the largest red cell in the reference range and taking a
+    #: full SEM off the measurement, the floor is 75 % (Dd2) and 85 % (NF54).
+    #: Nothing in the plausible range comes near the 61 +- 2 % that Egan 2002
+    #: measured directly (below), and near-total consumption contradicts the
+    #: standing literature that infected cells retain haemoglobin. This is a
+    #: question about the assay's absolute scale - most plausibly the
+    #: flow-cytometry count, since missing parasites inflate per-cell iron and
+    #: leave the percentage results untouched - and is being raised with the
+    #: Garnie authors directly rather than resolved here. The percentages,
+    #: which that paper leads with, are not in question.
+    #:
+    #: The Dd2 47 h point (167.5 fg = MCH 48.4 pg) is above any red cell at
+    #: all, including macrocytic anaemia, and is excluded from scoring.
     #:
     #: WHY THESE VALUES. Dd2 uses the population mean (34, 90). NF54 uses
-    #: (36, 100), the top of the reference range, because its series exceeds
-    #: every lower choice. Neither is fitted and neither rescues anything:
+    #: (36, 100), the top of the reference range, so that its point estimates
+    #: are contained; given the SEMs above, that is a comfortable choice
+    #: rather than a forced one. Neither is fitted and neither rescues
+    #: anything:
     #: Dd2 scores identically at either (chi2 22.61, host non-limiting at the
     #: mean), and on NF54 raising the budget moves free haem (chi2_red 30.8 ->
     #: 8.8, the late points stop being starved) while leaving haemoglobin at

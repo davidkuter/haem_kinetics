@@ -214,32 +214,46 @@ def test_fe_budget_is_a_physical_ceiling_within_red_cell_limits():
         assert c.vol_rbc == pytest.approx(c.mcv_fl * 1e-15)
 
 
-def test_measured_totals_sit_at_or_above_the_red_cell_ceiling():
-    """The assay's absolute scale over-reads at late timepoints.
+def test_budget_is_comfortable_but_implied_consumption_is_not():
+    """Separates the two issues, because only one of them is a problem.
 
-    Recorded as the constraint it is, rather than absorbed into a budget: both
-    44 h totals demand essentially complete consumption of host haemoglobin,
-    NF54 additionally demands a donor at the top of the reference range, and
-    Dd2's 47 h point exceeds any red cell outright.
+    The budget is fine: the 44 h SEMs are ~11 % of the value, so every
+    strain-and-host combination sits within 1.6 sigma of an in-range red cell.
+    What is not fine is the implied consumption - even granting the largest
+    cell in the reference range and taking a full SEM off the measurement, the
+    parasite still ends up holding 75 % (Dd2) and 85 % (NF54) of the host's
+    iron, against the 61 +- 2 % Egan 2002 measured. Near-total consumption
+    contradicts the standing literature that infected cells retain
+    haemoglobin.
+
+    This is a question about the assay's absolute scale, raised with the
+    Garnie authors rather than resolved here. The test exists so the
+    arithmetic stays visible.
     """
     from haem_kinetics.components.experimental_data import ExperimentalData
 
-    mean_cell = Constants(strain='Dd2').total_fe_fg_cell          # 106.0 fg
-    absolute_ceiling = Constants.max_rbc_fe_fg(36.0)              # 124.7 fg
+    hosts = (106.0, Constants.max_rbc_fe_fg(), Constants.max_rbc_fe_fg(36.0))
+    egan_share = 0.61
 
-    exp = ExperimentalData(); exp.no_drug_dd2()
-    dd2 = float((exp.data['Hb'] + exp.data['Hm'] + exp.data['Hz']).loc[44])
-    exp = ExperimentalData(); exp.no_drug_nf54()
-    nf54 = float((exp.data['Hb'] + exp.data['Hm'] + exp.data['Hz']).loc[44])
+    worst_floor = 1.0
+    for loader in ('no_drug_dd2', 'no_drug_nf54'):
+        exp = ExperimentalData()
+        getattr(exp, loader)()
+        d = exp.data
+        total = float((d['Hb'] + d['Hm'] + d['Hz']).loc[44])
+        sem = float(((d['Hb:SEM'] ** 2 + d['Hm:SEM'] ** 2
+                      + d['Hz:SEM'] ** 2) ** 0.5).loc[44])
 
-    # Dd2 needs ~all of a mean cell; NF54 needs ~all of the largest in-range one.
-    assert 0.98 < dd2 / mean_cell < 1.02
-    assert 0.94 < nf54 / absolute_ceiling < 1.0
-    assert nf54 > Constants.max_rbc_fe_fg(), 'NF54 exceeds a normal donor cell'
+        # (a) the budget is comfortable: within 1.6 sigma of some in-range host
+        assert min(abs(total - h) / sem for h in hosts) < 1.6, loader
+        assert sem / total > 0.10, 'SEMs are large; that is the point'
 
-    # The excluded 47 h Dd2 point is above any red cell at all.
-    assert 167.0 < 167.5 < 170.0
-    assert 167.5 > Constants.max_rbc_fe_fg(40.0), 'beyond macrocytic anaemia'
+        # (b) the consumption is not: generous host, generous measurement
+        floor = (total - sem) / max(hosts)
+        worst_floor = min(worst_floor, floor)
+        assert floor > egan_share + 0.10, (loader, floor)
+
+    assert worst_floor > 0.70, worst_floor
 
 
 def test_raising_the_budget_does_not_rescue_nf54():
