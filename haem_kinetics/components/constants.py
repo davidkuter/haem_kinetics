@@ -38,13 +38,51 @@ class Constants:
     #: Hb chi2_red stays at ~1290 across the whole range from 88.7 to 174.5 fg.
     #: The budget was never the cause of that failure.
     #:
-    #: OPEN TENSION, not resolved here. Even at these budgets the model
-    #: consumes ~95 % of host haemoglobin by 44 h on Dd2. Reported figures for
-    #: how much of the host pool an intraerythrocytic parasite actually digests
-    #: are well below that, which would require a larger host still, or an
-    #: absolute-calibration offset in the fractionation. The same tension is
-    #: sharper in Dd2's own 47 h point (167.5 fg total, above any normal red
-    #: cell), which is one reason that age is excluded from scoring.
+    #: OPEN TENSION, quantified but not resolved. The figure the model must
+    #: eventually answer to is Egan TJ, Combrinck JM, Egan J, Hearne GR,
+    #: Marques HM, Ntenteni S, et al. "Fate of haem iron in the malaria
+    #: parasite Plasmodium falciparum", Biochem J 365:343 (2002),
+    #: doi 10.1042/BJ20020793 - the source Combrinck 2015 cites for its
+    #: "62 +- 13 %" and the only direct measurement of the parasite's share of
+    #: host iron:
+    #:
+    #:     trophozoites contain 61 +- 2 % of the iron within parasitized
+    #:     erythrocytes, of which 92 +- 6 % is in the food vacuole, of which
+    #:     88 +- 9 % is haemozoin
+    #:
+    #: On a mean 106 fg cell that is 64.6 fg in the parasite. The Garnie
+    #: series passes 61 % at about 37 h (Dd2) and 34 h (NF54) and keeps going:
+    #:
+    #:     Dd2  44 h  105.46 fg =  99.5 % of a mean cell
+    #:     NF54 44 h  119.49 fg = 112.8 % of a mean cell
+    #:
+    #: Taking the 44 h points as 61 % instead would need a host of 173 fg
+    #: (Dd2) or 196 fg (NF54), i.e. MCHC x MCV near 5000-5700 against a normal
+    #: maximum of 3600. No red cell is that iron-rich, so the two measurements
+    #: cannot both be read at face value at 44 h.
+    #:
+    #: Three readings, none tested here:
+    #:   1. Egan's "trophozoites" are a mid-stage snapshot, not a ceiling, and
+    #:      uptake continues past it. Plausible, but 99-113 % of host iron
+    #:      inside the parasite contradicts the standing observation that
+    #:      infected cells retain haemoglobin.
+    #:   2. The Garnie absolute fg/cell run high at late timepoints - a
+    #:      flow-cytometry count that misses parasites inflates per-cell Fe,
+    #:      and would leave their percentage results untouched. This is the
+    #:      reading that would most affect this project, because the delivery
+    #:      law is fitted to those absolute totals.
+    #:   3. The host cells are unusually iron-rich. Bounded: even MCHC 36 /
+    #:      MCV 100 gives only 124.7 fg.
+    #:
+    #: The two papers do agree where they can be compared: Egan's haemozoin
+    #: share of parasite iron is 0.92 x 0.88 = 0.81, against Garnie's 0.91 in
+    #: both strains.
+    #:
+    #: The same tension is sharper in Dd2's own 47 h point (167.5 fg total,
+    #: above any normal red cell), one reason that age is excluded from
+    #: scoring. Note also that the original assay paper (Combrinck et al.,
+    #: Malar J 14:253, 2015) does NOT measure iron in uninfected red cells;
+    #: it reports haem Fe per isolated trophozoite only.
     STRAIN_RBC_INDICES = {'Dd2': (34.0, 90.0), 'NF54': (36.0, 100.0)}
 
     #: Kept for callers that only need the MCHC.

@@ -252,3 +252,36 @@ def test_raising_the_budget_does_not_rescue_nf54():
     # ... and Hb is untouched, so this is not the fix NF54 needs.
     assert abs(freed['Hb']['chi2_red'] - starved['Hb']['chi2_red']) < 5.0
     assert freed['Hb']['chi2_red'] > 100.0
+
+
+def test_egan_2002_host_iron_share_is_recorded_and_contradicted_at_44h():
+    """The parasite's share of host iron is measured, and we exceed it.
+
+    Egan et al., Biochem J 365:343 (2002): trophozoites contain 61 +- 2 % of
+    the iron within parasitized erythrocytes. The Garnie series reaches
+    99.5 % (Dd2) and 112.8 % (NF54) of a mean-cell budget by 44 h, which no
+    red cell can supply at 61 % occupancy. This test records the arithmetic so
+    the contradiction stays visible rather than being absorbed into a budget.
+    """
+    from haem_kinetics.components.experimental_data import ExperimentalData
+
+    egan_share = 0.61
+    mean_cell = 105.9756          # 34 g/dL x 90 fL
+
+    for strain, loader, expected in (('Dd2', 'no_drug_dd2', 0.995),
+                                     ('NF54', 'no_drug_nf54', 1.128)):
+        exp = ExperimentalData()
+        getattr(exp, loader)()
+        total = exp.data['Hb'] + exp.data['Hm'] + exp.data['Hz']
+        at_44 = float(total.loc[44])
+        assert at_44 / mean_cell == pytest.approx(expected, abs=0.01), strain
+
+        # Reading that point as Egan's 61 % needs an impossible host.
+        implied_host = at_44 / egan_share
+        assert implied_host > 1.35 * Constants.compute_conc_hb_rcb(36.0) \
+            * 100.0 * 55.845, strain
+
+        # Where the two papers CAN be compared they agree: Hz share of
+        # parasite iron, Egan 0.92 x 0.88 = 0.81 against Garnie ~0.91.
+        hz_share = float((exp.data['Hz'] / total).mean())
+        assert 0.80 < hz_share < 0.95, (strain, hz_share)
