@@ -9,6 +9,17 @@ A hybrid: **Myburgh (2023) Hm/Hz speciation on our HTV Hb machinery.** Myburgh's
 
 ---
 
+
+> **Standing correction (Build series).** `K_partition = 398` is 10^2.6 from
+> Hoang's measured logP, but it is **not the optimum for its own reservoir** on
+> this ladder: retuning it alone takes Model 16 from χ² 60.9 to 40.7 (K = 450)
+> and Model 17b from 32.8 to 23.5 (K ≈ 431) — logP 2.653 and 2.634, both inside
+> a ±0.1 logP error. Roughly 11–20 χ² units of this ladder's standing residual
+> are therefore a free-haem reservoir-amplitude error rather than a kinetic
+> defect. See `docs/models/model18.md`. The shipped value is kept here
+> because the ladder documents one change per rung; the correction belongs to
+> whichever rung adopts it.
+
 ## The one mechanistic change (12a)
 
 Model 7 already implements Myburgh's Model 3 lipid partition (aqueous ⇄ lipid Fe(III), `K_partition = 398`, `f_lip = 0.016`). The **only** difference between our lipid ladder (Models 7–9) and Myburgh's is the crystallisation *substrate*:

@@ -41,6 +41,7 @@ from haem_kinetics.models.model15b import Model15b
 from haem_kinetics.models.model16 import Model16
 from haem_kinetics.models.model17 import Model17
 from haem_kinetics.models.model17b import Model17b
+from haem_kinetics.models.model18 import Model18, Model18b
 from haem_kinetics.models.model99 import Model99
 
 
@@ -70,7 +71,7 @@ def _assert_seed_fg_and_total_fe(model):
     hb_cols = [c for c in (
         'conc_hb_htv', 'conc_hb_dv', 'conc_hb_globin',
         'conc_fe2pp', 'conc_fe3pp', 'conc_fe3pp_aq', 'conc_fe3pp_lip',
-        'conc_fe3pp_xtal', 'conc_hz',
+        'conc_fe3pp_xtal', 'conc_fe3pp_ads', 'conc_hz',
     ) if c in df.columns]
     start = float(df.iloc[0][hb_cols].sum())
     assert abs(start - (0.018 + 0.36) * Constants().mw_fe) < 0.05
@@ -799,6 +800,18 @@ def test_model17_preserves_seed_fg_and_total_fe():
 
 def test_model17b_preserves_seed_fg_and_total_fe():
     model = Model17b()
+    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    _assert_seed_fg_and_total_fe(model)
+
+
+def test_model18_preserves_seed_fg_and_total_fe():
+    model = Model18()
+    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    _assert_seed_fg_and_total_fe(model)
+
+
+def test_model18b_preserves_seed_fg_and_total_fe():
+    model = Model18b()
     model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 

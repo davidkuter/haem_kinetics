@@ -32,7 +32,10 @@ Every addition to the ladder must be **mechanistically accountable** (chemistry 
 | [Model 15a / 15b](models/model15.md) | `model15a.py`, `model15b.py` | Lower Model 13's **early Hb amounts** (not flatten the shape); **not** Garnie Fig. 5B. 15a softer lysis clock (best Hb χ² 0.43); 15b Elliott 24–30 h cytostome gate (starves early Fe) |
 | [Model 16](models/model16.md) | `model16.py` | Model 12a chemistry + **accelerating absolute delivery calibrated to Garnie**; fixes 12a's late Hm turnover, removes the Myburgh Hz bias and the Model 13 MCHC raise |
 | [Model 17 / 17b](models/model17.md) | `model17.py`, `model17b.py` | Model 16 + **lysis decoupled from the plasmepsin blot**; removes the 25 h Hb bump and the simultaneous haem-production stall. 17b damps rather than discards the blot (best AICc on the ladder, one fitted `f`) |
+| [Model 18 / 18b](models/model18.md) | `model18.py`, `surface.py` | Model 16 with the **bulk-lipid haem reservoir replaced by a crystal-surface pool** slaved to haemozoin *mass* (`n_ads = f_mono·n_Hz`); best AICc on the ladder at k = 3, no fitted dimensionless fraction. 18b additionally fits the mature lysis half-life (18 min) inside Klemba's 20 min bound |
 | [Model 99](models/model99.md) | `model99.py` | **What-if** (not mechanistic): Model 9a with Garnie-tuned `k_release` and `K_xtal` (`f_exp` unchanged) |
+
+Hypotheses that were built, scored and rejected: [`docs/rejected_hypotheses.md`](rejected_hypotheses.md) (R1–R4).
 
 **Archived prior ladder** (φ → f_exp+[E] → lipid → logistic → xtal): [`docs/models/legacy/`](models/legacy/README.md) and `haem_kinetics/models/legacy/`.
 

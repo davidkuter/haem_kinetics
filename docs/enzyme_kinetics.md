@@ -86,6 +86,39 @@ Model 4 left PM I on peptide `kcat` 2.3 s⁻¹ because no paper reports native-t
 
 **Diagnostic (not a parameter).** Saturated PM I peptide `Vmax` at PaxDB amount is ~440 fg Fe h⁻¹; at `s_PM(20 h) ≈ 0.41` that is still ~180 fg h⁻¹. Uptake / Garnie Dd2 digestion are ~1–5 fg h⁻¹. Matching `v_nick ≈ v_up` for ~1 fg standing Hb would need native PM I `kcat` roughly 10²–10³× below 2.3 s⁻¹. That bound is recorded here so a future measured `kcat` can be compared to it; it was **not** used to choose a number.
 
+### Native-Hb `kcat/Km` — recovered from Banerjee 2002 (new)
+
+The reconstruction above was blocked for want of a paper stating `[E]`, `[Hb]`, time and
+cleaved fraction together. **Banerjee et al. 2002 states all four**, in Activity Assays and the
+Fig. 4 legend:
+
+> *"Three micrograms of human globin or hemoglobin (Sigma) was incubated with enzyme in
+> 100 mM citrate-phosphate buffer, pH 5.0 (PM II) ... (40 μl total volume)"*
+> *"with 50 nM recombinant PM II, recombinant PM IV, or native HAP for 2 or 12 h"*
+
+giving `[Hb] = 1.163 µM` tetramer, `[E] = 50 nM`, `t = 2 h`, 37 °C, pH 5.0, substrate
+essentially consumed (silver-stained SDS/PAGE). `[Hb]` is sub-saturating against the peptide
+`Km` of 2.6 µM, so the recoverable quantity is the specificity constant, not `kcat` alone:
+
+| | `kcat/Km` (M⁻¹ s⁻¹) |
+|---|---|
+| PM II on **native Hb** | **2.8 × 10³** |
+| PM II on α33–34 **peptide** | 4.2 × 10⁶ |
+| ratio | **native Hb is ~1500× worse** |
+
+That sits inside the 10²–10³× band the diagnostic above predicted. **Status: order-of-magnitude,
+endpoint-gel estimate** — the gel bounds "essentially complete in 2 h", not an initial rate — so it
+is a traceable scale, not a precision constant. PM IV required overnight (12 h) for the same extent,
+and HAP *"did not efficiently cleave native human hemoglobin"*.
+
+**It does not rescue a protease-held standing Hb pool.** At PaxDB DV enzyme levels the resulting
+first-order rate on lumen Hb is 2281 / 793 / 24 968 h⁻¹ at 20 / 32 / 44 h, against the
+1.2–2.95 h⁻¹ that the Garnie Hb column requires — still 270–8500× too fast, because the DV runs
+PM II at 79–2500 µM against Banerjee's 50 nM. The 1500× substrate penalty is swamped by the
+enzyme concentration.
+
+- Banerjee R, Liu J, Beatty W, Pelosof L, Klemba M, Goldberg DE. *PNAS* (2002) 99:990–995. [doi:10.1073/pnas.022630099](https://doi.org/10.1073/pnas.022630099)
+
 ### What each paper supplies
 
 **Gluzman et al. *J. Clin. Invest.* (1994)** — PDF methods / Fig. 3.

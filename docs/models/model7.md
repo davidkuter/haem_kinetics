@@ -7,6 +7,17 @@ Model 6 chemistry (HTV cargo, `k_release(t) ∝ s_PM`, 4b lumen proteases, `f_ex
 
 ---
 
+
+> **Standing correction (Build series).** `K_partition = 398` is 10^2.6 from
+> Hoang's measured logP, but it is **not the optimum for its own reservoir** on
+> this ladder: retuning it alone takes Model 16 from χ² 60.9 to 40.7 (K = 450)
+> and Model 17b from 32.8 to 23.5 (K ≈ 431) — logP 2.653 and 2.634, both inside
+> a ±0.1 logP error. Roughly 11–20 χ² units of this ladder's standing residual
+> are therefore a free-haem reservoir-amplitude error rather than a kinetic
+> defect. See `docs/models/model18.md`. The shipped value is kept here
+> because the ladder documents one change per rung; the correction belongs to
+> whichever rung adopts it.
+
 ## What changed vs Model 6 (and why)
 
 **Problem in Models 1–6:** a single Fe(III) pool crystallizes at `k_hz = 0.12 min⁻¹`. That number is from **lipid-mediated** β-haematin assays (Egan et al. *Malar. J.* 2012). Applying it to bulk aqueous Fe(III) drains assay Hm (~0 vs Garnie basal free haem). Multiplying `k_hz` by an aqueous fraction `φ ≈ 0.13` (legacy Model 2) treats lipid as an **inhibitor** of crystallization — the wrong chemical sign.
