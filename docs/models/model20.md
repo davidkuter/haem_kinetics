@@ -98,12 +98,24 @@ plasmepsin *biosynthesis and maturation*, not to any measurement of their own;
 (ii) make the delivery figure explicitly **conditional** on exclusive cytostomal
 routing; and (iii) decline to exclude alternative routes.
 
-What it bounds is "delivery of cytostomal vacuolar **contents** to the food
-vacuole" — transit of the vesicle to the organelle. The ladder applies it to
-lysis of the inner vesicle membrane *after* arrival, a later and separate step.
-[model14.md](model14.md) already flagged this ("Klemba's <20 min bounds PM
-**trafficking**, not necessarily vesicle-membrane lysis") and `constants.py`
-labels the constant **Provisional**.
+They also name two escape routes they cannot exclude: **direct ER → food
+vacuole transport**, and **maturation occurring in transport vesicles en route**
+— the second would break the inference outright, since maturation would no
+longer require arrival.
+
+**And it bounds a different step from ours.** PM I and II are "type II
+**integral membrane** proenzymes … with the membrane-spanning domain in the
+proregion", and maturation "require[s] an acidic environment". So proPM II rides
+in the *vesicle membrane* and is cleaved when that membrane fuses with the food
+vacuole and exposes it to the acidic lumen. **Maturation therefore happens at
+outer-membrane fusion — before the inner vesicle lyses to release haemoglobin.**
+
+`constants.py` admits `k_release` "lumps traffic, outer fusion, and
+inner-membrane lysis". Klemba constrains the **pre-fusion** part; this rung
+slows the **post-fusion** part. They are different steps collapsed into one
+constant, which is why it looked like a contradiction.
+[model14.md](model14.md) flagged the same thing ("Klemba's <20 min bounds PM
+**trafficking**, not necessarily vesicle-membrane lysis").
 
 **There is therefore no measured lysis rate for this rung to contradict.**
 

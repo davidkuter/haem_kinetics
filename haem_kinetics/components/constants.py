@@ -325,11 +325,22 @@ class Constants:
         # exclude the possibility of alternate PM II trafficking pathways".
         #
         # So the 20 min is Francis/Banerjee's PLASMEPSIN MATURATION half-time, the
-        # delivery figure is conditional, and the authors decline to exclude other
-        # routes. It bounds transit of the vesicle TO the vacuole, not lysis of the
-        # inner membrane after arrival - see docs/models/model14.md. Do not describe
-        # a model that runs past it as contradicting a measured lysis rate: there is
-        # no measured lysis rate.
+        # delivery figure is a Discussion corollary of a proposed model, and the
+        # authors name two escape routes they cannot exclude: direct ER -> food
+        # vacuole transport, and maturation occurring in transport vesicles en
+        # route (which would break the inference outright).
+        #
+        # WHICH STEP IT BOUNDS. PM I and II are "type II integral membrane
+        # proenzymes ... with the membrane-spanning domain in the proregion", and
+        # maturation "require[s] an acidic environment". So proPM II rides in the
+        # VESICLE MEMBRANE and is cleaved when that membrane fuses with the food
+        # vacuole and exposes it to the acidic lumen. Maturation therefore happens
+        # at OUTER-MEMBRANE FUSION - before the inner vesicle lyses to release its
+        # haemoglobin. This constant lumps traffic, fusion and lysis into one
+        # first-order rate, so the bound applies only to the first two.
+        #
+        # Do not describe a model whose LYSIS runs past 20 min as contradicting a
+        # measurement: there is no measured lysis rate.
         # https://doi.org/10.1083/jcb.200307147
         # https://doi.org/10.1083/jcb.200307147
         self.k_htv_release = math.log(2) / 20.0  # min-1
