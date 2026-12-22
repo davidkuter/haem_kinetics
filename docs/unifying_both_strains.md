@@ -202,6 +202,85 @@ same trend error as the ⅔ clock, with the wobble now correct. So the measured
 schedule has the right *local structure* and the wrong *global trend*, and
 nothing tested so far has both.
 
+### The strains are NOT time-shifted, and NF54's Hb share is flat
+
+Two results that reframe the NF54 problem. Both use **medians** over pooled
+replicates, which is the robust estimator here.
+
+**1. No developmental lag.** Testing `NF54(t) = scale × Dd2(t − δ)`:
+
+| series | best δ | scale | relative residual |
+|---|---|---|---|
+| **Hm** | −0.5 h | 1.41 | **0.007** |
+| **Hz** | 0.0 h | 1.06 | **0.017** |
+| Hb | −1.0 h | 0.38 | 0.170 |
+
+Free haem and haemozoin are the **same curve in both strains at zero shift**,
+differing only by a constant amplitude — residuals of 0.007 and 0.017 are
+near-exact superposition. So iron processing is synchronised between the
+strains even though their vacuole volumes peak eight hours apart (32 h vs
+40 h). That is independent support for R9: `V_DV` cannot be driving the
+fractionation when the fractionation shows no timing difference and the volumes
+do. **Hb is the sole exception** (residual 0.170, 20× worse), so the strain
+difference is pure amplitude in Hm and Hz and genuine *shape* only in Hb.
+
+**2. The 44 h Hb mean is outlier-driven, but the failure is not.** NF54's
+replicates at 44 h are 0.856, 0.857, **4.048**, 1.390, 1.509, 0.861 — the mean
+of 1.587 is pulled by one value 4.7× the median, and on medians the series
+*peaks at 40 h* (1.285) and falls to 1.125. But scoring against medians with
+MAD-based errors makes the fit **worse**, not better (χ²_red 7.71 against 5.76),
+because the robust spread is tighter. The model sits ~3× low at 40–44 h either
+way. The late-stage failure is real and not an artefact of that replicate.
+
+**3. In share terms the failure is sharp.** `garnie_fractionation.md` records
+that the percentages are sound while the absolute fg/cell over-reads late, so
+shares are the more reliable comparison:
+
+| | 20 h | 28 h | 36 h | 44 h |
+|---|---|---|---|---|
+| NF54 Hb share, observed | 1.05 % | 0.67 % | 1.14 % | **1.33 %** |
+| NF54 Hb share, model | 0.99 % | 0.69 % | 0.49 % | **0.35 %** |
+| Dd2 Hb share, observed | 4.72 % | 3.91 % (29 h) | 2.92 % | 1.87 % |
+| Dd2 Hb share, model | 5.24 % | 3.76 % (29 h) | 2.99 % | 2.14 % |
+
+**NF54 holds a constant ~1.1 % of its DV iron as haemoglobin at every age,
+while the model decays that share threefold. Dd2's share genuinely declines
+2.5×, and the model tracks it.** That is the NF54 late-stage defect stated in
+the units the assay supports: not "Hb is too low" but "the standing share
+should be constant and the model lets it decay".
+
+### Depletion-limited delivery: right law, blocked by the absolute scale
+
+The exponential delivery law was replaced with one first-order in the
+haemoglobin left in the host, which has a closed form:
+
+    dH/dt = −A·B·e^{Bt}·(H/H₀)   ⇒   H(t) = H₀·exp[−(A/H₀)(e^{Bt} − e^{Bt₀})]
+
+so cumulative delivery saturates instead of running away. Refitting `A`, `B` to
+each strain's own measured inventory under this law **improves the inventory
+fit** — Dd2 R² 0.9487 (against 0.930) and NF54 R² 0.9895 (against 0.979) — and
+the delivery now peaks and declines as the measurement does: NF54 peaks at
+0.090 fg/min near 36 h against a measured 0.093 near 32 h, where the old law ran
+to 0.128. `B` also comes out nearly equal in the two strains (2.257e-3 vs
+2.164e-3, 4 % apart) where the old fit had them differing by 11 %.
+
+**Yet the fractionation fit gets worse**: Dd2 51.2 and NF54 211.6 (best over
+the capacity scan, clock on the old growth exponent), against 18.4 and 108.6.
+Free haem is what breaks — χ²_red 20.8 on NF54 — because observed Hm climbs
+steeply to 44 h while first-order depletion makes delivery crash there.
+
+**The crash is forced by the budgets.** NF54 consumes 119.5 of 124.7 fg, 96 %
+of its host, so a first-order law must starve at the end. That is the Egan 2002
+tension already on record — trophozoites hold 61 ± 2 % of parasitised-cell iron
+— and `garnie_fractionation.md`'s own caution that the late absolute fg/cell
+over-reads. If the late values over-read, the host is not 96 % consumed, the
+depletion law does not crash, and the model's lower late Hb and Hm stop being
+errors.
+
+So the delivery law is mechanistically right and **cannot be tested cleanly
+until the absolute late-time scale is settled**. The two problems are
+entangled, and the absolute scale is the one to settle first.
+
 ### Two defects upstream of lysis
 
 Found while pushing the clock. Both are upstream of `k_release`, and because
