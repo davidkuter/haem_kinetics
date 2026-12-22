@@ -249,6 +249,50 @@ while the model decays that share threefold. Dd2's share genuinely declines
 the units the assay supports: not "Hb is too low" but "the standing share
 should be constant and the model lets it decay".
 
+### Share-based scoring refutes the absolute-over-read hypothesis
+
+`garnie_fractionation.md` records that Garnie's percentages are sound while the
+late absolute fg/cell over-reads, and NF54's measured total reaches 95.8 % of
+the physical ceiling. That suggested NF54's residuals might be a scale
+artefact, which would vanish under scoring on shares — any overall scale factor
+divides out. Implemented in
+[`share_metrics.py`](../haem_kinetics/components/share_metrics.py), forming
+shares **per replicate** before averaging so the correlated errors across the
+three fractions propagate exactly (alignment is asserted).
+
+**The hypothesis is false.** NF54 scores *worse* on shares, not better:
+
+| | Dd2 | NF54 |
+|---|---|---|
+| absolute fg/cell | 18.4 | 108.6 |
+| shares of DV total | 25.7 (Hb 1.72 / Hm 0.49 / Hz 0.64) | **322.4** (Hb 8.39 / Hm 17.30 / **Hz 20.37**) |
+
+The crystal share error becomes large (z up to 6.25), which an absolute
+over-read cannot produce. Dd2 fits on both bases, so it is not being carried by
+the normalisation either. **The defect is partition, not scale**: the model
+routes too much of NF54's iron into haemozoin (92.6–93.6 % against a measured
+90.2–91.9 %) and too little into haemoglobin and free haem.
+
+**The crystallisation discrepancy is robust across both bases.** The same
+`k_hz × 0.80` found on fg/cell also fixes the shares:
+
+| `k_hz` × | Dd2 total | NF54 total | NF54 Hm | NF54 Hz |
+|---|---|---|---|---|
+| 1.00 | **25.7** | 322.4 | 17.30 | 20.37 |
+| 0.90 | 29.3 | 171.0 | 6.54 | 9.50 |
+| **0.80** | 51.1 | **84.7** | **1.56** | **2.16** |
+| 0.70 | 105.6 | 132.9 | 8.22 | 2.38 |
+
+Dd2 optimises at 1.00 on both bases and NF54 at 0.80 on both. Two independent
+scoring bases agreeing promotes this from a fitting artefact to a real ~20 %
+strain difference in effective crystallisation rate — still **without a
+mechanism**, with lipid-mediated β-haematin the candidate and no
+strain-resolved lipid measurement to calibrate it.
+
+**What remains after that fix is NF54's haemoglobin share**, 8.39 of the
+residual 84.7 per age, i.e. 69 % of what is left. It is unmoved by `k_hz` at
+any value, because crystallisation is downstream of the standing pool.
+
 ### Depletion-limited delivery: right law, blocked by the absolute scale
 
 The exponential delivery law was replaced with one first-order in the
