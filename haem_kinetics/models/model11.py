@@ -86,16 +86,20 @@ class Model11(Model9a):
         return max(v_dv, self._vol_e_min)
 
     def _enzyme_conc(self, enzyme: str, t: float) -> float:
-        """s_PM(t) * n_E / max(V_DV(t), V_ref) -- the falsified localisation test.
+        """n_E / max(V_DV(t), V_ref) -- the falsified localisation test.
 
-        Same Garnie Fig. 3 amount schedule as Model 3; only the volume differs.
-        Measured to leave all outputs unchanged (see _vol_for_enzyme).
+        Same form as Model 3; only the volume differs. Measured to leave all
+        outputs unchanged (see _vol_for_enzyme).
+
+        The s_PM(t) factor was dropped here with Model 3's, for the same
+        reason: it is inert in the enzyme term (protease excess pins lumen Hb
+        near zero), and carrying an inert factor makes the integrated
+        equations disagree with the documentation. Model 11's own hypothesis -
+        the volume floor - is untouched and still measured to be null.
         """
-        from haem_kinetics.models.helpers import garnie_pm_amount_scale
         v_eff = self._vol_for_enzyme(t)
         ppm = self.const.ppm_enzymes[enzyme]
-        base_conc = self.const._dv_ppm_to_molar(ppm, vol_dv=v_eff)
-        return garnie_pm_amount_scale(t) * base_conc
+        return self.const._dv_ppm_to_molar(ppm, vol_dv=v_eff)
 
     def _vol_ratio_aq_nlb(self, t: float) -> float:
         """Ratio V_aq(t) / V_nlb for aq→NLB flux conversion."""

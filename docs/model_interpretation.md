@@ -360,18 +360,31 @@ after `super().run()` had already drawn it — the figure labelled "Model 19" wa
 
 ### Ranked open questions
 
-1. **Replace the empirical delivery law with a derived one.** A, B are a curve fit to
-   the scoring target. Cytostome number and vesicle volume against parasite age would
-   cost zero free parameters and make the ladder's best uptake law a prediction.
-2. **The early-phase Hb/Hm deficit is the release clock.** Model 16 + 15a's clock
-   closes most of it; a measured inner-vesicle lysis rate would close it without a
-   tuned `f`.
-3. **Report φ, not `K_partition` and `vol_fract_lip` separately.**
-4. **The 23 h Hm point (3.12 fg)** is missed by every model on the ladder. It sits above
-   both neighbours with a large SEM; probably assay scatter, worth confirming against
-   the Figshare replicates before any model is built to chase it.
+1. **One model must fit Dd2 AND NF54.** This is the project's binding
+   requirement and it is not met: Model 19 gives Dd2 χ² 18.8 and NF54 3005.
+   The obstacle is haemoglobin — NF54's rises ~5× across the window (0.32 →
+   1.59 fg) while Dd2's rises only 1.63× (1.22 → 1.98). Solved from the data,
+   the required lysis clock **rises 2.68× in Dd2 and falls to 0.81× in NF54**,
+   i.e. in opposite directions. Any shared mechanism has to produce that from
+   something that differs between the strains and is measured, not fitted.
+2. **The one measured quantity that moves in opposite directions is DV
+   volume.** Dd2's lumen peaks at 32 h and collapses (0.675 → 0.153 fL over
+   20–44 h, net fall); NF54's peaks at 40 h and is still high at 44 h (0.141 →
+   1.116 fL, net rise). An inverse dependence `k ∝ V^(−p)` therefore gives a
+   rising clock in Dd2 and a falling one in NF54 with no strain-specific
+   parameter. Note R6 tested the **positive** exponent (`V^(+2/3)`, membrane
+   area) and was rejected; the empirical fit wants `p ≈ +0.19–0.33`, i.e. the
+   opposite sign. That is an untested direction, not a retread.
+3. **Replace the empirical delivery law with a derived one.** `A`, `B` are a
+   curve fit to the scoring target. Cytostome number and vesicle volume
+   against parasite age would cost zero free parameters. Lower priority than
+   (1) and (2): the delivery law is adequate and the strain gap is not in it.
+4. **Report φ, not `K_partition` and `vol_fract_lip` separately.**
 
----
+Resolved since this list was written: the 23 h Hm point (3.12 fg) was a
+transcription error — the published workbook says 2.344, and
+`components/garnie_source.py` now extracts both strains from source. The
+early-phase release clock is addressed by Models 18 and 19.
 
 ## Reproducing this page
 
