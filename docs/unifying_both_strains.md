@@ -100,6 +100,65 @@ So lysis is the only lever that moves standing Hb, but it has now been scanned
 in both its scale and its exponent without fixing NF54's Hb, and it cannot
 touch the larger free-haem block at all.
 
+### What shape of lysis each strain demands
+
+Diagnostics only — nothing below is shipped. The lysis clock was pushed hard,
+because the strain difference lives in it and the Hb shapes look qualitatively
+different: Dd2 rises then **plateaus** (1.00 → 1.73 by 26 h, then 1.64, 1.44,
+1.60, 1.60, 1.63 relative to its 20 h value), while NF54 is flat to 28 h and
+then **accelerates** (1.00, 1.27, 0.86 → 1.88, 3.03, 3.93, 4.91).
+
+**Inverting the ODE exactly.** `k = (v_up − dH/dt)/H`, with no quasi-steady-state
+assumption (the error corrected earlier on this page). `dH/dt` turns out to be
+only 0.3–1.5 % of `v_up` in both strains, so in practice `k_required ≈ v_up/H`:
+
+| | 20 h | 23/24 h | 32 h | 44 h | pattern |
+|---|---|---|---|---|---|
+| Dd2 `k` (/min) | 0.0179 | 0.0189 | 0.0255 | 0.0481 | **rises 2.69× monotonically** |
+| NF54 `k` (/min) | 0.0946 | 0.1116 | 0.0977 | 0.0767 | **peaks ~24 h, falls 1.45×** |
+
+So **Dd2's lysis must track delivery while NF54's must stay flat** — Dd2's Hb is
+flat while delivery rises 3.7×, NF54's Hb rises 4.9× while delivery rises 4.3×.
+(Dd2's inversion uses a quadratic fit with R² 0.527 — its Hb is flat and noisy —
+against NF54's 0.970, so the Dd2 shape is the less certain of the two.)
+
+**Each strain wants an opposite-signed exponent.** Scanning
+`LYSIS_AREA_EXPONENT` with the capacity re-optimised at every value:
+
+| `p` | NF54 χ² | NF54 Hb | Dd2 χ² | Dd2 Hb |
+|---|---|---|---|---|
+| −0.60 | **28.3** | 2.07 | 98.0 | 9.32 |
+| −0.20 | 34.4 | 3.03 | 69.0 | 6.18 |
+| 0.00 | 38.7 | 3.67 | 54.4 | 4.59 |
+| 0.50 | 51.8 | 5.60 | 23.7 | 1.26 |
+| **+⅔ (geometric)** | 52.9 | 5.76 | **18.8** | **0.74** |
+| 1.00 | 65.4 | 7.58 | 28.9 | 1.86 |
+
+Dd2's optimum is **exactly the geometric ⅔**, and sharply — worse on both sides.
+NF54 wants `p ≤ −0.6`, i.e. a lytic capacity that *declines* as the parasite
+matures, and is still improving at the scan edge.
+
+**But a shared ⅔ is still the best compromise, and shape is the smaller
+problem.** Summing the two strains at each shared `p` gives joint 93.1 (p = 0),
+81.4 (⅓), 75.5 (0.5), **71.7 (⅔)**, 94.3 (1.0). Forcing NF54 onto Dd2's
+exponent costs ~25 χ²; the free-haem block costs ~56. No mechanism is known for
+a capacity that declines with age, and a per-strain exponent would be a second
+fitted strain parameter on top of the capacity.
+
+### Lysis mechanisms tested and rejected on shape
+
+- **Saturable lysis** (`release = V·H/(K+H)`, one shared `K`): best joint
+  **301** against first-order's 128, and catastrophic for NF54 at `REL = 1.0`
+  (15091). Saturation *amplifies* the pool once delivery exceeds capacity,
+  whereas Dd2 needs damping — its Hb rises 1.63× while delivery rises 3.68×,
+  which no Michaelis form can produce. This is the shape-side counterpart of
+  R10's result.
+- **A power law in lumen volume** (`k ∝ V^p`): regressing `ln k_required` on
+  `ln V_DV` gives p = −0.232 (r = −0.730) for Dd2 and −0.059 (r = −0.430) for
+  NF54, pooled −0.210 (r = −0.314). Both negative, as R9's sign failure implies,
+  but the exponents disagree by 4× and the pooled correlation is weak. Volume
+  does not set the shape any more than it set the level.
+
 ### How the strain difference is carried
 
 An anchor age of −9 h is not a time any parasite experiences, so the same
