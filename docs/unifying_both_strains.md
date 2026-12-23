@@ -314,7 +314,9 @@ the capacity scan, clock on the old growth exponent), against 18.4 and 108.6.
 Free haem is what breaks — χ²_red 20.8 on NF54 — because observed Hm climbs
 steeply to 44 h while first-order depletion makes delivery crash there.
 
-**The crash is forced by the budgets.** NF54 consumes 119.5 of 124.7 fg, 96 %
+**The crash is forced by the budgets.** (Written when NF54's budget was
+124.7 fg. It is now mean + 3.5 SD = 129.29 fg, which removes the crash; the
+analysis below is why that change was needed.) NF54 consumes 119.5 of 124.7 fg, 96 %
 of its host, so a first-order law must starve at the end. That is the Egan 2002
 tension already on record — trophozoites hold 61 ± 2 % of parasitised-cell iron
 — and `garnie_fractionation.md`'s own caution that the late absolute fg/cell

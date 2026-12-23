@@ -91,27 +91,28 @@ def test_dd2_has_the_larger_and_earlier_vacuole():
     assert vols['NF54'][40] > vols['NF54'][36]
 
 
-def test_nearly_halves_nf54_haemoglobin_error():
+def test_halves_nf54_haemoglobin_error():
     """The rung's purpose: NF54's Hb was the ladder's worst-fitted series.
 
-    NOT a full halving since transport was reweighted on 2026-12-23: the factor
-    is 6.43 -> 3.30, i.e. 1.95x, against 5.76 -> 2.60 (2.22x) before. The rung
-    still gives the largest single improvement to that series in the ladder,
-    but the "halves" claim is no longer literally true and is not asserted.
+    5.78 -> 2.45, a factor of 2.36. This briefly fell to 1.95x when transport
+    was reweighted on 2026-12-23; restoring it was not a model change but the
+    removal of the 44 h host-exhaustion cliff, once NF54's Fe budget was quoted
+    as mean + 3.5 SD of the red-cell iron distribution rather than pinned at a
+    hard ceiling that bound 20 min before the last timepoint.
     """
     before = _run(as_nf54(Model19)).fit_metrics['Hb']['chi2_red']
     after = _run(as_nf54(Model21)).fit_metrics['Hb']['chi2_red']
-    assert before == pytest.approx(6.43, abs=0.1)
-    assert after == pytest.approx(3.30, abs=0.1)
-    assert after < before / 1.9
+    assert before == pytest.approx(5.78, abs=0.1)
+    assert after == pytest.approx(2.45, abs=0.1)
+    assert after < before / 2.0
 
 
 def test_best_joint_score_in_the_ladder():
     """Improves the pair, which is the non-negotiable target."""
     old = _chi2(_run(Model19)) + _chi2(_run(as_nf54(Model19)))
     new = _chi2(_run(Model21)) + _chi2(_run(as_nf54(Model21)))
-    assert old == pytest.approx(128.8, abs=1.0)
-    assert new == pytest.approx(119.4, abs=1.0)
+    assert old == pytest.approx(115.7, abs=1.0)
+    assert new == pytest.approx(107.8, abs=1.0)
     assert new < old
 
 

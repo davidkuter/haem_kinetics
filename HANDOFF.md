@@ -15,8 +15,16 @@ committed. 155 tests pass; the scorecard regenerates byte-identical to
 `docs/models.md`; all figures regenerated.
 
 If you are picking this up next, the live question is **NF54's free haem**
-(chi2_red 8.36, ~77 % of its remaining error) - downstream chemistry, not
-delivery. See section 2.
+(chi2_red 7.55, still the bulk of its remaining error) - downstream chemistry,
+not delivery. See section 2.
+
+Also OPEN, user undecided: whether to stop extrapolating the DV lumen schedule
+below its first measurement at 20 h. Dd2's 16 h lumen is 0.0095 fL, a 71x
+extrapolation below the 20 h value, and since Model 21's clock is k ~ V^(-1/3)
+that drives lysis to t_half 5.3 min (Dd2) and 1.3 min (NF54) at 16 h. Clamping
+k at its 20 h value for earlier ages is worth 2.4 chi2 on Dd2 and nothing on
+NF54. It does NOT fix the early-pool deficit (Dd2 20 h Hb 0.683 -> 0.746 against
+1.22 measured), because the 20 h pool is set by the rates AT 20 h.
 
 ## 1. Committed this session
 
@@ -25,7 +33,8 @@ delivery. See section 2.
 | `b25bcc0` | Dropped the legacy 0.018 M Hb seed from 12 test files + 2 stale comments |
 | `4b1b33a` | R15 (seed reformulation) and R16 (biphasic delivery) in `docs/rejected_hypotheses.md` |
 | `85c9560` | Transport model selection on NF54 appended to R16 |
-| (this one) | SEM-weighted transport adopted; solver tolerance 1e-8 -> 1e-10; sol.success now asserted; all tables/figures regenerated |
+| `06ac1f8` | SEM-weighted transport adopted; solver tolerance 1e-8 -> 1e-10; sol.success now asserted; all tables/figures regenerated |
+| (latest) | NF54 Fe budget requoted as mean + 3.5 SD (129.29 fg), removing the 44 h host-exhaustion cliff; tables/figures regenerated |
 
 Earlier in the session (already on the branch): `f24b34c` Model 21.
 Branch: **`dk_ai-help`**. Not pushed.
@@ -53,6 +62,21 @@ Branch: **`dk_ai-help`**. Not pushed.
   cannot help.
 - Tested coherently too (cumulative delivered Fe as growth proxy, lysis ~ T^(2/3),
   which reduces exactly to Model 19 at single-phase delivery) — same verdict.
+
+### Fe budget (settled 2026-12-23)
+- Budgets are now quoted against a DISTRIBUTION: red-cell Fe = **105.98 +/- 6.66 fg**
+  (adult reference ranges as central 95 % intervals, MCHC 34 +/- 1, MCV 90 +/- 5,
+  propagated independently). Dd2 = the mean; NF54 = **mean + 3.5 SD = 129.29 fg**.
+- The old NF54 budget (124.68 fg) was called "the ceiling" but is mean + 2.81 SD.
+  It bound ~20 min before the last timepoint, exhausting the host mid-measurement
+  and dropping standing Hb 0.924 -> 0.179 fg. Cost 11.6 chi2.
+- **Not tuned**: the score saturates above the threshold (126.4, 127.3, 129.5,
+  133.0 fg all give 77.01). Admissible band is [126.16, 132.69] fg - lower bound
+  the model's demand, upper bound the assay's own SEM on the measured 44 h
+  inventory. 3.0 SD (125.96) is NOT enough.
+- Unresolved: measured MEAN consumption (119.5 fg) still exceeds MEAN cell
+  content (105.98 fg), which a population mean cannot do. Points at the
+  flow-cytometry cell count, as constants.py already flags.
 
 ### Solver (settled 2026-12-23)
 - Base tolerance is now **rtol 1e-10 / atol 1e-14** (`models/base.py::_solve_ivp`).

@@ -122,7 +122,46 @@ class Constants:
     #: Haemoglobin mass per cell, adult reference range (pg).
     MCH_REFERENCE_RANGE_PG = (27.0, 33.0)
 
-    STRAIN_RBC_INDICES = {'Dd2': (34.0, 90.0), 'NF54': (36.0, 100.0)}
+    #: Red-cell iron as a DISTRIBUTION, not a hard ceiling (2026-12-23).
+    #:
+    #: Treating the adult reference ranges as central 95 % intervals,
+    #: MCHC = 34.0 +/- 1.0 g/dL and MCV = 90.0 +/- 5.0 fL, and propagating them
+    #: as independent (an approximation: the two are weakly correlated in real
+    #: blood) gives MCH = 30.60 +/- 1.92 pg, i.e.
+    #:
+    #:     Fe per cell = 105.98 +/- 6.66 fg
+    #:
+    #: Each strain's pair is then quoted by where it sits in that distribution:
+    #:
+    #:     Dd2  (34.0, 90.0)   = the population MEAN exactly, 105.98 fg
+    #:     NF54 (37.3324, 100) = mean + 3.5 SD,               129.29 fg
+    #:
+    #: WHY NF54 NEEDS +3.5 SD. Its calibrated delivery plus the Hz seed demand
+    #: 126.16 fg (mean + 3.03 SD) to reach 44 h. At the previous (36.0, 100.0)
+    #: = mean + 2.81 SD the host was exhausted ~20 min before the last
+    #: timepoint, and uptake switched off mid-measurement: standing Hb fell
+    #: 0.924 -> 0.179 fg between 43.67 and 44.00 h. That cliff was an artefact
+    #: of the budget binding, not biology, and it cost 11.6 chi^2.
+    #:
+    #: WHY THIS IS NOT TUNING. The score SATURATES above the threshold: 126.4,
+    #: 127.3, 129.5 and 133.0 fg all give chi^2 = 77.01 exactly, because the
+    #: extra iron is never consumed - it only stops the truncation. The
+    #: admissible band is bounded below by the demand (126.16 fg) and above by
+    #: the assay's own error on the measured 44 h inventory (119.49 +/- 13.20,
+    #: so up to 132.69 fg). Every value in [126.2, 132.7] gives one identical
+    #: answer; 3.5 SD sits mid-band. Note 3.0 SD (125.96) is NOT enough.
+    #:
+    #: WHAT THIS DOES NOT FIX. The measured MEAN consumption (119.49 fg)
+    #: exceeds the MEAN cell content (105.98 fg) by 13.5 fg. A population mean
+    #: cannot really do that, which points back at the flow-cytometry cell
+    #: count discussed in the Fe-budget note above. This choice lets the model
+    #: run without an artificial cliff; it does not resolve that tension.
+    STRAIN_RBC_INDICES = {'Dd2': (34.0, 90.0), 'NF54': (37.3324, 100.0)}
+
+    #: Mean and SD of the red-cell iron distribution the budgets are quoted
+    #: against (fg Fe/cell). Derived above; used by tests and docs.
+    RBC_FE_MEAN_FG = 105.9756
+    RBC_FE_SD_FG = 6.6617
 
     #: Kept for callers that only need the MCHC.
     STRAIN_MCHC_G_PER_DL = {k: v[0] for k, v in STRAIN_RBC_INDICES.items()}

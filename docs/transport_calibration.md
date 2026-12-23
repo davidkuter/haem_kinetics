@@ -208,8 +208,10 @@ the limiting error. After reweighting, NF54's remaining χ² is **~77 % free hae
 the crystallisation rate that set the standing Hm pool — not delivery. The
 reweighting is adopted because it is the correct estimator for a directly
 measured quantity. Downstream it helps NF54 (Model 21 χ² 89.4 → 88.6, free haem
-9.15 → 8.36) and costs Dd2 (27.6 → 30.8), roughly cancelling on the pair
-(117.0 → 119.4). It was **not** adopted for its effect on the score.
+9.15 → 8.36) and costs Dd2 (27.6 → 30.8). It was **not** adopted for its effect
+on the score. (NF54 later improved again, to 77.0, when its Fe budget was
+requoted as mean + 3.5 SD of the red-cell iron distribution — a separate change,
+see the `STRAIN_RBC_INDICES` note in `components/constants.py`.)
 
 One side effect is worth recording because nothing was tuned to produce it:
 Model 19's geometric ⅔ clock now matches the standing-pool requirement to

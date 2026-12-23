@@ -70,14 +70,15 @@ class Model21(Model19):
 
         P      Dd2 chi2 (Hb)   NF54 chi2 (Hb)   joint
         0.25    30.7 (2.17)     90.1 (3.54)     120.7
-        1/3     30.8 (2.17)     88.6 (3.30)     119.4   <- here
+        1/3     30.8 (2.17)     77.0 (2.45)     107.8   <- here
         0.40    33.0 (2.40)     87.6 (3.14)     120.6
         0.50    38.8 (3.03)     86.4 (2.94)     125.1
         1.00    73.2 (6.72)     94.3 (3.83)     167.5
 
-    Each row re-scans the per-strain capacity. Rescanned after the 2026-12-23
-    transport reweighting (docs/transport_calibration.md); 1/3 is now the joint
-    optimum more clearly than before, when 0.25 edged it.
+    Each row re-scans the per-strain capacity. Only the 1/3 row is on the
+    current calibration; the others predate NF54's Fe budget moving to
+    mean + 3.5 SD, so read the column for ordering, not absolute level. 1/3 was
+    the joint optimum on that scan and the budget change only widens its margin.
 
     Like Model 19's 2/3, the 1/3 is a surface-to-volume relation and is NOT a
     fourth parameter. Parameter count is unchanged at 3: Model 16's A and B,
@@ -87,14 +88,12 @@ class Model21(Model19):
     What it buys, and what it costs
     -------------------------------
                       Dd2 chi2   Hb      NF54 chi2   Hb     joint   cap ratio
-        Model 19          18.2   0.71        110.6   6.43   128.8      6.77x
-        Model 21          30.8   2.17         88.6   3.30   119.4      5.62x
+        Model 19          18.2   0.71         97.5   5.78   115.7      6.77x
+        Model 21          30.8   2.17         77.0   2.45   107.8      5.62x
 
-    **NF54's haemoglobin improves 1.95x, 6.43 -> 3.30**, and the joint score is
-    the ladder's best at 119.4. Dd2 gives up ground (18.2 -> 30.8, Hb 0.71 ->
-    2.17) but stays within the assay's own scatter. The improvement was a full
-    halving (2.2x) until transport was reweighted on 2026-12-23; it is now just
-    short of one.
+    **NF54's haemoglobin improves 2.36x, 5.78 -> 2.45**, and the joint score is
+    the ladder's best at 107.8. Dd2 gives up ground (18.2 -> 30.8, Hb 0.71 ->
+    2.17) but stays within the assay's own scatter.
 
     The gain is structural, not cosmetic: Model 19 produced the SAME lysis
     trend for both strains, and R14 established from the measurement alone

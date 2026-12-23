@@ -915,7 +915,9 @@ full and filling is incompatible with a supply that is first-order in what
 remains. So either
 
 - the Fe budget is materially larger than the red-cell ceiling allows (but
-  124.7 fg is already MCH 36, the top of the adult reference range), or
+  124.7 fg is already MCH 36, the top of the adult reference range - since
+  2026-12-23 NF54 is quoted as mean + 3.5 SD = 129.29 fg instead, see
+  Constants.STRAIN_RBC_INDICES), or
 - **delivery is not limited by remaining host haemoglobin** over this window.
 
 The second is the lesser evil but it leaves the bare exponential's late
@@ -1112,8 +1114,9 @@ scalar instead of a per-pool guess. It is **not** a rung: it is fit-neutral
 ~0.2 χ².
 
 *(Those four numbers, and every score in R15 and R16 below, were measured on the
-log-unweighted transport calibration in force before 2026-12-23. The reweighting
-moved the Model 21 baseline to Dd2 30.8 / NF54 88.6. These sections were not
+log-unweighted transport calibration, and with NF54's Fe budget at the old
+124.68 fg rather than mean + 3.5 SD = 129.29 fg, both in force before 2026-12-23. The reweighting
+moved the Model 21 baseline to Dd2 30.8 / NF54 77.0. These sections were not
 re-run: the comparisons are internally consistent, the differences they turn on
 are far larger than the recalibration, and none of their conclusions depends on
 the absolute level. Do not mix a number from here with one from the current

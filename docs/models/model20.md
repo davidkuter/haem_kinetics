@@ -21,7 +21,7 @@ scale alike and the balance is volume-independent.
 
 ## Why
 
-NF54's haemoglobin is the ladder's worst-fitted series (Model 19 χ²_red 6.43,
+NF54's haemoglobin is the ladder's worst-fitted series (Model 19 χ²_red 5.78,
 systematically low from 32 h). Inverting the ODE against **measured** delivery —
 the derivative of NF54's own inventory, not the exponential law, which
 overshoots 1.7× by 44 h — shows the required lysis rate **declines 3.9×** from
@@ -39,8 +39,8 @@ which is why the same feedback was inert in [R8](../rejected_hypotheses.md).
 
 | | Dd2 χ² | Dd2 Hb | NF54 χ² | NF54 Hb | joint |
 |---|---|---|---|---|---|
-| Model 19 | **18.2** | **0.71** | 110.6 | 6.43 | **128.8** |
-| Model 20 | 372.1 | 39.54 | **79.8** | **2.08** | 451.9 |
+| Model 19 | **18.2** | **0.71** | 97.5 | 5.78 | **115.7** |
+| Model 20 | 372.1 | 39.54 | **79.4** | **2.18** | 451.5 |
 
 **NF54's haemoglobin improves 3.1×**, every residual inside ±1.9σ — the best
 fit any rung has achieved to that series, and the first time it has been fitted
@@ -56,7 +56,7 @@ constant cannot. There is no shared setting that improves both:
 
 | Vmax, Ki | NF54 χ² (Hb) | Dd2 χ² (Hb) | joint |
 |---|---|---|---|
-| 4e-2, 2e-5 *(shipped)* | **79.8 (2.08)** | 372.1 (39.54) | 451.9 |
+| 4e-2, 2e-5 *(shipped)* | **79.4 (2.18)** | 372.1 (39.54) | 451.5 |
 | 5e-2, 3e-3 | 134.1 (9.42) | 26.3 (1.52) | 160.4 |
 | 1e-1, 1e-2 | 136.5 (9.78) | 18.2 (0.71) | 154.7 |
 

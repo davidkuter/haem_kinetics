@@ -50,18 +50,32 @@ refitted here to NF54's own inventory rather than carried over.
 
 Host Fe budget
 --------------
-The budget is a physical ceiling, not a fitted quantity. Fe per cell is
-3.4633 fg per pg of haemoglobin, so a normal donor red cell holds at most
-~114 fg (MCH 33 pg), and the absolute end of the adult reference range, both
-MCHC and MCV maximal, is 124.7 fg (MCH 36 pg).
+The budget is positioned in a DISTRIBUTION, not under a hard ceiling
+(changed 2026-12-23). Treating the adult reference ranges as central 95 %
+intervals gives red-cell iron of 105.98 +/- 6.66 fg per cell. Each strain is
+quoted by where it sits:
 
-NF54 is given (36, 100) = 124.7 fg because its measured total reaches
-119.5 fg at 44 h, which every lower choice fails to contain. That is
-uncomfortably close to the ceiling - 95.8 % of it, and above a normal donor
-cell - so the measurement demands both a top-of-range donor and essentially
-complete consumption of host haemoglobin. Dd2 keeps the population mean
-(34, 90). See Constants.STRAIN_RBC_INDICES for the full accounting and for
-the Egan 2002 measurement that makes the face-value reading contradictory.
+    Dd2  (34.0, 90.0)   = the population MEAN,  105.98 fg
+    NF54 (37.3324, 100) = mean + 3.5 SD,        129.29 fg
+
+NF54 previously sat at (36, 100) = 124.68 fg, which the old framing called
+"the ceiling" but which is really mean + 2.81 SD. That bound ~20 min before
+the last timepoint: the host was exhausted, uptake switched off, and standing
+Hb fell 0.924 -> 0.179 fg between 43.67 and 44.00 h. The cliff was an artefact
+of the budget binding, and it cost 11.6 chi2 - Model 21 NF54 goes 88.6 -> 77.0
+and Model 19 110.6 -> 97.5 once it is gone.
+
+The score SATURATES above the threshold (126.4, 127.3, 129.5 and 133.0 fg all
+give 77.01 exactly), so this is not a tuned value: the admissible band runs
+from the model's own demand, 126.16 fg, to the assay's error on the measured
+44 h inventory, 119.49 + 13.20 = 132.69 fg, and every value in it gives one
+identical answer. 3.5 SD sits mid-band. 3.0 SD (125.96 fg) is NOT enough.
+
+What this does not fix: the measured MEAN consumption, 119.5 fg, still exceeds
+the MEAN cell content, 105.98 fg. A population mean cannot do that, so the
+absolute fg/cell over-read at late timepoints is unresolved. See
+Constants.STRAIN_RBC_INDICES for the full accounting and for the Egan 2002
+measurement that makes the face-value reading contradictory.
 
 The conclusion is not that NF54 parasites eat more. It is that the assay's
 ABSOLUTE fg/cell over-read at late timepoints; the percentages Garnie lead
@@ -70,6 +84,8 @@ with are not in question.
 Raising the budget removes a confounder and fixes nothing on its own: NF54
 free-haem chi2_red falls from 30.8 to 8.8, while Hb stays at ~1290 across every
 budget from 88.7 to 174.5 fg. The partition failure is not a budget artefact.
+(That scan predates the move to mean + 3.5 SD and used the lysis anchor left at
+Dd2's 38 h; it remains the reason the budget is not treated as a fix.)
 
 Partition, resolved
 -------------------

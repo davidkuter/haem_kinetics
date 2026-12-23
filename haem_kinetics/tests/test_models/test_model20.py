@@ -44,8 +44,9 @@ def test_improves_nf54_haemoglobin_threefold():
     """The rung's purpose: NF54's Hb is the ladder's worst series."""
     before = _run(as_nf54(Model19)).fit_metrics['Hb']['chi2_red']
     after = _run(as_nf54(Model20)).fit_metrics['Hb']['chi2_red']
-    # 6.43 since transport was reweighted 2026-12-23 (was 5.76).
-    assert before == pytest.approx(6.43, rel=0.05)
+    # 5.78 since NF54's Fe budget moved to mean + 3.5 SD 2026-12-23,
+    # which removed the host-exhaustion cliff at 44 h (was 6.43, 5.76).
+    assert before == pytest.approx(5.78, rel=0.05)
     assert after < before / 2.5, (before, after)
     assert after < 2.2, after
 

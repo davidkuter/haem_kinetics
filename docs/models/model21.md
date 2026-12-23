@@ -69,15 +69,17 @@ end, on the **joint** score rather than on either strain:
 | P | Dd2 χ² (Hb) | NF54 χ² (Hb) | joint | capacity ratio |
 |---|---|---|---|---|
 | 0.25 | 30.7 (2.17) | 90.1 (3.54) | 120.7 | 5.62× |
-| **1/3** | **30.8 (2.17)** | **88.6 (3.30)** | **119.4** | **5.62×** |
+| **1/3** | **30.8 (2.17)** | **77.0 (2.45)** | **107.8** | **5.62×** |
 | 0.40 | 33.0 (2.40) | 87.6 (3.14) | 120.6 | 5.62× |
 | 0.50 | 38.8 (3.03) | 86.4 (2.94) | 125.1 | 4.50× |
 | 1.00 | 73.2 (6.72) | 94.3 (3.83) | 167.5 | 3.46× |
 
 Each row re-scans the per-strain capacity, so the exponent is compared at each
-strain's own best capacity rather than at a shared one. Rescanned after the
-2026-12-23 transport reweighting; 1/3 is now the joint optimum more clearly
-than before, when 0.25 edged it (117.6 against 117.0).
+strain's own best capacity rather than at a shared one. Only the shipped row
+(1/3) was re-measured after NF54's Fe budget moved to mean + 3.5 SD later the
+same day; the other rows are on the pre-budget calibration, so read the column
+for its ordering rather than its absolute level. 1/3 was the joint optimum on
+that scan and the budget change only widens its margin, since it acts on NF54.
 
 Like Model 19's 2/3, the 1/3 is a surface-to-volume relation, not a fitted
 parameter. **`N_FREE_PARAMS` stays at 3**: Model 16's `A` and `B`, plus the
@@ -87,10 +89,10 @@ capacity, which replaces the retired anchor age.
 
 | | Dd2 χ² | Hb / Hm / Hz | NF54 χ² | Hb / Hm / Hz | joint | capacity ratio |
 |---|---|---|---|---|---|---|
-| Model 19 | **18.2** | 0.71 / 0.60 / 0.72 | 110.6 | 6.43 / 8.37 / 1.00 | 128.8 | 6.77× |
-| Model 21 | 30.8 | 2.17 / 0.61 / 0.64 | **88.6** | **3.30** / 8.36 / 0.99 | **119.4** | 5.62× |
+| Model 19 | **18.2** | 0.71 / 0.60 / 0.72 | 97.5 | 5.78 / 7.15 / 1.00 | 115.7 | 6.77× |
+| Model 21 | 30.8 | 2.17 / 0.61 / 0.64 | **77.0** | **2.45** / 7.55 / 1.00 | **107.8** | 5.62× |
 
-**NF54's haemoglobin improves 1.95× (6.43 → 3.30)** and the joint score is the
+**NF54's haemoglobin improves 2.36× (5.78 → 2.45)** and the joint score is the
 ladder's best. Dd2 gives up ground (18.2 → 30.8) but stays inside the assay's
 own scatter.
 
