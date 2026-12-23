@@ -226,14 +226,27 @@ protein). exp(Bt), T(t) and n_Hz all fail.
 ### Model 24 (current head) — Dd2 on measured protease
 k = K . s_PM(t)/s_PM(20h), first order in enzyme (p=1 is a sharp interior
 optimum: 61.8 / 24.9 / **16.7** / 28.1 / 44.4 at p = 0, 0.5, 1, 1.5, 2).
-Mechanism: Milani 2015 - the HCv is "digested in the acidic environment of the
-DV by resident lipases and proteases". K refitted to 0.0190 (carrying Model
-23's 0.0347 across scores 63.7, not 16.6).
+**s_PM IS THE WRONG ENZYME CLASS - objection 0, the most serious.** Klonis
+2007 (data/bj20070934.pdf) separates the steps: "The surrounding membrane is
+then assumed to be degraded by PHOSPHOLIPASES so that the Hb can be digested
+by the DV PROTEASES." Our model has exactly those two steps - k_release is
+the membrane (phospholipase) and _hb_removal is the Hb (plasmepsins, already
+used there). Plasmepsins are aspartic proteases (Banerjee 2002) acting on the
+CARGO. Klonis names a candidate for the membrane step, PfLPL1 (Pf14_0017), a
+lysophospholipase, but reports it in punctate structures near the DV rather
+than the lumen, from unpublished work, and NO time course exists for it or any
+DV phospholipase. So s_PM stands in for an unmeasured phospholipase on an
+UNSUPPORTED co-regulation assumption. It is kept only because it is MEASURED
+and INDEPENDENT of the inventory - the two structural criteria Model 23's
+clock failed. The enzyme identity is not one of its virtues.
+K refitted to 0.0190 (carrying Model 23's 0.0347 across scores 63.7, not 16.6).
 Dd2 Hb 0.71 -> 0.41, residuals trendless (|corr with age| 0.17). NF54
 untouched. Joint 48.0 -> 46.4, AICc 74.90 -> 73.25, SAME parameter count.
-THREE UNRESOLVED OBJECTIONS, all in the docstring and page: the blot is NF54
-material; forcing it on NF54 makes it worse (29.8 -> 65.8); and the fit cannot
-discriminate s_PM from exp(2/3Bt) or n_Hz^(2/3), which all rise ~2.5-2.65x.
+FOUR UNRESOLVED OBJECTIONS, all in the docstring and page: (0) the enzyme
+class is wrong, above; (1) the blot is NF54 material and there is no Dd2
+protease blot; (2) forcing it on NF54 makes it worse (29.8 -> 65.8); and
+(3) the fit cannot discriminate s_PM from exp(2/3Bt) or n_Hz^(2/3), which all
+rise ~2.5-2.65x against Dd2's required 2.66x.
 
 ### Model 23 — per-strain clock FORM (superseded for Dd2 by Model 24)
 Dd2 uses exp(2/3 B t) (growth), NF54 uses (V_ref/V_DV)^(1/3) (lumen encounter).

@@ -38,22 +38,43 @@ class Model24(Model23):
     independent of the iron inventory. Exactly two series qualify - V_DV(t), a
     volume, and s_PM(t), a protein.
 
-    PHYSICAL RATIONALE for s_PM
-    ---------------------------
-    Milani, Schneider & Taraschi 2015 (Eukaryot Cell 14:415) state the fate of
-    the vesicle in as many words: "Once inside the DV, the single-membrane HCv
-    is digested in the acidic environment of the DV by resident **lipases and
-    proteases**." So the agents that destroy the inner vesicle are DV
-    hydrolases, and the rate of a first-order enzymatic process goes as the
-    enzyme's abundance:
+    WHAT s_PM IS, AND WHAT IT IS NOT (read this before quoting the rung)
+    --------------------------------------------------------------------
+    s_PM IS NOT A MEASUREMENT OF THE ENZYME THAT DOES THIS JOB. Klonis et al.
+    2007 (Biochem J 407:343) separate the two steps explicitly, and they are
+    the two steps this model already has:
 
-        k_release(t)  ~  [DV hydrolase](t)
+        "The surrounding membrane is then assumed to be degraded by
+         PHOSPHOLIPASES so that the Hb can be digested by the DV PROTEASES."
 
-    Garnie's Fig. 3 immunoblot densitometry of PM I and PM IV is the only
-    measured time course of DV hydrolase abundance available, and it is used
-    here as the proxy for that pool. The exponent is 1 - first order in
-    enzyme - and it is NOT fitted to a convenient fraction: scanning it gives a
-    sharp interior optimum exactly there.
+    So the vesicle MEMBRANE is ruptured by a phospholipase - that is
+    `k_release`, this clock - while the released haemoglobin is digested by
+    the plasmepsins, which the model already handles separately in
+    `_hb_removal`. Plasmepsins are aspartic PROTEASES (Banerjee 2002, "Four
+    plasmepsins are active in the P. falciparum food vacuole"); they act on
+    the cargo, not on the membrane. Milani 2015's "digested ... by resident
+    lipases and proteases" lumps both steps; Klonis is the more specific
+    source and assigns the membrane to the lipase.
+
+    Klonis even names a candidate for the membrane step - PfLPL1 (Pf14_0017),
+    a lysophospholipase - but reports it in "one or two bright punctate
+    structures" near the DV rather than in the lumen, from unpublished work,
+    and NO TIME COURSE EXISTS for it or for any other DV phospholipase.
+
+    So the honest statement of what this rung assumes:
+
+        k_release(t)  ~  [phospholipase](t),  UNMEASURED
+                      ~  s_PM(t)              ASSUMING the DV hydrolases are
+                                              co-regulated
+
+    That co-regulation assumption is unsupported. Plasmepsin expression need
+    not share timing with a phospholipase. What s_PM does supply, and why it
+    is still preferred to Model 23's exponential, is that it is MEASURED and
+    INDEPENDENT of the iron inventory - the two structural criteria the old
+    clock failed. The enzyme identity is not one of its virtues.
+
+    The exponent is 1 - first order in enzyme - and it is NOT fitted to a
+    convenient fraction: scanning it gives a sharp interior optimum there.
 
         p        0.0    0.5    1.0    1.5    2.0
         Dd2 chi2 61.8   24.9   16.7   28.1   44.4
@@ -71,8 +92,12 @@ class Model24(Model23):
     Dd2's haemoglobin reaches chi2_red 0.42, the best of any rung, on a clock
     with no fitted exponent and no dependence on the transport fit.
 
-    THREE OBJECTIONS, none of them resolved
-    ---------------------------------------
+    FOUR OBJECTIONS, none of them resolved
+    --------------------------------------
+    0. THE ENZYME CLASS IS WRONG. The membrane is ruptured by a phospholipase;
+       s_PM measures aspartic proteases, which act on the cargo in a step the
+       model already has. See above. This is the most serious of the four.
+
     1. THE BLOT IS NF54 MATERIAL. Garnie's lanes are NF 1-4, so applying the
        schedule to Dd2 assumes plasmepsin timing transfers between strains.
        There is no Dd2 protease blot.

@@ -45,24 +45,46 @@ That leaves a clean criterion: **the rising term must be measured *and*
 independent of the iron inventory.** Exactly two series qualify — `V_DV(t)`, a
 volume, and `s_PM(t)`, a protein.
 
-## Physical rationale for s_PM
+## What s_PM is — and what it is not
 
-Milani, Schneider & Taraschi 2015 (*Eukaryot Cell* 14:415) state the vesicle's
-fate directly:
+> **s_PM is not a measurement of the enzyme that does this job.** Read this
+> before quoting the rung.
 
-> *"Once inside the DV, the single-membrane HCv is digested in the acidic
-> environment of the DV by resident **lipases and proteases**."*
+Klonis *et al.* 2007 (*Biochem J* 407:343) separate the two steps explicitly,
+and they are **the two steps this model already has**:
 
-So the agents that destroy the inner vesicle are DV hydrolases, and a
-first-order enzymatic process goes as the enzyme's abundance:
+> *"The surrounding membrane is then assumed to be degraded by
+> **phospholipases** so that the Hb can be digested by the DV **proteases**."*
+
+| step | model term | enzyme class |
+|---|---|---|
+| rupture the vesicle membrane | `k_release` — **this clock** | **phospholipase** |
+| digest the released Hb | `_hb_removal` — already in the model | protease (plasmepsin) |
+
+Plasmepsins are aspartic **proteases** (Banerjee 2002, *"Four plasmepsins are
+active in the P. falciparum food vacuole"*). They act on the **cargo**, not the
+membrane — and the model already uses them for exactly that, in a separate
+term. Milani 2015's *"digested … by resident lipases and proteases"* lumps both
+steps together; Klonis is the more specific source and assigns the membrane to
+the lipase.
+
+Klonis even names a candidate for the membrane step — **PfLPL1 (Pf14_0017)**, a
+lysophospholipase — but reports it in *"one or two bright punctate structures"*
+near the DV rather than in the lumen, from unpublished work. **No time course
+exists** for it or for any other DV phospholipase.
+
+So the honest statement of what this rung assumes:
 
 ```
-k_release(t) ∝ [DV hydrolase](t)
+k_release(t) ∝ [phospholipase](t)     UNMEASURED
+             ∝ s_PM(t)                ASSUMING DV hydrolases are co-regulated
 ```
 
-Garnie's Fig. 3 immunoblot densitometry of PM I and PM IV is the only measured
-time course of DV hydrolase abundance available, and stands here as the proxy
-for that pool.
+**That co-regulation assumption is unsupported** — plasmepsin expression need
+not share timing with a phospholipase. What `s_PM` does supply, and why it is
+still preferred to Model 23's exponential, is that it is **measured** and
+**independent of the iron inventory** — the two structural criteria the old
+clock failed. The enzyme identity is not one of its virtues.
 
 **The exponent is 1 — first order in enzyme — and it is not fitted to a
 convenient fraction.** Scanning it gives a sharp interior optimum exactly
@@ -90,8 +112,11 @@ implied half-life runs 36.5 min at 20 h to 14.7 min at 44 h.
 
 Joint AICc 74.90 → **73.25**.
 
-## Three objections, none of them resolved
+## Four objections, none of them resolved
 
+0. **The enzyme class is wrong.** The membrane is ruptured by a phospholipase;
+   `s_PM` measures aspartic proteases, which act on the cargo in a step the
+   model already has. See above — **this is the most serious of the four**.
 1. **The blot is NF54 material.** Garnie's lanes are NF 1–4, so applying the
    schedule to Dd2 assumes plasmepsin timing transfers between strains. There
    is no Dd2 protease blot.

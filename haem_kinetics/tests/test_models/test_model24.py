@@ -121,12 +121,22 @@ def test_the_dd2_residual_has_no_trend():
     assert abs(float(np.corrcoef(np.array(e.time, float), z)[0, 1])) < 0.4
 
 
-def test_all_three_objections_are_recorded():
-    """AGENTS.md rule 1 and 6: the unresolved problems must be visible."""
+def test_all_four_objections_are_recorded():
+    """AGENTS.md rule 1 and 6: the unresolved problems must be visible.
+
+    Objection 0 is the one that matters most and was added after the project
+    owner asked which hydrolase actually does this: Klonis 2007 assigns the
+    membrane step to a PHOSPHOLIPASE and the Hb step to the proteases, so
+    s_PM is the wrong enzyme class for this term.
+    """
     doc = ' '.join(Model24.__doc__.split())
+    assert 'THE ENZYME CLASS IS WRONG' in doc
+    assert 'PHOSPHOLIPASES' in doc
     assert 'THE BLOT IS NF54 MATERIAL' in doc
     assert 'IT CONTRADICTS NF54' in doc
     assert 'THE FIT CANNOT DISCRIMINATE' in doc
+    # and the rung must not claim s_PM measures the lysing enzyme
+    assert 'NOT A MEASUREMENT OF THE ENZYME THAT DOES THIS JOB' in doc
 
 
 def test_adding_the_protease_term_to_nf54_makes_it_worse():
