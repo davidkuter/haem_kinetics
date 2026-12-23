@@ -109,6 +109,19 @@ Fitting measured series to `X = R + c*delivery` (no model):
 - Physically: 1.253 fg Fe = 1.06 fL of ingested cytosol. At 44 h Dd2's Hb needs
   1.68 fL against an aqueous lumen of 0.153 fL, so 1.53 fL cannot be in the
   pHrodo lumen - the "unseen vesicle volume" AGENTS.md already records.
+- BUILT AND TESTED, does NOT earn a rung: constant clock + reservoir gives
+  Dd2 20.9 / NF54 83.4 / joint 104.3, against Model 21's 107.8 - best joint but
+  by 3.5 at one extra parameter, and Model 19 still beats it on Dd2 (18.2).
+- **Literature contradicts it.** Milani 2015 (data/milani-et-al-2015-...pdf):
+  "Once inside the DV, the single-membrane HCv is digested in the acidic
+  environment of the DV by resident lipases and proteases." No persistent
+  non-digesting vesicle population is described. Also, a CONSTANT reservoir
+  cannot be fed by delivery (it would accumulate to tens of fg), so it must be
+  seeded before 16 h and survive 28 h untouched in a protease-rich compartment.
+- What survives is the OBSERVATION: Dd2's Hb is flat (1.62x) while delivery
+  rises 4.33x; NF54's tracks delivery (4.97x vs 4.66x). One first-order queue
+  cannot do the first. Either k rises in Dd2 or part of the pool is out of the
+  queue, and on Dd2 alone those are degenerate.
 - Caveats: R constant is an assumption; shared-k fit is chi2 31.86/16 points
   and under-predicts NF54 late; NF54's R is negative at -3.2 sigma, so
   something is still missing at NF54's early ages.

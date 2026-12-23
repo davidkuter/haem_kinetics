@@ -1526,7 +1526,58 @@ Dd2 volume check. The reservoir is a measurement of it: haemoglobin inside the
 DV envelope, outside the aqueous lumen, not turning over — i.e. cargo in
 vesicles that have entered the vacuole but are not being lysed.
 
-### Caveats before building a rung on it
+### Built and tested — and it does NOT earn a rung
+
+The description implies a specific model: a **constant** lysis rate (no volume
+term, no exponential) plus an inert reservoir, since `k_apparent` only needs to
+*look* like it rises. Prototyped on the Model 21 chassis, scanning both:
+
+| | Dd2 | NF54 | joint |
+|---|---|---|---|
+| Model 19 — rising clock `exp(⅔Bt)`, no reservoir | **18.2** | 97.5 | 115.7 |
+| Model 21 — volume clock, no reservoir | 30.8 | **77.0** | 107.8 |
+| F1 — constant clock + reservoir | 20.9 (R = 1.0) | 83.4 (R = 0) | **104.3** |
+
+Best joint, but by 3.5 χ² over Model 21 **at one extra parameter**, which AICc
+roughly cancels. And on Dd2 alone the rising clock still wins, 18.2 against
+20.9. So the reservoir is a *viable alternative description, not a better one*.
+
+### The literature contradicts it, and the bookkeeping is awkward
+
+Milani, Schneider & Taraschi 2015 (*Eukaryot Cell* 14:415,
+`data/milani-et-al-2015-...pdf`) reconstructed this pathway in 3D and state the
+fate of the vesicle explicitly:
+
+> "The HCv then fuses its outer membrane with the DV, likely using parasite
+> SNARE proteins, resulting in the delivery of a single-membrane HCv to the DV.
+> **Once inside the DV, the single-membrane HCv is digested in the acidic
+> environment of the DV by resident lipases and proteases.**"
+
+No persistent, non-digesting vesicle population is described anywhere in that
+work. So F1 has **no literature support as a physical pool**.
+
+The bookkeeping compounds this. A reservoir that stays constant **cannot be fed
+by delivery** — any fixed fraction of uptake would accumulate with *cumulative*
+delivery, reaching tens of fg, not 1.25. To remain at 1.25 fg it must be seeded
+once before 16 h and then survive 28 h untouched in an acidic, protease- and
+lipase-rich compartment. That is precisely what Milani says does not happen.
+
+### What survives: the observation, not the mechanism
+
+The measurement stands on its own and any model must reproduce it:
+
+- **Dd2's haemoglobin is nearly constant** (1.2 → 2.0 fg, 1.62×) while its
+  delivery rises 4.33×.
+- **NF54's tracks delivery** (0.32 → 1.59 fg, 4.97×, against 4.66×).
+
+A single first-order queue cannot do the first: with one rate, the standing
+pool is `delivery/k` and must scale with delivery. So **either `k` rises in Dd2
+(Models 19/21) or part of the pool is out of the queue (F1)** — and on Dd2
+alone the two are degenerate, with the rising clock currently ahead. What
+remains unexplained is why the same law should rise in one strain and not the
+other, which is R17's open problem.
+
+### Caveats on the fit itself
 
 - `R` is inferred from 9 points with a 2-parameter fit; 5.5 σ is strong but the
   functional form (`R` strictly constant) is an assumption, not a measurement.
