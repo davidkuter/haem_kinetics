@@ -729,6 +729,16 @@ after R9 and the anchor/volume tests.
 
 ## R11 — Two vesicle populations: the Elliott "Big Gulp" and SHVs
 
+> **Independently corroborated by Garnie et al. themselves**
+> (`data/s42003-025-08991-z.pdf`), who reach the same conclusion from the same
+> measurement: "A noteworthy observation is that the low levels of hemoglobin
+> and gradual increase in total Fe over time do not support one of the modes of
+> uptake previously suggested termed the 'big gulp'. Rather the data support
+> the reliance on cytostomal invaginations as the primary method of uptake in
+> line with other previous findings that have also contradicted the big gulp
+> theory." Our refutation below was derived independently, by fitting, before
+> that passage was read; the agreement is a check on both.
+
 **The hypothesis.** Models 5–19 hold one inner-vesicle pool with one
 first-order lysis rate, i.e. they assume the vesicle population is homogeneous
 and unchanging. Elliott 2008 (*PNAS*, FCR3) measures otherwise — two
@@ -914,3 +924,94 @@ tension (trophozoites hold 61 ± 2 % of parasitised-cell iron against the ~96 %
 these data imply) and it now blocks a delivery law that is otherwise better on
 every other measure.
 
+
+---
+
+## R14 — A fitted lysis "damping" constant producing an Hb steady state
+
+**The hypothesis.** Haemoglobin should approach a plateau rather than rise to
+the last timepoint. Let lysis be damped as digestion proceeds, so the vesicle
+pool settles; fit the damping strength per strain, with Dd2 reaching its
+plateau sooner and higher than NF54.
+
+The motivation is sound and comes straight off the data. Dd2's haemoglobin is
+flat at ~1.95 fg from 26 h, while NF54's is still accelerating at 44 h:
+
+| | 20 h | 26–28 h | 32 h | 38–40 h | 44 h |
+|---|---|---|---|---|---|
+| Dd2 | 1.22 | 2.11 | 1.99 | 1.95 | 1.98 |
+| NF54 | 0.32 | 0.28 | 0.61 | 1.27 | 1.59 |
+
+### Why it fails: the vesicle pool is already quasi-steady
+
+Lysis equilibrates far faster than the window it is being asked to shape. On
+Model 19 the lysis half-life is 16–39 min (Dd2) and 2–6 min (NF54), against a
+24 h scoring window, and the integrated pool sits on its instantaneous
+equilibrium at every age:
+
+| age | Dd2 `H` (fg) | Dd2 `u/k` (×55.8) | NF54 `H` | NF54 `u/k` (×55.8) |
+|---|---|---|---|---|
+| 20 | 1.332 | 1.378 | 0.261 | 0.262 |
+| 28 | 1.576 | 1.595 | 0.308 | 0.309 |
+| 36 | 1.830 | 1.847 | 0.363 | 0.363 |
+| 44 | 2.124 | 2.138 | 0.427 | 0.427 |
+
+`H/(u/k)` is constant at 55.4 → 55.8 — the Fe mass factor — i.e. **the pool is
+within 3 % of `u/k` at 20 h and within 1 % thereafter.** So haemoglobin is not
+relaxing toward anything. It is a pointwise readout:
+
+    Hb(t) = delivery(t) / k_lysis(t)
+
+**There is no relaxation for a damping constant to govern.** A plateau in Hb
+happens if and only if `u(t)/k(t)` is itself flat, i.e. if the lysis clock
+grows exactly as fast as delivery. Dd2's observed plateau already *means* that
+its lysis tracks its delivery — which is precisely what Model 19's 2/3 exponent
+supplies (2.41× rise against the 2.29× required), and why Dd2 scores 18.4.
+
+### Damping has the wrong sign
+
+Damping only ever makes `k` fall, so it makes `u/k` rise *faster*. Scanning the
+damping strength freely and independently per strain (Model 20's chassis with
+the measured PfCRT tie cut, `K_i` over 3e-6 … 1e-1, capacity 1 … 100) produces
+an accelerating curve at every setting, never a plateau:
+
+| strain | cap | K_i | χ² | Hb 20/28/36/44 h |
+|---|---|---|---|---|
+| Dd2 | 1 | 1e-1 | 36.8 | 1.33 / 1.58 / 1.84 / **4.11** |
+| Dd2 | 30 | 3e-5 | 214.6 | 0.19 / 0.41 / 1.22 / **6.21** |
+| NF54 | 10 | 1e-4 | 99.9 | 0.24 / 0.35 / 0.60 / 1.45 |
+
+Dd2's best damped fit (36.8) is worse than undamped Model 19 (18.4), and its
+44 h point runs away to 4.11 fg against 1.98 measured.
+
+Saturable (Michaelis–Menten) lysis was tested in the same breath, on the same
+reasoning — `flux = Vmax(t)·H/(K+H)`, which reduces exactly to Model 19 as
+`K → ∞`. Both strains drive `K` to infinity; every finite value is worse
+(Dd2 best 27.8, NF54 best 115.3, both at the no-saturation limit). Saturation
+is positive feedback on the pool, not damping.
+
+### What the data actually demands: opposite trends
+
+Taking delivery as the measured inventory derivative and dividing by measured
+haemoglobin — no model at all — gives the required lysis trend:
+
+| | required `k`, relative |
+|---|---|
+| **Dd2** 28 → 44 h | 0.096 → 0.634, **rises ~6.6×** |
+| **NF54** 30 → 44 h | 2.797 → 0.802, **falls ~3.5×** |
+
+**The two strains require opposite lysis trends over the second half of the
+cycle.** No single-signed mechanism — damping included — can supply both. This
+is the structural reason Model 20's trade-off table has no shared setting, and
+it is a property of the measurement, not of the chassis.
+
+### The tension this exposes with Garnie's own interpretation
+
+Garnie attributes the strain difference to PfCRT: "these differing observations
+support the observations that PfCRT mutations in Dd2 parasites affect
+hemoglobin processing relative to wild-type parasites", via impaired peptide
+export in mutant PfCRT (Shafik 2020). But that mechanism damps lysis in **Dd2**,
+and Dd2 is the strain whose lysis must *rise*. The peptide story predicts the
+wrong strain. It explains the Hb **level** (Dd2 higher, 6.8× lower lytic
+capacity) and gets the **trend** backwards — which is exactly how Model 20
+behaves: NF54's Hb improves 3.1× and Dd2's degrades 30×.

@@ -69,6 +69,17 @@ class Constants:
     #: Garnie authors directly rather than resolved here. The percentages,
     #: which that paper leads with, are not in question.
     #:
+    #: THE PAPER DOES NOT ADDRESS THIS. The published article is now in
+    #: data/s42003-025-08991-z.pdf (Commun Biol 8:1564, 2025). It reports the
+    #: absolute fg/cell series (Fig. 4E-H) and the percentage shares, but
+    #: nowhere compares the absolute total Fe against the host cell's own iron
+    #: content, and does not cite Egan 2002 "Fate of haem iron" - though
+    #: T. J. Egan is a co-author. There is no limitations passage on the
+    #: absolute scale and no reconciliation to attribute. So the ~100 % (Dd2)
+    #: and ~115 % (NF54) of a mean red cell's iron implied at 44 h is an
+    #: unaddressed consequence of the published numbers, not a point the
+    #: authors argue for.
+    #:
     #: The Dd2 47 h point (167.5 fg = MCH 48.4 pg) is above any red cell at
     #: all, including macrocytic anaemia, and is excluded from scoring.
     #:
