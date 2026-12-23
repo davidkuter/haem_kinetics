@@ -17,6 +17,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
+from haem_kinetics.components.constants import Constants
 from haem_kinetics.components.experimental_data import ExperimentalData
 from haem_kinetics.models.haemozoin import hz_volume_fl
 from haem_kinetics.models.helpers import garnie_vol_dv_fl
@@ -52,6 +53,9 @@ def load(strain, loader):
     out = {k: d[k].to_numpy(float) for k in ('Hb', 'Hm', 'Hz')}
     out.update(age=ages, lumen=lumen, total=lumen + crystal)
     out['sum'] = out['Hb'] + out['Hm'] + out['Hz']
+    # Quadrature SEM on the inventory, for the absolute-Fe panel.
+    out['sum_sem'] = np.sqrt(sum(
+        d[f'{k}:SEM'].to_numpy(float) ** 2 for k in ('Hb', 'Hm', 'Hz')))
     return out
 
 
@@ -61,7 +65,7 @@ def at(series, key):
 
 def main():
     dd2, nf54 = load('Dd2', 'no_drug_dd2'), load('NF54', 'no_drug_nf54')
-    fig, axes = plt.subplots(1, 3, figsize=(14.5, 4.5))
+    fig, axes = plt.subplots(1, 4, figsize=(19.0, 4.5))
 
     # (a) species share of each strain's own total Fe
     for name, s, ls in (('Dd2', dd2, '-'), ('NF54', nf54, '--')):
@@ -102,6 +106,28 @@ def main():
     axes[2].set_ylim(0, 4.6)
     axes[2].legend(frameon=False, fontsize=8.5, loc='upper left')
     _style(axes[2], 'volume (fL)')
+
+    # (d) absolute total Fe per cell, with each strain's host budget
+    for name, sdat, colour, budget in (
+            ('Dd2', dd2, C_AQUA, Constants(strain='Dd2').total_fe_fg_cell),
+            ('NF54', nf54, C_VIOLET, Constants(strain='NF54').total_fe_fg_cell)):
+        axes[3].errorbar(sdat['age'], sdat['sum'], yerr=sdat['sum_sem'],
+                         color=colour, lw=2.4, marker='o', ms=4.5,
+                         mfc='white', mew=1.6, capsize=3, elinewidth=1.2,
+                         label=f'{name} total Fe')
+        axes[3].axhline(budget, color=colour, lw=1.2, ls=':', alpha=0.9)
+        axes[3].annotate(f'{name} host budget {budget:.0f} fg',
+                         xy=(43.8, budget), ha='right', va='bottom',
+                         fontsize=7.5, color=colour)
+    # Combrinck 2013 measured 58 +/- 2 fg at 32 h, implying ~97 fg of host haem
+    axes[3].errorbar([32.0], [58.0], yerr=[2.0], color=C_RED, marker='D',
+                     ms=5, mfc='white', mew=1.6, capsize=3, elinewidth=1.2,
+                     linestyle='none', label='Combrinck 2013, 32 h')
+    axes[3].set_title('Absolute Fe per cell against the host supply',
+                      color=INK, fontsize=11)
+    axes[3].legend(frameon=False, fontsize=8.5, loc='lower right')
+    axes[3].set_ylim(0, 142)
+    _style(axes[3], 'total DV Fe (fg/cell)')
 
     fig.suptitle('Dd2 against NF54: haemoglobin differs most, haemozoin '
                  'barely at all, and the vacuole most of all',
