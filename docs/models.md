@@ -35,6 +35,7 @@ Every addition to the ladder must be **mechanistically accountable** (chemistry 
 | [Model 18](models/model18.md) | `model18.py` | Model 16 with **`s_PM(t)` removed entirely**: inner-vesicle lysis is clocked by the parasite growth already in the delivery law, `k_release = k_Klemba·exp(B(t−t_ref))`. Best χ²/AICc/BIC in the ladder at k = 3, removes a data dependency, and drops the 24 h Hb bump the blot was imposing |
 | [Model 19](models/model19.md) | `model19.py` | Model 18 with the lysis clock scaled by parasite **surface area** instead of mass, `k_release = k_Klemba·exp(⅔·B(t−t_ref))` — lysis is a membrane process, delivery is a volume one. The ⅔ is geometry, not a fit. Best χ²/AICc/BIC in the ladder at k = 3; Hb finally rises instead of sitting flat |
 | [Model 20](models/model20.md) | `model20.py` | **Lysis inhibited by the peptides it produces**: a lumenal peptide pool, exported by PfCRT at the measured 0.405 isoform ratio, divides the lysis rate constant. Against measured delivery NF54 needs a clock that falls 3.9×, and product inhibition supplies it — NF54 Hb χ²_red 5.76 → **1.86**. **Regresses Dd2 (18.4 → 217.0); Model 19 remains better for the pair** |
+| [Model 21](models/model21.md) | `model21.py` | **Lysis clocked by each strain’s measured DV geometry**: `k_release ~ (V_ref/V_DV(t))^(1/3)`, the encounter rate of a vesicle with the vacuole membrane, on Garnie’s own per-strain pHrodo lumen. Replaces a nearly strain-blind parasite-growth proxy with the most strain-divergent quantity measured — Dd2’s vacuole is larger and peaks 8 h earlier, so its clock rises while NF54’s falls, the opposite trends R14 showed the data demand. NF54 Hb χ²_red 5.76 → **2.60**, joint **117.0** (ladder best), at Model 19’s parameter count. **Does not unify the strains**: the per-strain capacity survives at 5.62× |
 | [Model 99](models/model99.md) | `model99.py` | **What-if** (not mechanistic): Model 9a with Garnie-tuned `k_release` and `K_xtal` (`f_exp` unchanged) |
 
 Hypotheses that were built, scored and rejected: [`docs/rejected_hypotheses.md`](rejected_hypotheses.md) (R1–R4).
@@ -344,6 +345,7 @@ Legacy imports: `from haem_kinetics.models.legacy import LegacyModel3` (etc.).
 | Model 18 | 22.1 | 3 | 29.1 | 1.11 / 0.56 / 0.78 | 9089.8 | 3 | 9097.2 | 1288.17 / 9.02 / 1.34 |
 | Model 19 | 18.4 | 3 | 25.5 | 0.73 / 0.54 / 0.78 | 108.6 | 3 | 116.0 | 5.76 / 8.74 / 1.02 |
 | Model 20 | 217.0 | 5 | 229.9 | 22.15 / 0.98 / 0.98 | 88.1 | 5 | 102.1 | 1.86 / 9.70 / 1.02 |
+| Model 21 | 27.6 | 3 | 34.6 | 1.85 / 0.52 / 0.70 | 89.4 | 3 | 96.8 | 2.60 / 9.15 / 1.02 |
 
 Dd2 is scored on 27 points (9 ages × 3 series), NF54 on 21 (7 ages).
 Each strain is scored against its own measured fractionation table,
