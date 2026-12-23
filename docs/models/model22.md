@@ -1,4 +1,4 @@
-# Model 22 — the DV lipid fraction measured per strain
+# Model 22 — the Fe(III) lipid-partitioning capacity, calibrated per strain
 
 ![Model 22](../../examples/model22.png)
 
@@ -16,6 +16,17 @@ Model 22   vol_fract_lip = 0.0160     Dd2   (unchanged)
 ```
 
 Nothing else moves — no rate law, no schedule, no other constant.
+
+> **Read this before quoting the rung.** `vol_fract_lip` and `K_partition`
+> enter the integrated equations **only** through the aqueous fraction
+> `φ = (1−f)/(1+f+f·K_p)`, so only **φ** is identifiable.
+> [`model_interpretation.md`](../model_interpretation.md) already records their
+> correlation as **−0.960** and recommends reporting φ rather than the two
+> separately. This rung moves **φ from 0.1333 (Dd2) to 0.1053 (NF54), a factor
+> of 1.27**, and the *identical* fit is obtained by keeping `f = 0.016` and
+> raising `K_partition` from 398 to **520.5**. What is calibrated is a
+> per-strain **partitioning capacity** — volume × affinity. It is **not** a
+> measured lipid volume. See [§What this does not establish](#what-this-does-not-establish).
 
 The lipid fraction sets how much Fe(III) sits in the lipid phase rather than
 the aqueous one, and crystallisation draws only from the aqueous pool. So it
@@ -63,33 +74,58 @@ tau(t) = Hm_measured(t) / delivery(t)
 and inverting `tau = (1 + k_eff)/k_hz` gives `vol_fract_lip` at every age, with
 errors propagated from the measured Hm SEM.
 
-### Constancy holds — and it is now a test, not an assumption
+### No time trend, and structured alternatives are crushed
 
-| | lumen swing over the window | linear term buys |
+A linear term buys Δχ² = **0.08** (Dd2) and **1.48** (NF54); a constant fits at
+χ²_red **0.46** and **0.75**. Alternatives fare far worse (Δχ² against the
+constant, Dd2 / NF54):
+
+| alternative | meaning | Δχ² |
 |---|---|---|
-| **Dd2** | **5.3×** (0.153 → 3.557 fL) | Δχ² = **0.08** |
-| **NF54** | **11.1×** (0.141 → 2.745 fL) | Δχ² = **1.48** |
+| `f ∝ 1/V_DV` | constant lipid *amount* | +126 / +503 |
+| `f ∝ Hz/V_DV` | lipid tracks the crystal | +165 / +235 |
+| `f ∝ T(t)` | lipid grows with cumulative Fe | +44 / +141 |
 
-The measured lumen swings by an order of magnitude and the recovered fraction
-does not track it: a constant fits at χ²_red **0.46** (Dd2) and **0.75**
-(NF54). So the lipid volume scales with the DV volume, which is what a
-*fractional* volume means. Myburgh's assumption survives contact with a
-measured schedule.
+Two qualifications. **Absence of a trend is not proof of constancy**: the 2 σ
+slope band still permits a **±37 % (Dd2) / ±23 % (NF54)** drift across the
+window — a within-strain drift as large as the between-strain difference
+claimed here is *not* excluded. And `τ = Hm/delivery` is **volume-free**, so
+"the fraction does not track the lumen" is not something this derivation could
+have discovered; the lumen enters only through the alternatives above. (An
+earlier version of this page quoted 5.3× and 11.1× lumen swings; the actual
+swings over the scored ages are **23.3×** and **19.5×**.)
 
-### The strains differ, at 3.6 σ
+### The strains differ — at about 1.4 σ, not 3.6 σ
 
-| | recovered `vol_fract_lip` |
-|---|---|
-| Dd2 | 0.01414 ± 0.00090 |
-| NF54 | 0.01895 ± 0.00061 |
-| **ratio** | **1.340 ± 0.096** → **3.6 σ from equal** |
+| error model | ratio | significance |
+|---|---|---|
+| Hm SEM only | 1.340 ± 0.096 | 3.6 σ |
+| **+ delivery covariance** | **1.294 ± 0.213** | **1.4 σ** |
 
-Cross-checked against a full-model χ² scan, which makes no quasi-steady
-approximation: it returns **the same ratio, 1.34**, and a *uniform* 10 % higher
-level in both strains. That uniformity is the expected signature of the
-approximation — production lags delivery through the Hb and Fe(II) steps — and
-correcting for it gives Dd2 **0.0156** and NF54 **0.0208**. Dd2 therefore keeps
-0.0160, inside its own error, and only NF54 moves.
+The first row propagates the Hm error bars alone. But the recovered fraction
+depends on `delivery = A·B·exp(B·t)`, itself a per-strain χ² fit whose A and B
+are correlated at **r = −0.98** and which carries 3–16 % uncertainty across the
+window. Propagating that as well — 3000 draws over the joint covariance *and*
+the Hm SEM — gives **1.4 σ, with 7.4 % of draws at ratio ≤ 1**. The full-model
+χ² scan holds A and B fixed too, so it does not repair this. **1.4 σ is the
+defensible figure.**
+
+`k_hz` does cancel: the ratio moves only 1.376 → 1.314 across `k_hz` 0.08 →
+0.20, so `k_hz` sets the level, not the ratio.
+
+### These are χ² optima — a calibration, not a measurement
+
+NF54's 0.0208 sits on its χ² minimum; Dd2's own minimum is 0.0156. The "uniform
+10 % lag correction" is the factor mapping derived onto fitted. That it is
+uniform across both strains is a genuine, non-trivial check on the quasi-steady
+approximation — but it is read off the scan, not computed from the Hb and
+Fe(II) lags it is attributed to.
+
+**Dd2 ships 0.0160, which is Myburgh's shared value, not its own derived
+0.0156.** They are within Dd2's error and differ by Δχ² = 0.06, so nothing
+turns on it — but Dd2 is still carrying the mixed-strain constant this page
+criticises, and the lag factors are then 1.132 and 1.098 rather than strictly
+uniform.
 
 ## What it buys
 
@@ -99,11 +135,14 @@ correcting for it gives Dd2 **0.0156** and NF54 **0.0208**. Dd2 therefore keeps
 | **Model 22** | 30.8 | 2.17 / 0.61 / 0.64 | **29.8** | 2.45 / **0.75** / 1.05 | **60.6** |
 
 **NF54's free haem goes 7.55 → 0.75.** That series was roughly 77 % of NF54's
-total error and had survived every rung since Model 7. Dd2 does not move at
-all, because its lipid fraction does not change.
+total error and had survived every rung since Model 7. Dd2's χ² is unchanged
+because its constant is unchanged.
 
-For the first time, **the two strains score alike on one chassis** — 30.8
-against 29.8.
+**The strains do not score alike**, despite the similar totals: Dd2 is scored
+on 27 points and NF54 on 21, so **per point it is 1.141 against 1.419 — NF54 is
+still 24 % worse.** And by AICc Dd2 is strictly *worse* than Model 21,
+37.87 → 40.64, because it pays for a parameter it does not use. Joint AICc
+still falls hard, 122.28 → 80.94.
 
 ## Accounting
 
@@ -111,6 +150,40 @@ against 29.8.
 than tuned, but it is derived from the same Hm series that is scored, so it is
 not independent and is counted. The rung still wins decisively on NF54:
 Δχ² = −47 for one parameter.
+
+## What this does not establish
+
+**A competing account with an actual measurement behind it.** Because only φ is
+identifiable, the strain difference may live in *affinity* rather than *volume*
+— and the affinity branch has a measurement while the volume branch does not.
+Klonis *et al.* 2007 (*Biochem J* 407:343,
+[`data/bj20070934.pdf`](../../data/)) report DV pH per strain:
+
+| strain | | DV pH |
+|---|---|---|
+| HB3 | CQS | 5.35 |
+| 3D7 | CQS | 5.48 ± 0.05 |
+| 7G8 | CQR | 5.55 |
+| **Dd2** | CQR | **5.62 ± 0.12** |
+
+Fe(III)PPIX partitions into neutral lipid as its **neutral** form, so a
+0.14-unit pH difference shifts the partitionable fraction; on a pKa anywhere in
+4.5–5.0 that is a **1.3× effect — the right size and the right sign**, with Dd2
+(more alkaline) on the low-φ side as required. Caveats: *P* = 0.078 for CQS vs
+CQR, the pKa is assumed, and 3D7 is not NF54.
+
+**And nothing supports the volume reading.** A search of `data/` (19 PDFs) and
+the web found nothing either supporting *or* contradicting a Dd2-vs-NF54
+difference in DV neutral-lipid content. Pisciotta 2007 is 3D7 only; the 2015
+Dd2 lipidomics is whole-parasite with no 3D7 arm; Jackson 2004 has no strain
+comparison. So the volume reading is **unsupported rather than refuted**, and
+the pH reading is the better-grounded of the two.
+
+**Do not say NF54's vacuole holds ~30 % more lipid.** Multiplying the shipped
+`f` by the measured lumen would imply Dd2 shedding **96 %** of its nanosphere
+lipid between 32 and 44 h while crystallisation continues — contradicting
+Pisciotta's picture and `AGENTS.md`'s reading of the late collapse as aqueous
+displacement. The model computes no lipid volume and needs none.
 
 ## Known limits
 

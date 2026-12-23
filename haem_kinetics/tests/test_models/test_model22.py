@@ -86,8 +86,17 @@ def test_the_lipid_fraction_is_constant_despite_a_swinging_lumen():
         assert chi_c - chi_l < 2.0, (strain, chi_c - chi_l)
 
 
-def test_the_strains_differ_at_more_than_three_sigma():
-    """The rung's whole content, and it is a measurement rather than a fit."""
+def test_the_strains_differ_but_only_at_about_one_and_a_half_sigma():
+    """The rung's content, and it is a CALIBRATION, not a measurement.
+
+    The Hm-SEM-only error gives 1.34 +/- 0.096 (3.6 sigma). That figure is
+    conditional on the delivery calibration being exact, which it is not:
+    A and B are themselves a per-strain chi^2 fit, correlated at r = -0.98,
+    carrying 3-16% uncertainty across the window. Propagating that too gives
+    about 1.3 +/- 0.21, i.e. ~1.4 sigma. This test pins the stat-only figure
+    because it is cheap and deterministic; the DEFENSIBLE claim is the 1.4
+    sigma one, and the docstring must not be read as more than that.
+    """
     vals = {}
     for strain in ('Dd2', 'NF54'):
         _age, f, sf = _recovered_flip(strain)
@@ -146,8 +155,13 @@ def test_best_joint_score_in_the_ladder_and_the_strains_now_score_alike():
     assert joint21 == pytest.approx(107.8, abs=1.0)
     assert d22 + n22 == pytest.approx(60.6, abs=1.0)
     assert d22 + n22 < joint21 / 1.5
-    # the point of the ladder: one chassis fitting both strains comparably
-    assert abs(d22 - n22) < 5.0, (d22, n22)
+    # NOT "the strains score alike": Dd2 is scored on 27 points and NF54 on
+    # 21, so the similar raw totals hide NF54 still being ~24 % worse per
+    # point. Pin that honestly rather than the flattering comparison.
+    per_dd2, per_nf54 = d22 / 27.0, n22 / 21.0
+    assert per_dd2 == pytest.approx(1.14, abs=0.05)
+    assert per_nf54 == pytest.approx(1.42, abs=0.05)
+    assert per_nf54 > per_dd2
 
 
 def test_the_extra_parameter_is_declared_and_earns_its_place():
@@ -156,10 +170,44 @@ def test_the_extra_parameter_is_declared_and_earns_its_place():
     assert _chi2(n21) - _chi2(n22) > 40.0
 
 
-def test_nf54_override_is_honoured_and_dd2_is_untouched():
-    assert as_nf54(Model22)().const.vol_fract_lip == pytest.approx(0.0208)
-    assert Model22().const.vol_fract_lip == pytest.approx(0.0160)
-    assert as_nf54(Model21)().const.vol_fract_lip == pytest.approx(0.016)
+def test_nf54_override_reaches_the_integrated_equations():
+    """Assert on _k_eff, which is the only route into the ODEs.
+
+    `const.vol_fract_lip` is kept in step but nothing on the integrated path
+    reads it, so asserting on it alone would pass even if the rung were inert.
+    """
+    from haem_kinetics.models.helpers import lipid_over_aq_ratio
+
+    for cls, f in ((Model22, 0.0160), (as_nf54(Model22), 0.0208)):
+        m = cls()
+        expected = lipid_over_aq_ratio(f, m.const.K_partition)
+        assert m._k_eff == pytest.approx(expected), cls
+        assert m.const.vol_fract_lip == pytest.approx(f)
+    # Model 21 and earlier stay on the shared value.
+    assert as_nf54(Model21)()._k_eff == pytest.approx(
+        lipid_over_aq_ratio(0.016, Model21().const.K_partition))
+
+
+def test_only_phi_is_identifiable_so_the_claim_is_capacity_not_volume():
+    """vol_fract_lip and K_partition trade off exactly; guard the framing.
+
+    docs/model_interpretation.md records corr = -0.960 and recommends
+    reporting phi. The same fit is reached by holding f at Dd2's value and
+    raising K_partition instead, so this rung cannot distinguish a lipid
+    VOLUME difference from an AFFINITY one.
+    """
+    from scipy.optimize import brentq
+
+    from haem_kinetics.models.helpers import lipid_aqueous_fraction
+
+    K = Model22().const.K_partition
+    target = lipid_aqueous_fraction(Model22.NF54_VOL_FRACT_LIP, K)
+    k_alt = brentq(
+        lambda k: lipid_aqueous_fraction(Model22.VOL_FRACT_LIP, k) - target,
+        50.0, 5000.0)
+    assert k_alt == pytest.approx(520.5, abs=2.0)
+    assert 'not a measurement of a lipid volume' in ' '.join(
+        Model22.__doc__.split()).lower() or 'NOT a measurement of a lipid volume' in Model22.__doc__
 
 
 def test_conserves_iron_against_the_host_budget():

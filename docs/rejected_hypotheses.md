@@ -1479,6 +1479,14 @@ zero.** NF54's is zero or negative. Neither strain's free haem has one — both
 are pure flux, with a residence time near one hour (0.893 h Dd2, 1.107 h NF54,
 only 1.24× apart, i.e. free haem is nearly unified already).
 
+*(Model 22 later acts on exactly this 1.24×, calibrating the lipid-partitioning
+capacity per strain and taking NF54's free haem from χ²_red 7.55 to 0.75. The
+two readings are consistent — the gap is small in ratio and large in χ² because
+NF54's Hm error bars are tight — but do not quote "nearly unified already" and
+Model 22's strain difference as if they were independent findings. They are the
+same number. Its significance, once the delivery calibration is propagated, is
+1.4 σ.)*
+
 ### It explains the clock requirement, which is otherwise unexplainable
 
 R17 showed Dd2 requires `k` to rise 2.66× while NF54 requires flat, and that no

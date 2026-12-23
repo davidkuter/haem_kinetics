@@ -107,7 +107,28 @@ Branch: **`dk_ai-help`**. Not pushed.
 - The non-zero 20 h values are STEADY-STATE LEVELS, not seeds. Only a rate
   change can move them.
 
-### SOLVED by Model 22: NF54 free-haem residence time
+### Model 22 REVIEW FINDINGS (applied 2026-12-23) - read before quoting it
+A review agent scrutinised Model 22; its two blocking findings were verified
+independently and the rung's CLAIMS were corrected (the constants and the fit
+gain stand):
+- **Only phi is identifiable.** vol_fract_lip and K_partition enter solely
+  through phi = (1-f)/(1+f+f*K_p); the same fit follows from K_partition
+  398 -> 520.5. docs/model_interpretation.md already said this (corr -0.960,
+  recommendation 4). So the result is a partitioning CAPACITY, not a lipid
+  volume. Never quote it as "NF54's DV holds 30% more lipid".
+- **1.4 sigma, not 3.6.** The 3.6 figure propagated the Hm SEM only; delivery
+  (A,B) is itself a fit with r = -0.98 and 3-16% uncertainty. Full MC: ratio
+  1.294 +/- 0.213, 7.4% of draws <= 1. Verified independently.
+- A COMPETING account has the only relevant measurement: Klonis 2007
+  (data/bj20070934.pdf) gives DV pH 3D7 5.48 +/- 0.05 vs **Dd2 5.62 +/- 0.12**,
+  and pH-dependent neutral-form partitioning predicts the same ~1.3x.
+- Lumen swings are 23.3x / 19.5x, not the 5.3x / 11.1x first written.
+- The strains do NOT "score alike": 27 vs 21 points, so per point 1.141 vs
+  1.419 - NF54 still 24% worse. Dd2's AICc WORSENS 37.87 -> 40.64.
+- Constancy is "no trend detected", not confirmed: the 2-sigma band allows
+  +/-37% / +/-23% drift. Structured alternatives ARE crushed (+44 to +503).
+
+### Still true after the review: NF54 free-haem residence time
 vol_fract_lip was never a measurement - Myburgh S4.4.3.2 divides NF54's lipid
 AMOUNT (from 77 fg Fe, via Pisciotta's 3D7 lipid:heme) by Dd2's DV VOLUME
 (Gligorijevic 5.6 fL at 32 h). Unavoidable then: no per-strain volume series
