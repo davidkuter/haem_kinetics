@@ -119,9 +119,17 @@ gain stand):
 - **1.4 sigma, not 3.6.** The 3.6 figure propagated the Hm SEM only; delivery
   (A,B) is itself a fit with r = -0.98 and 3-16% uncertainty. Full MC: ratio
   1.294 +/- 0.213, 7.4% of draws <= 1. Verified independently.
-- A COMPETING account has the only relevant measurement: Klonis 2007
-  (data/bj20070934.pdf) gives DV pH 3D7 5.48 +/- 0.05 vs **Dd2 5.62 +/- 0.12**,
-  and pH-dependent neutral-form partitioning predicts the same ~1.3x.
+- The review proposed a pH account (Klonis 2007, data/bj20070934.pdf: DV pH
+  3D7 5.48 +/- 0.05 vs Dd2 5.62 +/- 0.12). **It is REFUTED, twice over:**
+  (i) that difference is not significant - 0.14 +/- 0.13, p ~ 0.37 direct,
+  p = 0.078 grouped; (ii) Asher/de Villiers/Egan 2007
+  (data/s00775-006-0170-1.pdf) measure pKa,M = 7.3 for the Fe(III)PPIX
+  monomer, ~1.8 units ABOVE the DV pH, so 0.14 units moves the neutral
+  fraction by 0.6%, not the ~30% needed. (Open caveat: if the propionates
+  rather than the axial water govern partitioning, pKa ~4.5-4.8 would give
+  1.6-1.9x; that paper assumes ionised carboxylates and does not report their
+  pKas.) So NEITHER branch is supported and phi's strain difference is
+  UNATTRIBUTED. Do not resurrect the pH story without new pH data.
 - Lumen swings are 23.3x / 19.5x, not the 5.3x / 11.1x first written.
 - The strains do NOT "score alike": 27 vs 21 points, so per point 1.141 vs
   1.419 - NF54 still 24% worse. Dd2's AICc WORSENS 37.87 -> 40.64.

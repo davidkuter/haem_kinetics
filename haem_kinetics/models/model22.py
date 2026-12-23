@@ -139,11 +139,26 @@ class Model22(Model21):
     volume - and the affinity branch has a measurement while the volume branch
     does not. Klonis et al. 2007 (Biochem J 407:343, data/bj20070934.pdf)
     report DV pH per strain: 3D7 5.48 +/- 0.05, HB3 5.35, 7G8 5.55, **Dd2 5.62
-    +/- 0.12**. Fe(III)PPIX partitions into neutral lipid as its NEUTRAL form,
-    so an 0.14-unit pH difference shifts the partitionable fraction, and on a
-    pKa anywhere in 4.5-5.0 that is a 1.3x effect - the right size and the
-    right sign, with Dd2 (more alkaline) on the low-phi side as required.
-    Caveats: P = 0.078 for CQS vs CQR, the pKa is assumed, and 3D7 is not NF54.
+    +/- 0.12**, with Dd2 (more alkaline) on the low-phi side as required.
+
+    THAT ACCOUNT DOES NOT SURVIVE, on two counts:
+
+      1. The pH difference is NOT significant. 0.14 +/- 0.13, t = 1.08,
+         p ~ 0.37 for 3D7 vs Dd2; p = 0.078 grouped CQS vs CQR.
+      2. The measured pKa is in the wrong place. Asher, de Villiers & Egan
+         2007 (J Biol Inorg Chem 12:101, data/s00775-006-0170-1.pdf) give
+         pKa,M = 7.3 +/- 0.2 for the Fe(III)PPIX monomer (dimer 6.2 and 8.5).
+         The DV sits ~1.8 units BELOW 7.3, where the species is already 98%
+         protonated, so 0.14 pH units moves the neutral fraction by 0.6% - not
+         the ~30% needed. (Caveat: if the partitioning species instead needs
+         both PROPIONATES protonated, pKa ~4.5-4.8, the same shift would give
+         1.6-1.9x. That paper assumes ionised carboxylates and does not report
+         their pKas, so which pKa governs is unresolved - but point 1 blocks
+         the account either way.)
+
+    So NEITHER branch is supported: the volume reading has no measurement and
+    the pH reading has a non-significant one. The strain difference in phi is
+    recorded as unattributed.
 
     A search of data/ (19 PDFs) and the web found NOTHING either supporting or
     contradicting a Dd2-vs-NF54 difference in DV neutral-lipid content.

@@ -166,11 +166,33 @@ Klonis *et al.* 2007 (*Biochem J* 407:343,
 | 7G8 | CQR | 5.55 |
 | **Dd2** | CQR | **5.62 ± 0.12** |
 
-Fe(III)PPIX partitions into neutral lipid as its **neutral** form, so a
-0.14-unit pH difference shifts the partitionable fraction; on a pKa anywhere in
-4.5–5.0 that is a **1.3× effect — the right size and the right sign**, with Dd2
-(more alkaline) on the low-φ side as required. Caveats: *P* = 0.078 for CQS vs
-CQR, the pKa is assumed, and 3D7 is not NF54.
+Fe(III)PPIX partitions into neutral lipid as its **neutral** form, so a pH
+difference shifts the partitionable fraction, with Dd2 (more alkaline) on the
+low-φ side as required — the right sign.
+
+**But this account does not survive two checks**, and both were raised by the
+project owner:
+
+1. **The pH difference is not significant.** 3D7 5.48 ± 0.05 against Dd2
+   5.62 ± 0.12 is 0.14 ± 0.13, i.e. *t* = 1.08, **p ≈ 0.37**. The grouped
+   CQS-vs-CQR comparison is p = 0.078. Neither establishes a strain difference.
+2. **The measured pKa is in the wrong place.** Asher, de Villiers & Egan 2007
+   (*J Biol Inorg Chem* 12:101, [`data/s00775-006-0170-1.pdf`](../../data/))
+   measure **pKa,M = 7.3 ± 0.2** for the Fe(III)PPIX monomer, with dimer values
+   6.2 and 8.5. The DV sits ~1.8 units *below* 7.3, where the species is
+   already 98 % protonated, so 0.14 pH units moves the neutral fraction by
+   **0.6 %** — not the ~30 % required.
+
+   The one caveat: if the partitioning species instead requires both
+   **propionates** protonated (typical pKa ≈ 4.5–4.8, not measured in that
+   paper, which assumes ionised carboxylates in its modelling), the same
+   0.14 units would give 1.6–1.9×. So the effect size hinges on which pKa
+   governs partitioning, and that is unresolved — but point 1 blocks the
+   account regardless of point 2.
+
+So the affinity branch is **not** better grounded after all. Both readings of
+the φ difference are unsupported: the volume branch has no measurement, and the
+pH branch has a non-significant one plus an unresolved speciation question.
 
 **And nothing supports the volume reading.** A search of `data/` (19 PDFs) and
 the web found nothing either supporting *or* contradicting a Dd2-vs-NF54
