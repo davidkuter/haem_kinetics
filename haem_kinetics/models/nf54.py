@@ -143,6 +143,11 @@ def as_nf54(cls, model_name=None):
     if hasattr(cls, 'UPTAKE_A_FG') and hasattr(cls, 'UPTAKE_B_PER_MIN'):
         attrs['UPTAKE_A_FG'] = NF54_UPTAKE_A_FG
         attrs['UPTAKE_B_PER_MIN'] = NF54_UPTAKE_B_PER_MIN
+    if hasattr(cls, 'K_LYSIS_REF_PER_MIN'):
+        # Model 21 onward states lysis as ONE fitted rate per strain rather
+        # than a base constant times a ratio; see Model21.K_LYSIS_REF_PER_MIN.
+        attrs['K_LYSIS_REF_PER_MIN'] = getattr(
+            cls, 'NF54_K_LYSIS_REF_PER_MIN', cls.K_LYSIS_REF_PER_MIN)
     if hasattr(cls, 'LYSIS_CAPACITY_REL'):
         # A rung may fit its own NF54 capacity (Model 20 does, because the
         # peptide term changes what the capacity has to absorb). Its own value

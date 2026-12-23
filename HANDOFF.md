@@ -34,7 +34,8 @@ NF54. It does NOT fix the early-pool deficit (Dd2 20 h Hb 0.683 -> 0.746 against
 | `4b1b33a` | R15 (seed reformulation) and R16 (biphasic delivery) in `docs/rejected_hypotheses.md` |
 | `85c9560` | Transport model selection on NF54 appended to R16 |
 | `06ac1f8` | SEM-weighted transport adopted; solver tolerance 1e-8 -> 1e-10; sol.success now asserted; all tables/figures regenerated |
-| (latest) | NF54 Fe budget requoted as mean + 3.5 SD (129.29 fg), removing the 44 h host-exhaustion cliff; tables/figures regenerated |
+| `41d44ee` | NF54 Fe budget requoted as mean + 3.5 SD (129.29 fg), removing the 44 h host-exhaustion cliff; tables/figures regenerated |
+| (latest) | Lysis stated as ONE fitted constant per strain; R17 (s_PM clock) and R18 (peptide level bound) |
 
 Earlier in the session (already on the branch): `f24b34c` Model 21.
 Branch: **`dk_ai-help`**. Not pushed.
@@ -92,6 +93,28 @@ Branch: **`dk_ai-help`**. Not pushed.
   (Model 20 NF54: -1.4e-9 at 1e-8, -4.2e-6 at 1e-10). No setting makes it exactly
   zero; total Fe conservation holds to 1e-3 fg throughout and IS asserted strictly.
 
+### What each strain's lysis clock must do (R17) — THE open problem
+Model-independent, from `k_required = delivery / Hb_measured`:
+
+    rise 20->44 h    required   V^(-1/3) M21   exp(2/3 B t) M19   s_PM
+    Dd2                 2.66x   1.64x (dips)   2.65x  <- solved    2.48x
+    NF54          0.95x (FLAT)   0.50x          2.79x              2.48x
+
+- **Dd2 is solved by Model 19's clock** (0.4 % off). Do not flatten it.
+- **NF54 needs a FLAT clock.** Every law in the ladder rises, so none can work.
+- Model 21's volume clock DIPS at 32 h where Dd2's lumen peaks; the data shows
+  no dip, and that is the origin of Dd2's mid-cycle Hb overshoot.
+
+### Peptide / PfCRT (R18)
+- Peptide backup in Dd2 is a real candidate for the lysis LEVEL: the fitted
+  constants say NF54 lyses 5.62x faster, which is Dd2 being inhibited.
+- **Bounded at 2.47x** by Shafik's measured transport ratio (Dd2 = 40.5 % of
+  3D7): at quasi-steady state [P] ~ 1/activity, and the lysis ratio saturates
+  at 1/0.405 whatever K_i is. So it explains ~half (log terms); 2.28x residual.
+- It must NOT be time-varying. Model 20's pool grows 12.5x / 98.5x and the
+  resulting growing inhibition flattens the clock - right for NF54, fatal for
+  Dd2, and backwards biologically since Dd2 is the strain with the backup.
+
 ### Transport model selection — settled: SINGLE PHASE
 - Two-phase is significant on NF54 (bootstrap p = 0.013, 2000 sims) **but the
   entire signal is the 28 h datapoint**: leave-one-out drops dchi2 from 3.01 to
@@ -102,6 +125,18 @@ Branch: **`dk_ai-help`**. Not pushed.
   hard break A = 0.013 +/- 0.028, best break 34.5 h).
 - **AICc is unusable at n = 7**: its small-sample term is +20 at k = 4, so AICc and
   BIC disagree as an artefact of n, not evidence.
+
+### Combrinck 2013 (data/nihms423281.pdf), the original fractionation paper
+- Verbatim: cells "grown in synchronous culture for 32 h are known to digest
+  roughly 60% of host hemoglobin and have been reported to contain 58 +/- 2 fg
+  of Fe per cell". CITED from Egan 2002 Biochem J 365:343, not measured there.
+- The paper is a **32 h snapshot only** - every timepoint in it is 32 h. It does
+  NOT discuss later stages or the remaining 40 %.
+- Arithmetic: 60 % = 58 fg => host holds 96.7 fg, an ordinary cell
+  (mean - 1.4 SD). Against that, Garnie's totals are 109 % (Dd2) and 124 %
+  (NF54) of ALL host haem at 44 h, while agreeing at 32 h (49.8 / 60.8 vs
+  58 +/- 2). So Dd2 at 44 h is consistent with complete consumption; NF54's
+  124 % is not physically possible and confirms a late over-read.
 
 ### Data-quality facts
 - **Dd2's measured Hz falls 6.67 fg between 23 and 26 h** (0.86 sigma). Haemozoin

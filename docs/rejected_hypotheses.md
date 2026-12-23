@@ -1364,3 +1364,91 @@ NF54's free haem improves 9.15 → 8.36 and its Hb worsens 2.60 → 3.30; Dd2's 
 worsens 1.85 → 2.17. It is adopted as the statistically correct calibration of a
 directly measured quantity, **not** for what it does to the score. **A transport law must be judged against the transport
 measurement; tuning it by downstream χ² would be fitting the wrong quantity.**
+
+## R17 — `s_PM(t)` as NF54's lysis clock, and what the strains actually require
+
+Garnie's Fig. 3 plasmepsin blot is **NF54 material** (lanes NF 1–4), so if any
+strain should be clocked by it, NF54 is the one. Models 6–17 used `s_PM(t)` in
+the lysis clock; Model 18 removed it. Putting it back, on the Model 21 chassis,
+with the single lysis constant rescanned:
+
+| NF54 clock | best χ² | Hb / Hm / Hz |
+|---|---|---|
+| `(V_ref/V_DV)^(1/3)` — Model 21 | **77.0** | 2.45 / 7.55 / 1.00 |
+| `s_PM(t)` | 110.3 | 7.56 / 7.21 / 0.99 |
+
+**Rejected.** And the reason was predictable before the run, which is the useful
+part.
+
+### What each strain requires, from the measurement alone
+
+Standing Hb is quasi-steady at delivery/`k`, so `k_required(t) = delivery(t) /
+Hb_measured(t)` — no model involved:
+
+| rise, 20 → 44 h | **required** | `V_DV^(−1/3)` (M21) | `exp(⅔·B·t)` (M19) | `s_PM(t)` |
+|---|---|---|---|---|
+| **Dd2** | **2.66×** | 1.64× (with a *dip* at 32 h) | **2.65×** ✓ | 2.48× |
+| **NF54** | **0.95× — flat** | 0.50× | 2.79× | 2.48× |
+
+Three things follow, and they frame every remaining lysis question:
+
+1. **Dd2 is solved.** Model 19's geometric ⅔ delivers 2.65× against 2.66×
+   required — 0.4 %. Nothing needs to change there, and anything that flattens
+   Dd2's clock will damage it.
+2. **NF54 needs a FLAT clock.** Every law in the ladder rises. `s_PM` rises
+   2.48× and so cannot help, whatever constant it is scaled by; the scan
+   confirms it, bottoming out at 110.3.
+3. **Model 21's volume clock also dips at 32 h**, where Dd2's lumen peaks. The
+   measurement shows no such dip, and that dip is the origin of Dd2's
+   mid-cycle Hb overshoot (measured/model falls to 0.67 at 35 h).
+
+So the open problem is sharper than "the strains differ": **Dd2 requires a
+2.66× rise and NF54 requires none**, and no single-signed law supplies both.
+
+## R18 — Peptide backup explains the lysis LEVEL, but only half of it
+
+PfCRT in Dd2 is a transport-impaired isoform, so Hb-derived peptides back up in
+its vacuole; Garnie invokes exactly this for Dd2's larger DV. If peptides also
+retard inner-vesicle lysis, Dd2 should hold **more** standing haemoglobin — and
+it does, roughly 3.3× NF54's share. The model agrees without being asked: its
+fitted lysis constants are 0.0277 /min (Dd2) against 0.1560 /min (NF54), i.e.
+**NF54 lyses 5.62× faster**, which is Dd2 being inhibited.
+
+That is a genuine mechanistic candidate for `K_LYSIS_REF_PER_MIN`, the model's
+one unexplained strain knob. **It is bounded, and the bound is too small.**
+
+Shafik 2020 Fig. 4a (source data, n = 5) measures the Dd2 isoform at
+**40.5 ± 0.8 %** of PfCRT-3D7. If the peptide pool is quasi-steady — production
+balanced by PfCRT export — and below `Km`, then `[P] ∝ 1/activity`, so Dd2's
+pool sits at 1/0.405 = **2.47×** NF54's. With lysis inhibited as
+`1/(1 + [P]/K_i)`, the achievable rate ratio is
+
+| `[P]_NF54 / K_i` | 0.1 | 1 | 5 | 20 | 100 | → ∞ |
+|---|---|---|---|---|---|---|
+| lysis ratio | 1.13 | 1.74 | 2.22 | 2.40 | 2.46 | **2.47** |
+
+The ratio **saturates at the transport ratio itself, 2.47×**, no matter how
+strong the inhibition. The model needs 5.62×.
+
+**So peptide backup can account for at most 2.47× — about half the strain
+difference in log terms — leaving a residual 2.28× unexplained.** It is a real
+contributor to the *level*, not a complete account of it, and it should not be
+asked to carry the whole knob.
+
+### Why it must not be made time-varying (this is Model 20's error)
+
+Model 20 inhibits lysis with a peptide pool that **never saturates**: it grows
+12.5× (Dd2) and 98.5× (NF54) over 20–44 h. A growing inhibition *flattens* the
+clock. Against the table in R17 that is exactly right for NF54, which needs
+flat, and exactly wrong for Dd2, which needs 2.66× of rise — which is the whole
+of Model 20's record (NF54 Hb 2.18, Dd2 Hb 39.54).
+
+Worse, it is backwards biologically: the strain with the peptide backup is
+**Dd2**, and Dd2 is the strain that must not be flattened.
+
+The resolution is that a **quasi-steady** peptide pool contributes a constant
+per-strain factor and no time trend — which is what the measured 2.47× bound
+describes, and what `K_LYSIS_REF_PER_MIN` already encodes. Model 20's pool is
+not quasi-steady only because `VMAX_CRT` was fitted small; Shafik normalised
+PfCRT expression rather than counting it, so no absolute turnover is available
+to decide the regime from the literature.

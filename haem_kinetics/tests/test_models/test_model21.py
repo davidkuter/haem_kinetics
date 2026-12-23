@@ -164,3 +164,31 @@ def test_conserves_iron_against_the_host_budget():
         # No clipping: negatives would mean the solve failed, not a plot bug.
         for col in cols:
             assert float(df[col].min()) > -1e-6, col
+
+
+def test_lysis_is_one_fitted_constant_not_two():
+    """k_release reads ONE rate per strain, not a base constant times a ratio.
+
+    Models 19-20 write lysis as `k_htv_release * LYSIS_CAPACITY_REL`. Both are
+    constants, so that is a single degree of freedom presented as two, and the
+    split implied a measured base rate that Constants.k_htv_release itself says
+    does not exist. Model 21 states it as one number; the VALUE is unchanged,
+    so this is presentation, not a refit.
+    """
+    import math
+
+    from haem_kinetics.components.constants import Constants
+
+    legacy = math.log(2) / 20.0
+    assert Model21.K_LYSIS_REF_PER_MIN == pytest.approx(
+        legacy * Model21.LYSIS_CAPACITY_REL, rel=1e-6)
+    assert Model21.NF54_K_LYSIS_REF_PER_MIN == pytest.approx(
+        legacy * Model21.NF54_CAPACITY_REL, rel=1e-6)
+    # k_release must NOT read the old pair any more.
+    m = Model21()
+    bumped = type('X', (Model21,), {'LYSIS_CAPACITY_REL': 99.0})()
+    assert bumped._k_release(600.0) == pytest.approx(m._k_release(600.0))
+    # and the strain difference survives the restatement
+    assert (as_nf54(Model21).K_LYSIS_REF_PER_MIN
+            / Model21.K_LYSIS_REF_PER_MIN) == pytest.approx(5.625, rel=1e-3)
+    assert Constants().k_htv_release == pytest.approx(legacy, rel=1e-9)

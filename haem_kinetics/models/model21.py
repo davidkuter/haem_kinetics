@@ -133,9 +133,32 @@ class Model21(Model19):
     #: bracket.
     LYSIS_V_EXPONENT = 1.0 / 3.0
 
-    #: Per-strain inner-vesicle LYTIC CAPACITY. PROVISIONAL AND UNMEASURED -
-    #: see Model19.LYSIS_CAPACITY_REL. Refitted here because the clock has
-    #: changed what the capacity has to absorb.
+    #: Lysis rate constant at the reference volume, per strain (min^-1).
+    #: ONE FITTED NUMBER, stated as one (2026-12-23).
+    #:
+    #: Models 19-20 write this as `k_htv_release * LYSIS_CAPACITY_REL`, i.e.
+    #: ln2/20 times a per-strain ratio. Both factors are constants, so their
+    #: product is a single degree of freedom, and splitting it implied a
+    #: measured base rate that does not exist: Constants.k_htv_release notes
+    #: at length that Klemba's 20 min is Francis/Banerjee's PLASMEPSIN
+    #: MATURATION half-time, that the delivery figure is a Discussion
+    #: corollary, and that the bound covers traffic and fusion - which
+    #: `_uptake_dv` already absorbs - rather than inner-vesicle lysis. There
+    #: is no measured lysis rate to anchor to, so the honest statement is one
+    #: fitted constant per strain, not a measurement times a correction.
+    #:
+    #: Identical in value to the old product, so no output changes:
+    #:     Dd2   ln2/20 * 0.80 = 0.027726  (t_half 25.0 min at V_ref)
+    #:     NF54  ln2/20 * 4.50 = 0.155958  (t_half  4.4 min at V_ref)
+    #:
+    #: PROVISIONAL AND UNMEASURED, and the 5.62x ratio between the strains is
+    #: the model's one unexplained strain knob - see the HONEST STATUS note.
+    K_LYSIS_REF_PER_MIN = 0.0277258872
+    NF54_K_LYSIS_REF_PER_MIN = 0.1559581155
+
+    #: Retained only so `nf54.as_nf54` and the ladder's shared machinery keep
+    #: working, and so the 5.62x ratio stays greppable. NOT read by
+    #: `_k_release` any more; K_LYSIS_REF_PER_MIN is.
     LYSIS_CAPACITY_REL = 0.80
     NF54_CAPACITY_REL = 4.50
 
@@ -146,6 +169,6 @@ class Model21(Model19):
         """Lysis clocked by the strain's own measured DV lumen volume."""
         vol_fl = self._vol_dv(t) * 1e15
         return (
-            self.const.k_htv_release * self.LYSIS_CAPACITY_REL
+            self.K_LYSIS_REF_PER_MIN
             * (V_REF_FL / vol_fl) ** self.LYSIS_V_EXPONENT
         )
