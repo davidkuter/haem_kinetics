@@ -1,0 +1,136 @@
+# HANDOFF — working state for AI agents
+
+Rolling notes so a new session can resume **without re-deriving work already done**.
+Project rules live in [AGENTS.md](AGENTS.md); science lives in [docs/](docs/). This
+file is task state only. **Update it when state changes; delete stale entries.**
+
+Last updated: **2026-12-23**
+
+---
+
+## 0. IN FLIGHT
+
+**Nothing blocking.** The transport reweighting is complete, verified and
+committed. 155 tests pass; the scorecard regenerates byte-identical to
+`docs/models.md`; all figures regenerated.
+
+If you are picking this up next, the live question is **NF54's free haem**
+(chi2_red 8.36, ~77 % of its remaining error) - downstream chemistry, not
+delivery. See section 2.
+
+## 1. Committed this session
+
+| commit | what |
+|---|---|
+| `b25bcc0` | Dropped the legacy 0.018 M Hb seed from 12 test files + 2 stale comments |
+| `4b1b33a` | R15 (seed reformulation) and R16 (biphasic delivery) in `docs/rejected_hypotheses.md` |
+| `85c9560` | Transport model selection on NF54 appended to R16 |
+| (this one) | SEM-weighted transport adopted; solver tolerance 1e-8 -> 1e-10; sol.success now asserted; all tables/figures regenerated |
+
+Earlier in the session (already on the branch): `f24b34c` Model 21.
+Branch: **`dk_ai-help`**. Not pushed.
+
+---
+
+## 2. Findings that must NOT be re-derived
+
+### Seeding (R15)
+- Seeding "P fg of iron already processed" and letting the model partition it
+  **works but is fit-neutral**. Intermediates hold only 0.57 fg (Dd2) / 0.98 fg
+  (NF54), so **Hz takes 95-97 % of P**, and intermediates relax in minutes against
+  a 4 h gap to the first datapoint. Early residuals move < 0.1 sigma.
+- **Hz is the only pool in which a seed survives.** That is why seeding Hz fixed
+  the Hz curve.
+- Back-derived Dd2 P = 20.41 fg, within 1.5 % of the 20.10 fg set by eye — the
+  user's original number is independently confirmed.
+- The one-sided early residuals (11 of 12 negative) are a **rate** defect, not a
+  seed artefact. No initial condition fixes them.
+
+### Biphasic delivery (R16) — rejected
+- Improves Hz (Dd2 chi2_red 0.70 -> 0.44) and **wrecks Hb** (1.85 -> 10.17).
+- Required clock rise is **8.1x** over 20-44 h; every clock in the ladder gives
+  2.4-2.8x. Capacity sets the *level* of k, not its *trend*, so refitting it
+  cannot help.
+- Tested coherently too (cumulative delivered Fe as growth proxy, lysis ~ T^(2/3),
+  which reduces exactly to Model 19 at single-phase delivery) — same verdict.
+
+### Solver (settled 2026-12-23)
+- Base tolerance is now **rtol 1e-10 / atol 1e-14** (`models/base.py::_solve_ivp`).
+  Delivery switches off hard when host Hb hits 0; NF54 nearly exhausts its budget
+  by 44 h and sits on that switch.
+- **Do NOT tighten further.** At rtol <= 1e-11 BDF fails on NF54
+  ("Required step size is less than spacing between numbers") and scipy returns a
+  SHORT trajectory ending ~43.7 h, which scores a plausible but meaningless
+  chi2 (69.9 against the true 88.6). `_solve_ivp` now raises on
+  `not sol.success`, so this cannot recur silently.
+- Radau at rtol <= 1e-13 effectively hangs. LSODA at tight tolerance is very slow.
+- The host-Hb overshoot past the switch is **not monotonic** in tolerance
+  (Model 20 NF54: -1.4e-9 at 1e-8, -4.2e-6 at 1e-10). No setting makes it exactly
+  zero; total Fe conservation holds to 1e-3 fg throughout and IS asserted strictly.
+
+### Transport model selection — settled: SINGLE PHASE
+- Two-phase is significant on NF54 (bootstrap p = 0.013, 2000 sims) **but the
+  entire signal is the 28 h datapoint**: leave-one-out drops dchi2 from 3.01 to
+  0.06. Every other point leaves it at 2.15-2.97.
+- **Dd2 shows no phase signal at all** (dchi2 = 0.77; f0 = 0.285 +/- 0.361,
+  consistent with both 0 and 1).
+- At n = 7 the 4-5 parameter laws are **not identifiable** (gated A -> 300 +/- 1241;
+  hard break A = 0.013 +/- 0.028, best break 34.5 h).
+- **AICc is unusable at n = 7**: its small-sample term is +20 at k = 4, so AICc and
+  BIC disagree as an artefact of n, not evidence.
+
+### Data-quality facts
+- **Dd2's measured Hz falls 6.67 fg between 23 and 26 h** (0.86 sigma). Haemozoin
+  is terminal and cannot dissolve -> measurement defect, inside the window where a
+  phase change would be detected.
+- NF54's Hz is monotonic; its first-age Hz SEM is +/-2.88 fg vs Dd2's +/-4.51.
+- NF54 reaches 119.49 fg of 124.7 budget (95.8 %); Dd2 105.46 of 106.0 (99.5 %).
+  Both essentially exhaust the host — this is the Egan ~61 % tension, and it is in
+  the raw data, not the model.
+- SEMs span **2.0 to 13.2 fg** within one series — always weight by them.
+
+### Where NF54's error actually lives
+**~77 % is free haem** (chi2_red ~8.4-9.2). Transport is NOT the problem: the
+single exponential fits NF54's own inventory at chi2_red 1.63, p = 0.148. The
+defect is downstream chemistry — aqueous/lipid partition and crystallisation.
+
+---
+
+## 3. Protocols and gotchas
+
+- **Standard run:** `m.run(plot=None, t=[0,1700], init=[0.0,0.0,0.0,0.36],
+  t_eval=range(0,1700,20))`. Hb is seeded at **zero**; only Hz (0.36 M at V_ref
+  ~= 20.1 fg) is seeded.
+- `m.concentrations` index is in **HOURS** (16.0 -> 44.0) and already fg-converted.
+  `t_eval` step 20 min means index 2 is **16.67 h, not 20 h** — a mistake made
+  twice this session.
+- `ExperimentalData()` must be **instantiated** before `.load_strain(s)`.
+- Scoring: `residual_table` + `information_criteria` + `m.fit_metrics`.
+  There is no `evaluate_fit`.
+- `examples/scorecard.py` prints chi (U+03C7): needs `PYTHONIOENCODING=utf-8` on
+  this Windows box.
+- `python -I` breaks pandas here (`dateutil` not found) — don't use it for repo
+  scripts.
+- Cumulative transport **is** measured total DV Fe (Hb+Hm+Hz); nothing leaves the
+  DV. Fitting it is a calibration, not a model fit.
+- `as_nf54(cls)` overwrites `UPTAKE_A_FG`/`UPTAKE_B_PER_MIN` if present, and
+  honours a rung's own `NF54_CAPACITY_REL` over the module default.
+- Model 21 `LYSIS_CAPACITY_REL` = 0.80 (Dd2) / 4.50 (NF54) remained optimal under
+  the reweighted transport — checked, no refit needed.
+
+---
+
+## 4. Standing user decisions
+
+- **The assay measures iron WITHIN the DV.** All three fractions are DV-localised.
+  Settled; do not reopen. (`AGENTS.md`, `docs/garnie_fractionation.md`, memory.)
+- **NF54 is the preferred baseline for transport calibration** (user, this
+  session). Dd2 remains the default `STRAIN` and the strain the ladder was
+  developed against.
+- Both strains must be fitted by a central model — non-negotiable.
+- Use the existing structure: `examples/run.py` for figures, no bespoke plotting.
+- Third-party PDFs in `data/` are deliberately untracked (copyright). The Garnie
+  workbooks under `data/garnie/` are CC-BY and tracked on purpose.
+  **Known issue, owner's call:** 43 copyrighted files were committed in an earlier
+  session and untracked with `git rm --cached`; the blobs remain in pushed history
+  and removing them needs a rewrite + force-push.

@@ -59,8 +59,11 @@ def test_the_clock_now_carries_the_strain_difference():
 
     # Model 19: same direction, within 7 % of each other. The only strain
     # information exp(2/3 B t) carries is the refitted delivery exponent.
-    assert old['Dd2'] == pytest.approx(1.796, abs=0.01)
-    assert old['NF54'] == pytest.approx(1.918, abs=0.01)
+    # Values moved with the 2026-12-23 transport reweighting (they are
+    # exp(2/3 B dt), so they track B); the POINT is unchanged - same direction,
+    # within 7 % of each other.
+    assert old['Dd2'] == pytest.approx(1.917, abs=0.01)
+    assert old['NF54'] == pytest.approx(1.982, abs=0.01)
     assert old['Dd2'] == pytest.approx(old['NF54'], rel=0.07)
     assert old['Dd2'] > 1.0 and old['NF54'] > 1.0
 
@@ -88,28 +91,34 @@ def test_dd2_has_the_larger_and_earlier_vacuole():
     assert vols['NF54'][40] > vols['NF54'][36]
 
 
-def test_halves_nf54_haemoglobin_error():
-    """The rung's purpose: NF54's Hb was the ladder's worst-fitted series."""
+def test_nearly_halves_nf54_haemoglobin_error():
+    """The rung's purpose: NF54's Hb was the ladder's worst-fitted series.
+
+    NOT a full halving since transport was reweighted on 2026-12-23: the factor
+    is 6.43 -> 3.30, i.e. 1.95x, against 5.76 -> 2.60 (2.22x) before. The rung
+    still gives the largest single improvement to that series in the ladder,
+    but the "halves" claim is no longer literally true and is not asserted.
+    """
     before = _run(as_nf54(Model19)).fit_metrics['Hb']['chi2_red']
     after = _run(as_nf54(Model21)).fit_metrics['Hb']['chi2_red']
-    assert before == pytest.approx(5.76, abs=0.1)
-    assert after == pytest.approx(2.60, abs=0.1)
-    assert after < before / 2.0
+    assert before == pytest.approx(6.43, abs=0.1)
+    assert after == pytest.approx(3.30, abs=0.1)
+    assert after < before / 1.9
 
 
 def test_best_joint_score_in_the_ladder():
     """Improves the pair, which is the non-negotiable target."""
     old = _chi2(_run(Model19)) + _chi2(_run(as_nf54(Model19)))
     new = _chi2(_run(Model21)) + _chi2(_run(as_nf54(Model21)))
-    assert old == pytest.approx(127.0, abs=1.0)
-    assert new == pytest.approx(117.0, abs=1.0)
+    assert old == pytest.approx(128.8, abs=1.0)
+    assert new == pytest.approx(119.4, abs=1.0)
     assert new < old
 
 
 def test_regresses_dd2_and_that_is_recorded():
     """Honest status: the joint gain is paid for on Dd2."""
-    assert _chi2(_run(Model21)) == pytest.approx(27.6, abs=1.0)
-    assert _chi2(_run(Model19)) == pytest.approx(18.4, abs=1.0)
+    assert _chi2(_run(Model21)) == pytest.approx(30.8, abs=1.0)
+    assert _chi2(_run(Model19)) == pytest.approx(18.2, abs=1.0)
     assert 'HONEST STATUS' in Model21.__doc__
     assert 'does not unify' in Model21.__doc__
 

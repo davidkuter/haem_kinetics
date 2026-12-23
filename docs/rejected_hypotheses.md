@@ -966,7 +966,8 @@ relaxing toward anything. It is a pointwise readout:
 happens if and only if `u(t)/k(t)` is itself flat, i.e. if the lysis clock
 grows exactly as fast as delivery. Dd2's observed plateau already *means* that
 its lysis tracks its delivery — which is precisely what Model 19's 2/3 exponent
-supplies (2.41× rise against the 2.29× required), and why Dd2 scores 18.4.
+supplies (2.65× rise against the 2.66× required under the SEM-weighted `B`
+adopted 2026-12-23; 2.41× against 2.29× before it), and why Dd2 scores 18.2.
 
 ### Damping has the wrong sign
 
@@ -1110,6 +1111,14 @@ scalar instead of a per-pool guess. It is **not** a rung: it is fit-neutral
 (Dd2 27.6 → 27.4, NF54 89.4 → 89.2) and would churn every published table for
 ~0.2 χ².
 
+*(Those four numbers, and every score in R15 and R16 below, were measured on the
+log-unweighted transport calibration in force before 2026-12-23. The reweighting
+moved the Model 21 baseline to Dd2 30.8 / NF54 88.6. These sections were not
+re-run: the comparisons are internally consistent, the differences they turn on
+are far larger than the recalibration, and none of their conclusions depends on
+the absolute level. Do not mix a number from here with one from the current
+scorecard.)*
+
 **The transferable conclusion:** the one-sided early residuals (11 of 12 negative
 across both strains) are **not** a seed artefact. They are a rate defect, and no
 choice of initial condition addresses them.
@@ -1180,6 +1189,8 @@ Run through the Model 21 chassis, with the lysis capacity refitted (it must be:
 Hb is quasi-steady at delivery/`k_release`, so it cannot be held fixed while
 delivery changes):
 
+All rows on the pre-2026-12-23 calibration (see the note in R15):
+
 | | Dd2 χ² | Hb/Hm/Hz | NF54 χ² | Hb/Hm/Hz |
 |---|---|---|---|---|
 | Model 21 | **27.6** | 1.85 / 0.52 / 0.70 | **89.4** | 2.60 / 9.15 / 1.02 |
@@ -1245,10 +1256,16 @@ Available clocks:
 |---|---|
 | required by biphasic delivery | **8.1×** |
 | `T(t)^(2/3)` growth (this rung) | 2.42× |
-| `V_DV^(−1/3)` (Model 21) | 2.76× |
-| `exp(2/3·B·t)` (Model 19) | 2.41× |
+| `V_DV^(−1/3)` (Model 21) | 1.64× |
+| `exp(2/3·B·t)` (Model 19) | 2.65× |
 
-Every clock in the ladder sits at ~2.4–2.8×, a factor of 3 short. That is the
+(The Model 21 entry read 2.76× in the first version of this page. That is its
+rise over **28 → 44 h**, not the 20 → 44 h window the rest of the table and the
+8.1× requirement use; over 20 → 44 h it is 1.64×, because Dd2's lumen is still
+small at 20 h. The Model 19 entry is 2.65× under the SEM-weighted `B` adopted
+2026-12-23, 2.41× before.)
+
+Every clock in the ladder sits at 1.6–2.7×, a factor of 3 or more short. That is the
 whole of the failure, and it is why refitting the capacity cannot fix it: capacity
 sets the *level* of `k`, not its *trend*.
 
@@ -1332,8 +1349,15 @@ those SEMs improves the transport fit itself by 22–26 %:
 | Dd2 | A 9.0257, B 9.145697e-4 | A 7.0746, B 1.016546e-3 | 9.17 → **6.80** |
 | NF54 | A 8.5753, B 1.017497e-3 | A 7.5721, B 1.068620e-3 | 10.43 → **8.16** |
 
-Downstream it is close to neutral — NF54 27 → 88.5 χ² (from 89.4, with free haem
-9.15 → 8.36) and Dd2 27.6 → 30.8 — so it is recorded here as the statistically
-correct calibration of a directly measured quantity rather than adopted for what it
-does to the score. **A transport law must be judged against the transport
+**ADOPTED 2026-12-23.** Downstream it helps NF54 and costs Dd2, roughly
+cancelling on the pair:
+
+| Model 21 | Dd2 χ² | NF54 χ² | joint |
+|---|---|---|---|
+| log-unweighted (old) | 27.6 | 89.4 | 117.0 |
+| SEM-weighted (now) | 30.8 | **88.6** | 119.4 |
+
+NF54's free haem improves 9.15 → 8.36 and its Hb worsens 2.60 → 3.30; Dd2's Hb
+worsens 1.85 → 2.17. It is adopted as the statistically correct calibration of a
+directly measured quantity, **not** for what it does to the score. **A transport law must be judged against the transport
 measurement; tuning it by downstream χ² would be fitting the wrong quantity.**

@@ -69,11 +69,15 @@ class Model21(Model19):
     end, and it selects it on the joint score rather than on either strain:
 
         P      Dd2 chi2 (Hb)   NF54 chi2 (Hb)   joint
-        0.25    26.8 (1.73)     90.9 (2.84)     117.6
-        1/3     27.6 (1.85)     89.4 (2.60)     117.0   <- here
-        0.40    29.4 (2.07)     88.4 (2.42)     117.8
-        0.50    34.2 (2.62)     87.2 (2.20)     121.4
-        1.00    see docs/models/model21.md                   worse on both
+        0.25    30.7 (2.17)     90.1 (3.54)     120.7
+        1/3     30.8 (2.17)     88.6 (3.30)     119.4   <- here
+        0.40    33.0 (2.40)     87.6 (3.14)     120.6
+        0.50    38.8 (3.03)     86.4 (2.94)     125.1
+        1.00    73.2 (6.72)     94.3 (3.83)     167.5
+
+    Each row re-scans the per-strain capacity. Rescanned after the 2026-12-23
+    transport reweighting (docs/transport_calibration.md); 1/3 is now the joint
+    optimum more clearly than before, when 0.25 edged it.
 
     Like Model 19's 2/3, the 1/3 is a surface-to-volume relation and is NOT a
     fourth parameter. Parameter count is unchanged at 3: Model 16's A and B,
@@ -83,12 +87,14 @@ class Model21(Model19):
     What it buys, and what it costs
     -------------------------------
                       Dd2 chi2   Hb      NF54 chi2   Hb     joint   cap ratio
-        Model 19          18.4   0.73        108.6   5.76   127.0      6.77x
-        Model 21          27.6   1.85         89.4   2.60   117.0      5.62x
+        Model 19          18.2   0.71        110.6   6.43   128.8      6.77x
+        Model 21          30.8   2.17         88.6   3.30   119.4      5.62x
 
-    **NF54's haemoglobin improves 2.2x, 5.76 -> 2.60**, and the joint score is
-    the ladder's best at 117.0. Dd2 gives up ground (18.4 -> 27.6, Hb 0.73 ->
-    1.85) but stays within the assay's own scatter.
+    **NF54's haemoglobin improves 1.95x, 6.43 -> 3.30**, and the joint score is
+    the ladder's best at 119.4. Dd2 gives up ground (18.2 -> 30.8, Hb 0.71 ->
+    2.17) but stays within the assay's own scatter. The improvement was a full
+    halving (2.2x) until transport was reweighted on 2026-12-23; it is now just
+    short of one.
 
     The gain is structural, not cosmetic: Model 19 produced the SAME lysis
     trend for both strains, and R14 established from the measurement alone

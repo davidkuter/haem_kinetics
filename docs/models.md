@@ -324,6 +324,7 @@ Legacy imports: `from haem_kinetics.models.legacy import LegacyModel3` (etc.).
 ## References
 
 - Assay vs interpretation: [garnie_fractionation.md](garnie_fractionation.md) (saponin pellet, not isolated DVs; pHrodo is a different experiment).
+- Delivery constants and why the law is single-phase: [transport_calibration.md](transport_calibration.md) (SEM-weighted calibration; one- vs two-phase model selection).
 - Garnie LF, Egan TJ, Wicht KJ. Heme processing in the malaria parasite, *Plasmodium falciparum*: a time-dependent basal-level analysis. *Commun. Biol.* (2025) 8:1564. [doi:10.1038/s42003-025-08991-z](https://doi.org/10.1038/s42003-025-08991-z) · [Nature full text](https://www.nature.com/articles/s42003-025-08991-z) · [PDF](https://www.nature.com/articles/s42003-025-08991-z.pdf) · [Figshare raw data](https://doi.org/10.6084/m9.figshare.28801805)
 - Combrinck JM, Fong KY, Gibhard L, Smith PJ, Wright DW, Egan TJ. Optimization of a multi-well colorimetric assay to determine haem species in *Plasmodium falciparum*. *Malar. J.* (2015) 14:253. [doi:10.1186/s12936-015-0729-9](https://doi.org/10.1186/s12936-015-0729-9)
 - Egan TJ, Chen JY, de Villiers KA, et al. Haemozoin (β-haematin) biomineralization requires both a lipid medium and an accelerating structure to promote haem dimerization. *Malaria Journal* (2012) 11:337. [doi:10.1186/1475-2875-11-337](https://doi.org/10.1186/1475-2875-11-337)
@@ -337,15 +338,15 @@ Legacy imports: `from haem_kinetics.models.legacy import LegacyModel3` (etc.).
 |---|---|---|---|---|---|---|---|---|
 | Model 7 | 262.2 | 3 | 269.2 | 1.86 / 26.72 / 0.55 | 12220.7 | 3 | 12228.1 | 1611.99 / 132.41 / 1.41 |
 | Model 12a | 35.8 | 3 | 42.9 | 1.86 / 1.59 / 0.54 | 11413.6 | 3 | 11421.0 | 1611.99 / 15.74 / 2.77 |
-| Model 12b | 88.0 | 0 | 88.0 | 7.22 / 1.17 / 1.38 | 20338.3 | 0 | 20338.3 | 2893.44 / 10.56 / 1.46 |
-| Model 13 | 87.0 | 1 | 89.2 | 7.20 / 1.09 / 1.38 | 20338.3 | 1 | 20340.5 | 2893.44 / 10.56 / 1.46 |
-| Model 16 | 38.7 | 2 | 43.2 | 2.77 / 0.81 / 0.72 | 20338.3 | 2 | 20342.9 | 2893.44 / 10.56 / 1.46 |
-| Model 17 | 53.3 | 2 | 57.8 | 4.59 / 0.50 / 0.83 | 3592.0 | 2 | 3596.6 | 501.59 / 10.40 / 1.15 |
-| Model 17b | 25.5 | 3 | 32.6 | 1.51 / 0.54 / 0.79 | 7202.4 | 3 | 7209.8 | 1017.40 / 10.31 / 1.21 |
-| Model 18 | 22.1 | 3 | 29.1 | 1.11 / 0.56 / 0.78 | 9089.8 | 3 | 9097.2 | 1288.17 / 9.02 / 1.34 |
-| Model 19 | 18.4 | 3 | 25.5 | 0.73 / 0.54 / 0.78 | 108.6 | 3 | 116.0 | 5.76 / 8.74 / 1.02 |
-| Model 20 | 217.0 | 5 | 229.9 | 22.15 / 0.98 / 0.98 | 88.1 | 5 | 102.1 | 1.86 / 9.70 / 1.02 |
-| Model 21 | 27.6 | 3 | 34.6 | 1.85 / 0.52 / 0.70 | 89.4 | 3 | 96.8 | 2.60 / 9.15 / 1.02 |
+| Model 12b | 88.0 | 0 | 88.0 | 7.22 / 1.17 / 1.38 | 20636.9 | 0 | 20636.9 | 2937.35 / 9.31 / 1.47 |
+| Model 13 | 87.0 | 1 | 89.2 | 7.20 / 1.09 / 1.38 | 20636.9 | 1 | 20639.1 | 2937.35 / 9.31 / 1.47 |
+| Model 16 | 42.1 | 2 | 46.6 | 3.16 / 0.85 / 0.67 | 20636.9 | 2 | 20641.5 | 2937.35 / 9.31 / 1.47 |
+| Model 17 | 54.1 | 2 | 58.6 | 4.79 / 0.45 / 0.78 | 3663.4 | 2 | 3668.1 | 513.20 / 9.03 / 1.12 |
+| Model 17b | 27.2 | 3 | 34.2 | 1.77 / 0.51 / 0.74 | 7336.9 | 3 | 7344.3 | 1037.97 / 8.98 / 1.19 |
+| Model 18 | 21.8 | 3 | 28.9 | 1.00 / 0.68 / 0.74 | 9710.5 | 3 | 9717.9 | 1377.95 / 7.91 / 1.36 |
+| Model 19 | 18.2 | 3 | 25.3 | 0.71 / 0.60 / 0.72 | 110.6 | 3 | 118.0 | 6.43 / 8.37 / 1.00 |
+| Model 20 | 372.1 | 5 | 385.0 | 39.54 / 0.87 / 0.94 | 79.8 | 5 | 93.8 | 2.08 / 8.33 / 0.99 |
+| Model 21 | 30.8 | 3 | 37.9 | 2.17 / 0.61 / 0.64 | 88.6 | 3 | 96.0 | 3.30 / 8.36 / 0.99 |
 
 Dd2 is scored on 27 points (9 ages × 3 series), NF54 on 21 (7 ages).
 Each strain is scored against its own measured fractionation table,

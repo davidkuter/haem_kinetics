@@ -120,18 +120,34 @@ def test_lumen_alone_cannot_hold_hb_because_digestion_is_zero_order():
         assert conc_tetramer / k['Km'] > 500, (enzyme, conc_tetramer / k['Km'])
 
     def lumen_hb_at(scale):
+        """Standing lumen Hb at 44 h, or None if the pool diverges.
+
+        A diverging pool can defeat the integrator outright, which is itself
+        evidence of no stable fixed point. Before 2026-12-23 this returned a
+        number for scale=1e-3 only because run() did not check sol.success and
+        silently scored a trajectory that stopped early; base._solve_ivp now
+        raises instead, so divergence is reported as divergence.
+        """
         class LumenOnly(Model16):
             def _k_release(self, t):
                 return 1.0e3                      # bypass the vesicle
             def _enzyme_conc(self, enzyme, t):
                 return scale * Model1._enzyme_conc(self, enzyme, t)
-        m = LumenOnly(); m.run(**KW)
+        m = LumenOnly()
+        try:
+            m.run(**KW)
+        except RuntimeError:
+            return None                           # diverged
         hb = m.concentrations['conc_hb_assay']
         return float(np.interp(44.0, hb.index.to_numpy(float),
                                hb.to_numpy(float)))
 
-    assert lumen_hb_at(1e-2) < 0.1        # swept clean
-    assert lumen_hb_at(1e-3) > 20.0       # runaway; nothing lands near 2 fg
+    swept = lumen_hb_at(1e-2)
+    assert swept is not None and swept < 0.1          # swept clean
+    # Runaway: either a pool far above the measured ~2 fg, or outright
+    # divergence. Both say the same thing - nothing lands near 2 fg.
+    runaway = lumen_hb_at(1e-3)
+    assert runaway is None or runaway > 20.0, runaway
 
 
 def test_model18_conserves_iron_and_stays_non_negative():

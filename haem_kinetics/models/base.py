@@ -84,9 +84,33 @@ class KineticsModel:
         return x if x > 0.0 else 0.0
 
     def _solve_ivp(self, fun, t_span, y0, **kwargs):
-        """Integrate the stated ODEs (BDF). Tight tol = accurate solve, not a model change."""
-        opts = {'method': 'BDF', 'rtol': 1e-8, 'atol': 1e-12, **kwargs}
-        return solve_ivp(fun, t_span, y0, **opts)
+        """Integrate the stated ODEs (BDF). Tight tol = accurate solve, not a model change.
+
+        rtol 1e-10 / atol 1e-14 (was 1e-8 / 1e-12, tightened 2026-12-23).
+        Delivery switches off hard when host Hb reaches zero, which is the
+        domain of the physical rate law rather than a cap. NF54 very nearly
+        exhausts its budget by 44 h, so its trajectory sits right on that
+        switch; at 1e-8 the solver stepped past it and left host Hb at
+        -4.8e-3 fg, against -4.8e-7 here. Total Fe is conserved either way
+        (124.67721 fg), so this changes the accuracy of the solve, not the
+        model (AGENTS.md "Allowed numerics").
+
+        Do NOT tighten further. At rtol <= 1e-11 BDF fails on NF54 with
+        "Required step size is less than spacing between numbers", and
+        scipy returns a SHORT trajectory that stops at ~43.7 h. That solve
+        scores a plausible-looking but meaningless chi2 (69.9 against the
+        true 88.6), which is why success is now asserted below.
+        """
+        opts = {'method': 'BDF', 'rtol': 1e-10, 'atol': 1e-14, **kwargs}
+        sol = solve_ivp(fun, t_span, y0, **opts)
+        if not sol.success:
+            raise RuntimeError(
+                f'{self.model_name}: integration failed (status {sol.status}): '
+                f'{sol.message}. The returned trajectory stops at t={sol.t[-1]:.1f} '
+                f'of {t_span[1]}, so any score computed from it is meaningless. '
+                'Fix the tolerances or the stiffness - do not score a partial solve.'
+            )
+        return sol
 
     def _full_hb_rbc_m(self) -> float:
         """Uninfected-RBC haem-equivalent concentration (M), before any uptake.

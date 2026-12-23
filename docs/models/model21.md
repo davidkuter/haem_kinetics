@@ -26,7 +26,7 @@ growth, `exp(2/3 B t)`.
 
 That substitution is very nearly strain-blind. The only strain information it
 carries is the refitted delivery exponent `B`, leaving the two clocks rising
-2.41× (Dd2) and 2.66× (NF54) across 20–44 h — the same direction, within 10 %
+2.65× (Dd2) and 2.79× (NF54) across 20–44 h — the same direction, within 6 %
 of each other. Everything that actually separates the strains was being
 absorbed by a fitted capacity.
 
@@ -66,13 +66,18 @@ that falls as the lumen expands**:
 The bracket is mechanistic. Within it the fit selects the encounter-limited
 end, on the **joint** score rather than on either strain:
 
-| P | Dd2 χ² (Hb) | NF54 χ² (Hb) | joint |
-|---|---|---|---|
-| 0.25 | 26.8 (1.73) | 90.9 (2.84) | 117.6 |
-| **1/3** | **27.6 (1.85)** | **89.4 (2.60)** | **117.0** |
-| 0.40 | 29.4 (2.07) | 88.4 (2.42) | 117.8 |
-| 0.50 | 34.2 (2.62) | 87.2 (2.20) | 121.4 |
-| 1.00 | 67.8 (6.38) | 91.9 (2.61) | 159.7 |
+| P | Dd2 χ² (Hb) | NF54 χ² (Hb) | joint | capacity ratio |
+|---|---|---|---|---|
+| 0.25 | 30.7 (2.17) | 90.1 (3.54) | 120.7 | 5.62× |
+| **1/3** | **30.8 (2.17)** | **88.6 (3.30)** | **119.4** | **5.62×** |
+| 0.40 | 33.0 (2.40) | 87.6 (3.14) | 120.6 | 5.62× |
+| 0.50 | 38.8 (3.03) | 86.4 (2.94) | 125.1 | 4.50× |
+| 1.00 | 73.2 (6.72) | 94.3 (3.83) | 167.5 | 3.46× |
+
+Each row re-scans the per-strain capacity, so the exponent is compared at each
+strain's own best capacity rather than at a shared one. Rescanned after the
+2026-12-23 transport reweighting; 1/3 is now the joint optimum more clearly
+than before, when 0.25 edged it (117.6 against 117.0).
 
 Like Model 19's 2/3, the 1/3 is a surface-to-volume relation, not a fitted
 parameter. **`N_FREE_PARAMS` stays at 3**: Model 16's `A` and `B`, plus the
@@ -82,11 +87,11 @@ capacity, which replaces the retired anchor age.
 
 | | Dd2 χ² | Hb / Hm / Hz | NF54 χ² | Hb / Hm / Hz | joint | capacity ratio |
 |---|---|---|---|---|---|---|
-| Model 19 | **18.4** | 0.73 / 0.54 / 0.78 | 108.6 | 5.76 / 8.74 / 1.02 | 127.0 | 6.77× |
-| Model 21 | 27.6 | 1.85 / 0.52 / 0.70 | **89.4** | **2.60** / 9.15 / 1.02 | **117.0** | 5.62× |
+| Model 19 | **18.2** | 0.71 / 0.60 / 0.72 | 110.6 | 6.43 / 8.37 / 1.00 | 128.8 | 6.77× |
+| Model 21 | 30.8 | 2.17 / 0.61 / 0.64 | **88.6** | **3.30** / 8.36 / 0.99 | **119.4** | 5.62× |
 
-**NF54's haemoglobin improves 2.2× (5.76 → 2.60)** and the joint score is the
-ladder's best. Dd2 gives up ground (18.4 → 27.6) but stays inside the assay's
+**NF54's haemoglobin improves 1.95× (6.43 → 3.30)** and the joint score is the
+ladder's best. Dd2 gives up ground (18.2 → 30.8) but stays inside the assay's
 own scatter.
 
 ## What the gain actually is

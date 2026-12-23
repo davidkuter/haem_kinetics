@@ -118,10 +118,11 @@ points with central differences - no smoothing:
 | NF54 `k` (/min) | 0.0904 | 0.0919 | **0.1727** | 0.0986 | 0.0789 | 0.0779 | 0.0799 |
 
 **Dd2's required clock rises 2.4×; NF54's is flat** (0.079–0.099 excluding the
-28 h spike, a span of 1.25×). Dd2's 2.4× is almost exactly the 2.41× that
-Model 19's geometric ⅔ clock delivers, which is why Dd2 fits at χ²_red 0.74.
-NF54's clock rises 2.65× under the same law and should not rise at all — that
-is the whole of NF54's Hb shape error.
+28 h spike, a span of 1.25×). Dd2's 2.4× is close to the 2.65× that Model 19's
+geometric ⅔ clock delivers, which is why Dd2 fits at χ²_red 0.71. NF54's clock
+rises 2.79× under the same law and should not rise at all — that is the whole of
+NF54's Hb shape error. (Clock rises quoted under the SEM-weighted `B` adopted
+2026-12-23: 2.41× and 2.65× before it. The argument is unchanged.)
 
 Equivalently: `dH/dt` is only 0.3–1.5 % of `v_up`, so `k_required ≈ v_up/H`.
 Dd2's Hb **plateaus** while delivery rises 3.74×, so its `k` must track

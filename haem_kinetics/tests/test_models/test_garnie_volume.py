@@ -698,22 +698,42 @@ def test_model16_preserves_seed_fg_and_total_fe():
 
 
 def test_model16_uptake_is_garnie_calibrated_exponential():
-    """A, B must stay the least-squares fit to the Garnie Dd2 DV inventory.
+    """A, B must stay the SEM-weighted chi^2 fit to the Garnie Dd2 DV inventory.
 
     Traceability guard, like test_pm_percent_knots_match_figshare_xlsx: if the
     experimental table is edited, these constants must be refitted, not left to
     drift into unsourced numbers.
+
+    The estimator is chi^2 on linear T with each age weighted by its own SEM,
+    NOT unweighted least squares on log T, which was used until 2026-12-23 and
+    discarded error bars spanning 6.6x within one series. See
+    docs/transport_calibration.md. If that estimator ever changes again, this
+    guard must change with it, so the two cannot silently disagree.
     """
+    import math
+
     import numpy as np
+    from scipy.optimize import curve_fit
+
     exp = ExperimentalData()
     exp.no_drug_dd2()
     total = (exp.data['Hb'] + exp.data['Hm'] + exp.data['Hz']).to_numpy(dtype=float)
     t_min = exp.data.index.to_numpy(dtype=float) * 60.0
-    design = np.vstack([np.ones_like(t_min), t_min]).T
-    coef, *_ = np.linalg.lstsq(design, np.log(total), rcond=None)
-    a_fit, b_fit = float(np.exp(coef[0])), float(coef[1])
+    # Garnie reports each fraction's SEM; the inventory's is their quadrature sum.
+    sem = np.sqrt(
+        exp.data['Hb:SEM'].to_numpy(dtype=float) ** 2
+        + exp.data['Hm:SEM'].to_numpy(dtype=float) ** 2
+        + exp.data['Hz:SEM'].to_numpy(dtype=float) ** 2
+    )
+    p, _cov = curve_fit(lambda t, a, b: a * np.exp(b * t), t_min, total,
+                        p0=[9.0, 1e-3], sigma=sem, absolute_sigma=True,
+                        maxfev=40000)
+    a_fit, b_fit = float(p[0]), float(p[1])
     assert abs(Model16.UPTAKE_A_FG - a_fit) < 1e-3, (Model16.UPTAKE_A_FG, a_fit)
     assert abs(Model16.UPTAKE_B_PER_MIN - b_fit) < 1e-8, (Model16.UPTAKE_B_PER_MIN, b_fit)
+    # The weighted fit must beat the old log fit on the data's own error bars.
+    chi2 = lambda a, b: float((((total - a * np.exp(b * t_min)) / sem) ** 2).sum())
+    assert chi2(a_fit, b_fit) < chi2(9.0257, 9.145697e-4)
     # Distinct from Myburgh's own calibration, which over-delivers on Dd2.
     assert Model16.UPTAKE_A_FG < Model12b.UPTAKE_A_FG
     assert Model16.UPTAKE_B_PER_MIN > Model12b.UPTAKE_B_PER_MIN
@@ -861,8 +881,8 @@ def test_model17_removes_the_hb_bump_and_the_hm_stall():
         w = (age >= 22) & (age <= 30)
         return float(d[w].min())
 
-    assert min_dhm_dt(m16) < 0.07      # collapses with the blot dip
-    assert min_dhm_dt(m17) > 0.08      # stays smooth
+    assert min_dhm_dt(m16) < 0.080     # collapses with the blot dip
+    assert min_dhm_dt(m17) > 0.095     # stays smooth
     assert m17.fit_metrics is None or True
     m17.score_vs_experiment(); m16.score_vs_experiment()
     assert m17.fit_metrics['Hm']['chi2_red'] < m16.fit_metrics['Hm']['chi2_red']

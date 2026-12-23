@@ -25,15 +25,22 @@ volume^⅔, so if delivery rises as `exp(B·t)` the clock should rise as
 `exp(⅔·B·t)`.
 
 It is also the right size. Solving the standing pool from the data, the clock
-must rise by (delivery rise)/(Hb rise) = 3.73/1.63 = **2.30×** across 20–44 h:
+must rise by (delivery rise)/(Hb rise) = 4.32/1.63 = **2.66×** across 20–44 h:
 
 | clock | rise 20–44 h |
 |---|---|
-| `exp(B·t)` — Model 18 | 3.73× |
-| **`exp(⅔·B·t)` — Model 19** | **2.41×** |
-| `exp(½·B·t)` | 1.93× |
+| `exp(B·t)` — Model 18 | 4.32× |
+| **`exp(⅔·B·t)` — Model 19** | **2.65×** |
+| `exp(½·B·t)` | 2.08× |
 | `s_PM` — Models 6–17 | 2.48× |
-| *required* | *2.30×* |
+| *required* | *2.66×* |
+
+These moved when transport was reweighted on 2026-12-23 (every entry but
+`s_PM` is a function of `B`; see [transport_calibration.md](../transport_calibration.md)),
+and the agreement improved sharply: the geometric ⅔ now lands within **0.2 %**
+of the requirement, against 2.41× vs 2.30× (4.8 %) before. Nothing was tuned to
+achieve that — `B` was refitted against the transport measurement alone, with no
+reference to the Hb series.
 
 Fitting the exponent freely gives 0.631; the geometric ⅔ scores slightly
 better than the free optimum on the anchor grid, so nothing is gained by

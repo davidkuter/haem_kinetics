@@ -22,9 +22,10 @@ three measured ways, two of them large:
   strains convert the same fraction of their iron to crystal, but hold it in
   different pools on the way.
 * **Delivery.** Fitting the sanctioned uptake law to each strain's own
-  cumulative DV inventory gives NF54 A = 8.5753 fg, B = 1.017497e-3 /min
-  against Dd2's 9.0257 / 9.145697e-4 - NF54 starts lower and accelerates
-  faster.
+  cumulative DV inventory gives NF54 A = 7.5721 fg, B = 1.068620e-3 /min
+  against Dd2's 7.0746 / 1.016546e-3 - NF54 starts higher and accelerates
+  faster. Both are SEM-weighted; see docs/transport_calibration.md for the
+  one- versus two-phase model selection that retained this form.
 
 The partition difference is the interesting one and is consistent with a
 resistance phenotype: a CQ-resistant parasite that keeps iron as haemoglobin
@@ -87,10 +88,16 @@ from haem_kinetics.models.model16 import Model16
 from haem_kinetics.models.model17 import Model17
 from haem_kinetics.models.model17b import Model17b
 
-#: NF54 delivery, least squares of T(t) = A exp(B t) to its own cumulative DV
-#: inventory at the seven measured ages. R^2 = 0.979 on log T.
-NF54_UPTAKE_A_FG = 8.5753
-NF54_UPTAKE_B_PER_MIN = 1.017497e-3
+#: NF54 delivery: chi^2 fit of T(t) = A exp(B t) to its own cumulative DV
+#: inventory at the seven measured ages, each weighted by its own SEM.
+#: chi2 = 8.161 on 5 dof (chi2_red 1.632, p = 0.148) - no evidence that the
+#: single exponential is the wrong form. REWEIGHTED 2026-12-23 from
+#: A = 8.5753, B = 1.017497e-3, which minimised unweighted residuals on
+#: log T and so ignored SEMs spanning 2.0-13.2 fg; see model16.py and
+#: docs/transport_calibration.md. A and B are anti-correlated (r = -0.981):
+#: quote the pair, not either alone.
+NF54_UPTAKE_A_FG = 7.5721
+NF54_UPTAKE_B_PER_MIN = 1.068620e-3
 
 #: NF54 carries wild-type pfcrt. Shafik 2020 Fig. 4a uses PfCRT3D7 as the
 #: reference isoform and 3D7 is a clone of NF54, so NF54 is the 100 % arm and
@@ -148,11 +155,11 @@ class _NF54Mixin:
 
     STRAIN = 'NF54'
 
-    # Least-squares fit of T(t) = A exp(B t) to the NF54 cumulative DV
+    # SEM-weighted chi^2 fit of T(t) = A exp(B t) to the NF54 cumulative DV
     # inventory (Hb + Hm + Hz) at the seven measured ages, t in minutes from
-    # invasion. R^2 = 0.979 on log T, against 0.933 for the Dd2 fit.
-    UPTAKE_A_FG = 8.5753
-    UPTAKE_B_PER_MIN = 1.017497e-3
+    # invasion. Kept in step with NF54_UPTAKE_A_FG / NF54_UPTAKE_B_PER_MIN.
+    UPTAKE_A_FG = NF54_UPTAKE_A_FG
+    UPTAKE_B_PER_MIN = NF54_UPTAKE_B_PER_MIN
 
 
 class Model16NF54(_NF54Mixin, Model16):

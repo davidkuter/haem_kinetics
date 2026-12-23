@@ -51,13 +51,19 @@ def test_clock_rise_matches_what_the_standing_pool_requires():
     m = Model19()
     span = (44 - 20) * 60.0
 
+    # Both numbers moved when transport was reweighted on 2026-12-23 (they are
+    # functions of B), and the agreement got markedly BETTER: the geometric 2/3
+    # clock now lands within 0.2% of what the standing pool requires, against
+    # 2.41 vs 2.30 (4.8%) under the old log-unweighted B. Nothing was tuned to
+    # achieve that - see docs/transport_calibration.md.
     required = math.exp(m.UPTAKE_B_PER_MIN * span) / (hb[-1] / hb[0])
-    assert required == pytest.approx(2.30, abs=0.05)
+    assert required == pytest.approx(2.658, abs=0.05)
 
     k20 = m._k_release((20 - 16) * 60.0)
     k44 = m._k_release((44 - 16) * 60.0)
-    assert k44 / k20 == pytest.approx(2.41, abs=0.05)
-    # closer to the requirement than Model 18's volume scaling (3.73x)
+    assert k44 / k20 == pytest.approx(2.653, abs=0.05)
+    assert abs(k44 / k20 - required) / required < 0.01
+    # closer to the requirement than Model 18's volume scaling (4.32x)
     m18 = Model18()
     rise18 = (m18._k_release((44 - 16) * 60.0)
               / m18._k_release((20 - 16) * 60.0))
@@ -133,22 +139,36 @@ def test_model19_conserves_iron_and_stays_non_negative():
 def test_capacity_form_is_identical_to_an_anchor_shift():
     """LYSIS_CAPACITY_REL is a reparameterisation, not a new degree of freedom.
 
-    NF54's fitted capacity of 6.7727 on the shared 38 h anchor is exactly an
-    anchor age of -9 h. The capacity form is used because a negative age is
+    NF54's fitted capacity of 6.7727 on the shared 38 h anchor is exactly some
+    NEGATIVE anchor age. The capacity form is used because a negative age is
     not a time any parasite experiences, while a capacity ratio is a physical
     (if unmeasured) quantity.
+
+    The equivalent age is derived from B rather than hard-coded, because it
+    moves whenever delivery is recalibrated: it was -9.0 h under the old
+    log-unweighted B and is -6.75 h under the SEM-weighted B adopted
+    2026-12-23. What must hold in either case is that it is negative, which is
+    the whole argument for preferring the capacity parameterisation.
     """
     import math
 
     from haem_kinetics.models.nf54 import NF54_LYSIS_CAPACITY_REL, as_nf54
 
     nf54 = as_nf54(Model19)
+    equivalent_age = (
+        Model19.LYSIS_ANCHOR_AGE_H
+        - math.log(NF54_LYSIS_CAPACITY_REL)
+        / ((2.0 / 3.0) * nf54.UPTAKE_B_PER_MIN * 60.0)
+    )
+    assert equivalent_age < 0.0, equivalent_age
+    assert equivalent_age == pytest.approx(-6.75, abs=0.05)
+
     rel = math.exp((2.0 / 3.0) * nf54.UPTAKE_B_PER_MIN
-                   * (Model19.LYSIS_ANCHOR_AGE_H - (-9.0)) * 60.0)
+                   * (Model19.LYSIS_ANCHOR_AGE_H - equivalent_age) * 60.0)
     assert NF54_LYSIS_CAPACITY_REL == pytest.approx(rel, rel=1e-4)
 
     shifted = type('X', (nf54,), {'LYSIS_CAPACITY_REL': 1.0,
-                                  'LYSIS_ANCHOR_AGE_H': -9.0})
+                                  'LYSIS_ANCHOR_AGE_H': equivalent_age})
     a, b = nf54(), shifted()
     for age in (20, 32, 44):
         t = (age - 16) * 60

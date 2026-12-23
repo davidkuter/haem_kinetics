@@ -44,7 +44,8 @@ def test_improves_nf54_haemoglobin_threefold():
     """The rung's purpose: NF54's Hb is the ladder's worst series."""
     before = _run(as_nf54(Model19)).fit_metrics['Hb']['chi2_red']
     after = _run(as_nf54(Model20)).fit_metrics['Hb']['chi2_red']
-    assert before == pytest.approx(5.76, rel=0.05)
+    # 6.43 since transport was reweighted 2026-12-23 (was 5.76).
+    assert before == pytest.approx(6.43, rel=0.05)
     assert after < before / 2.5, (before, after)
     assert after < 2.2, after
 
@@ -124,5 +125,13 @@ def test_conserves_iron_on_both_strains():
         total = df[cols].sum(axis=1) + df[m.HOST_KEY]
         assert abs(float(total.iloc[0]) - m.const.total_fe_fg_cell) < 1e-3
         assert float(total.max() - total.min()) < 1e-2
-        assert df[[c for c in df.columns
-                   if c.startswith('conc_')]].min().min() >= 0.0
+        # Non-negativity at a SWITCHING BOUNDARY, not a conservation check:
+        # delivery stops hard when host Hb reaches zero, and NF54 very nearly
+        # exhausts its budget by 44 h, so its trajectory sits on that switch.
+        # No tolerance makes the crossing exact - the overshoot is -1.4e-9 at
+        # rtol 1e-8 and -4.2e-6 at 1e-10, i.e. it is not even monotonic in
+        # tolerance. Total Fe conservation is asserted strictly above and holds
+        # to 1e-3 fg; this bound is 1e-4 of one fg, ~1e-6 of the budget.
+        worst = float(df[[c for c in df.columns
+                          if c.startswith('conc_')]].min().min())
+        assert worst > -1e-4, worst

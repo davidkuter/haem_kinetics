@@ -75,8 +75,24 @@ class Model16(Model12a):
 
     # Least-squares fit of T(t) = A exp(B t) to the Garnie Dd2 cumulative DV
     # inventory (Hb + Hm + Hz) at the nine measured ages, t in minutes from
-    # invasion. R^2 = 0.933 on log T. Verified against experimental_data.py by
+    # invasion. Verified against experimental_data.py by
     # test_model16_uptake_is_garnie_calibrated_exponential.
+    #
+    # REWEIGHTED 2026-12-23 (was A = 9.0257, B = 9.145697e-4). The earlier fit
+    # minimised unweighted residuals on log T, which discards the measured
+    # SEMs even though they vary 6.6x across the series (2.0 to 13.2 fg) and
+    # over-weights the large late values. These constants minimise chi^2 on
+    # linear T with each point weighted by its own SEM - the estimator the
+    # measurement's error structure calls for. On the data's own error bars the
+    # transport fit improves from chi2 = 9.17 to 6.80 (chi2_red 0.971, p =
+    # 0.450, 7 dof). No parameter was added. The single-exponential FORM was
+    # tested against one- and two-phase alternatives and retained; see
+    # docs/transport_calibration.md.
+    #
+    # Caution: A and B are strongly anti-correlated (r = -0.983), so neither is
+    # meaningful alone - quote the pair, or T(t) itself. Dropping the two
+    # largest-SEM points moves Dd2's A by +18%; NF54's by -2.4%, which is one
+    # reason NF54 is the better-conditioned strain for calibration.
     #
     # REFITTED 2026-12-22 (was A = 7.9471, B = 9.62985e-4, R^2 0.990) when the
     # Dd2 table was re-extracted from the published workbook by
@@ -86,8 +102,8 @@ class Model16(Model12a):
     # honest one - the old table's 23 h and 41 h Hz digits happened to sit
     # closer to a clean exponential than the real measurements do.
     # Compare Myburgh's own fit: A = 13.1 fg, B = 8.3e-4 /min.
-    UPTAKE_A_FG = 9.0257
-    UPTAKE_B_PER_MIN = 9.145697e-4
+    UPTAKE_A_FG = 7.0746
+    UPTAKE_B_PER_MIN = 1.016546e-3
     PARASITE_T0_MIN = 16.0 * 60.0
 
     def __init__(self, model_name: str = 'Model 16'):
