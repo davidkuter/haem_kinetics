@@ -1015,3 +1015,247 @@ and Dd2 is the strain whose lysis must *rise*. The peptide story predicts the
 wrong strain. It explains the Hb **level** (Dd2 higher, 6.8× lower lytic
 capacity) and gets the **trend** backwards — which is exactly how Model 20
 behaves: NF54's Hb improves 3.1× and Dd2's degrades 30×.
+
+## R15 — Seeding "iron already processed" and letting the model partition it
+
+**The idea, and it is the right one.** The ladder seeds `init = [0, 0, 0, 0.36]`:
+Hz at ~20.1 fg, every other pool empty. That seed was chosen because it was what
+made the Hz curve come out right. The better formulation is to say that at t₀
+the parasite has already processed **P fg of iron**, and let the model decide how
+P is partitioned — the intermediates relaxing to their quasi-steady values at the
+t₀ delivery rate, and Hz, the only terminal pool, taking the remainder.
+
+That reformulation is sound, non-circular and was implemented and measured.
+**It changes essentially nothing**, and the reason it cannot is worth recording.
+
+### The seed has exactly one degree of freedom, and it is Hz
+
+Relaxing the five non-terminal pools at t₀ (16 h), at each strain's own delivery
+rate and lumen volume:
+
+| pool | Dd2 (fg) | NF54 (fg) |
+|---|---|---|
+| `conc_hb_htv` | 0.1516 | 0.0434 |
+| `conc_hb_dv` | ~0 | ~0 |
+| `conc_fe2pp` | 0.0001 | 0.0001 |
+| `conc_fe3pp_aq` | 0.0562 | 0.1245 |
+| `conc_fe3pp_lip` | 0.3640 | 0.8090 |
+| **total intermediates** | **0.572** | **0.977** |
+
+So Hz takes **95–97 % of P whatever P is**. And because the intermediates relax
+on a timescale of minutes against a 4 h gap to the first measurement, seeding them
+at quasi-steady rather than at zero is invisible by the time anything is scored:
+
+| | current seed | derived P | back-derived P |
+|---|---|---|---|
+| Dd2 Hb z at 20 h | −2.4 | −2.4 | −2.4 |
+| NF54 Hm z at 24 h | −3.3 | −3.3 | −3.3 |
+
+Nothing moves by more than 0.1 σ. **Hz is the only pool in which a seed
+survives**, which is precisely why seeding Hz was what fixed the Hz curve. The
+intermediates cannot be seeded in any meaningful sense: the rate laws overwrite
+them before the first datapoint.
+
+### The Dd2 seed is independently confirmed
+
+Back-deriving P as (measured total DV Fe at the first age) − (the model's own
+calibrated delivery over 16 → 20 h):
+
+| | measured total | delivery 16→20 h | **P(16 h)** |
+|---|---|---|---|
+| Dd2 | 25.74 fg | 5.33 | **20.41** |
+| NF54 | 30.84 fg | 6.30 | **24.54** |
+
+Dd2's 20.41 fg lands within **1.5 %** of the 20.10 fg that was set by eye. That
+is an independent confirmation by a different route, and it is the one positive
+result here.
+
+### Scored, fairly, on ages 2…n
+
+A point used as an initial condition cannot also be scored, so the comparison
+excludes the first age:
+
+| seed | Dd2 χ² | NF54 χ² |
+|---|---|---|
+| current `[0,0,0,0.36]` | **20.5** | **81.0** |
+| derived, P = 20.1 | **20.5** | **81.0** |
+| derived, back-derived P | 20.7 | 126.6 |
+| start the clock at the first measurement | 20.5 | 125.9 |
+
+Dd2 is wholly insensitive. NF54 **rejects both its own back-derived P and its own
+measured 20 h state** — and the two agree with each other, which is the tell.
+
+### Why NF54 rejects its own measured starting state
+
+Its measured Hz is biphasic:
+
+```
+NF54 d(Hz)/dt :  1.30  1.19 | 4.47  5.83  3.46  3.91   fg/h
+                 20–28 h    | 28–44 h
+```
+
+Nearly flat to 28 h, then a ~4× acceleration — Garnie's own reported digestion
+rates say the same (1.3, 5.1, 1.7 fg/h). Under smooth exponential delivery the
+model's early Hz already climbs too fast against that plateau, so a head start
+makes it worse. NF54's defect is a **delivery-shape** problem, not an initial
+condition. See R16.
+
+### What is retained
+
+The reformulation is kept as the documented **initial-condition protocol**,
+because it removes a real internal inconsistency — 20 fg of crystal with every
+intermediate at zero describes a cell that has processed 20 fg of iron while
+holding none of it in transit — and because it reduces the seed to one traceable
+scalar instead of a per-pool guess. It is **not** a rung: it is fit-neutral
+(Dd2 27.6 → 27.4, NF54 89.4 → 89.2) and would churn every published table for
+~0.2 χ².
+
+**The transferable conclusion:** the one-sided early residuals (11 of 12 negative
+across both strains) are **not** a seed artefact. They are a rate defect, and no
+choice of initial condition addresses them.
+
+## R16 — Biphasic delivery: demanded by the inventory, refuted by the standing pools
+
+**Hypothesis.** Garnie reports digestion rates in two phases (Dd2 0.9 then
+4.8 fg/h; NF54 1.3, 5.1, 1.7 fg/h), and the repo already carries a cited
+breakpoint, `F_EXP_BREAK_AGE_H = 29.0` from Garnie Fig. 5B. If delivery is
+genuinely biphasic, the single exponential `A·B·exp(B·t)` is the wrong shape.
+
+### The cumulative inventory does support it
+
+Cumulative delivered Fe equals measured total DV Fe, so the delivery law can be
+fitted directly to the data. Fitting a two-phase form with the break **free**:
+
+| | 1-phase χ² (k=2) | 2-phase χ² | best break |
+|---|---|---|---|
+| Dd2 (n=9) | 6.80 | 3.63 | 29.0 h |
+| NF54 (n=7) | 8.16 | 4.64 | 28.0 h |
+
+Both strains prefer a break, in the same window, independently.
+
+### But the break is NOT sharply located
+
+Profiling χ² against the breakpoint, Δχ² < 1 spans **27–31 h (Dd2)** and
+**25–28 h (NF54)**; the entire 22–40 h range spans only Δχ² ≈ 3. The data say
+"something changes somewhere in 25–31 h" and no more. Fixing the break at any
+single hour, 29 h included, asserts more than the measurement supports — and a
+*fitted* break is a parameter two strains of 7–9 points cannot afford (AICc rises
+from 12.80 to 21.63 on Dd2 with the break free).
+
+This favours a **smooth** transition over a knife edge, and Elliott 2008's cited
+cytostome maturation window (24–30 h, already in `helpers.elliott_cytostome_maturity`)
+coincides with the plateau. The gated form
+
+    dT/dt = A·B·exp(B·t) · [ f₀ + (1 − f₀)·g(t) ],   g = Elliott smoothstep
+
+has no fitted knot and fits the inventory better than one phase at equal
+parameter count, **with B shared between strains**:
+
+| | A | f₀ | P(16 h) | χ² (k=3) |
+|---|---|---|---|---|
+| Dd2 | 7.893 | 0.329 | 27.63 | 4.32 |
+| NF54 | 10.072 | 0.473 | 27.92 | 3.92 |
+
+**B unifies** — one shared 1.0120e-3 /min against separately fitted 9.1457e-4 and
+1.0175e-3 — and the derived seeds land on top of each other, where single-phase
+delivery gave divergent ones (18.8 vs 21.1 fg).
+
+**But the uncertainties forbid reading that as unification:**
+
+| | A | f₀ | P (fg) |
+|---|---|---|---|
+| Dd2 | 7.893 ± 0.943 | 0.329 ± **0.386** | 27.63 ± **6.00** |
+| NF54 | 10.072 ± 0.870 | 0.473 ± 0.216 | 27.92 ± **3.82** |
+
+P is pinned to only ±22 % (Dd2) and ±14 % (NF54), because the first-age total is
+dominated by its Hz error bar (±4.51 and ±2.88 fg). The two seeds agreeing to
+1.011 is agreement *within error* — consistent with a shared P, not evidence of
+one. Worse, **Dd2's f₀ is consistent with both 0 and 1**: Dd2's own inventory does
+not establish that its delivery is biphasic. Only NF54's does (f₀ = 0.473 ± 0.216,
+excluding 1 at ~2.4 σ), which is the same asymmetry the measured Hz rates show.
+
+### And the standing pools refute it
+
+Run through the Model 21 chassis, with the lysis capacity refitted (it must be:
+Hb is quasi-steady at delivery/`k_release`, so it cannot be held fixed while
+delivery changes):
+
+| | Dd2 χ² | Hb/Hm/Hz | NF54 χ² | Hb/Hm/Hz |
+|---|---|---|---|---|
+| Model 21 | **27.6** | 1.85 / 0.52 / 0.70 | **89.4** | 2.60 / 9.15 / 1.02 |
+| hard break, best cap | 109.3 | 7.88 / 3.78 / **0.48** | 163.5 | 3.99 / 18.29 / 1.08 |
+| Elliott-gated, best cap | 148.4 | 10.17 / 5.89 / **0.44** | 195.6 | 3.80 / 23.33 / **0.81** |
+
+**Hz improves and Hb collapses.** The delivery shape is right for the cumulative
+curve — Hz χ²_red falls 0.70 → 0.44 on Dd2 and 1.02 → 0.81 on NF54 — and wrong for
+the standing pools. Dd2 assay Hb at 20 h:
+
+| age | measured | Model 21 | gated |
+|---|---|---|---|
+| 20 h | 1.22 ± 0.22 | 0.70 | **0.25** |
+| 23 h | 1.44 ± 0.20 | 1.19 | 0.43 |
+| 26 h | 2.11 ± 0.24 | 1.64 | 0.77 |
+
+Biphasic delivery cuts Dd2's early rate to 0.53 fg/h, and a standing pool of
+1.22 fg cannot be fed by it at any lysis capacity: raising the capacity to hold
+Hb up wrecks the late points, lowering it wrecks Hz.
+
+### Objection: the clock depends on B, so it must change too
+
+A fair objection to the table above is that it is an **incoherent** test. Model 19's
+clock is `exp(2/3 · B · (t − t_ref))` — the lysis exponent *is* the delivery
+exponent, by the surface-to-volume argument. Changing delivery while holding the
+clock fixed therefore tests a chimera. (Model 21's clock is volume-based and does
+not read B at all, so on that chassis the clock never saw the change.)
+
+The coherent statement: the parasite is built from what it ingests, so cumulative
+delivered Fe `T(t)` is itself the growth proxy — delivery is `dT/dt` and lysis
+area is `T(t)^(2/3)`. One curve drives both, and it reduces **exactly** to Model 19
+when delivery is a single exponential. Tested on the Model 19 chassis, capacity
+refitted:
+
+| | Dd2 χ² | Hb/Hm/Hz | NF54 χ² | Hb/Hm/Hz |
+|---|---|---|---|---|
+| Model 19 baseline | **18.4** | 0.73 / 0.54 / 0.78 | **108.6** | 5.76 / 8.74 / 1.02 |
+| gated delivery + `T^(2/3)` clock | 117.8 | 7.21 / 5.46 / **0.42** | 221.8 | 6.89 / 24.00 / **0.78** |
+
+Same verdict, same signature: Hz improves, Hb and Hm collapse. Making the clock
+biphasic alongside delivery does **not** rescue it, because both the growth clock
+(`T^(2/3)`, rising 2.42× over 20–44 h) and the volume clock (2.76×) are far short
+of what is needed.
+
+### The constraint this establishes
+
+The cumulative inventory (90 % Hz) wants **low early delivery with a late
+acceleration**; the standing Hb and Hm pools at 20 h want **high early delivery**.
+Both cannot hold while standing pool = delivery / clearance — *unless clearance is
+also small early*. Model 21's clock is the opposite: `k ∝ V_DV^(−1/3)` is
+**fastest when the vacuole is smallest**, i.e. at 16–20 h (0.0316 /min at 20 h,
+falling to a minimum of 0.0182 at 32 h).
+
+The requirement is quantitative. Standing Hb is quasi-steady at delivery/`k`, so
+
+    required clock rise = (delivery rise) / (measured Hb rise)
+
+Over Dd2's 20 → 44 h the gated law rises 0.53 → 6.93 fg/h (**13.1×**) while
+measured assay Hb rises 1.22 → 1.98 fg (**1.62×**), so `k` must rise **8.1×**.
+Available clocks:
+
+| clock | rise, 20 → 44 h |
+|---|---|
+| required by biphasic delivery | **8.1×** |
+| `T(t)^(2/3)` growth (this rung) | 2.42× |
+| `V_DV^(−1/3)` (Model 21) | 2.76× |
+| `exp(2/3·B·t)` (Model 19) | 2.41× |
+
+Every clock in the ladder sits at ~2.4–2.8×, a factor of 3 short. That is the
+whole of the failure, and it is why refitting the capacity cannot fix it: capacity
+sets the *level* of `k`, not its *trend*.
+
+So biphasic delivery is not refuted as biology — it is refuted *in combination with
+every clock this ladder has*. Adopting it requires a clock rising ~8× across the
+scored window, which is a second mechanistic change and belongs in its own rung.
+Before spending one, note that Dd2's f₀ = 0.329 ± 0.386 does not establish that Dd2
+is biphasic at all; on present evidence this is an **NF54** hypothesis, and the
+cheaper test is whether a steeper clock alone helps NF54 under the existing
+single-phase delivery.
