@@ -208,7 +208,38 @@ class Constants:
         # Reference DV volume (1 fL) for the init API and PaxDB amount
         # n_E = [E]_1fL · 1 fL. Active models convert to molarity with variable_dv_volume.
         self.vol_dv = 1e-15  # L (1 fL) — reference, not the integrated lumen volume
-        self.vol_fract_lip = 0.016  # Fractional volume of a lipid nanosphere relative to the DV volume
+        #: Fractional volume of neutral lipid relative to the DV volume.
+        #:
+        #: PROVENANCE (Myburgh PhD thesis S4.4.3.2, data/Myburgh_Heme models
+        #: chapter.pdf; the project owner confirms it as an initial estimate by
+        #: Egan, Myburgh and himself, not a measurement):
+        #:   - Pisciotta et al. measured lipid:heme = 0.15:1 on sucrose-purified
+        #:     haemozoin from **3D7** (CQS), mean lipid MW 434 g/mol.
+        #:   - Applied to **77 fg** of Fe, the thesis's NF54 consumption figure,
+        #:     chosen because 3D7 is closer to CQS NF54 than to CQR Dd2.
+        #:     -> 0.21 fmol lipid = 89.8 fg = 0.0898 fL at water density.
+        #:   - Divided by **5.6 fL**, Gligorijevic's **Dd2** DV volume at 32 h.
+        #:   - 0.0898 / 5.6 = 0.016.
+        #:
+        #: So the number divides NF54's lipid AMOUNT by Dd2's DV VOLUME, with
+        #: the lipid:heme ratio itself from a third strain. The thesis also
+        #: states the constancy explicitly as an assumption: "it will be assumed
+        #: that this lip:aq ratio remains the same throughout the life-cycle".
+        #:
+        #: Computed per strain instead - each strain's own measured Fe and its
+        #: own measured lumen at 32 h - gives Dd2 0.0346 and NF54 0.0884, a
+        #: ratio of 2.56x in NF54's favour, because NF54 holds comparable lipid
+        #: in a markedly smaller vacuole. The DIRECTION is therefore derivable;
+        #: the absolute values are not usable here, because Garnie's pHrodo
+        #: AQUEOUS lumen (3.56 fL for Dd2 at 32 h) is not Gligorijevic's TOTAL
+        #: DV (5.6 fL) - the same envelope-versus-lumen gap recorded in
+        #: docs/unifying_both_strains.md.
+        #:
+        #: This constant sets the free-haem residence time, tau = (1 + k_eff)/k_hz
+        #: with k_eff = lipid_over_aq_ratio(vol_fract_lip, K_partition), so it is
+        #: what the Hm series is most sensitive to. See docs/models/model21.md
+        #: and the free-haem entry in docs/rejected_hypotheses.md.
+        self.vol_fract_lip = 0.016
 
         # - Other
         self.num_prots = 1.9e8  # Average number of proteins in a P.falciparum
