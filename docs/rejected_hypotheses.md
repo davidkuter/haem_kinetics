@@ -1589,3 +1589,85 @@ other, which is R17's open problem.
 - NF54's R is *negative* at −3.2 σ, which is unphysical and means its Hb rises
   faster than linearly in delivery. Something is still missing at NF54's early
   ages, where the model is worst.
+
+## R19 — Peptide retardation on the measured-volume chassis: redundant, not wrong
+
+Model 20 put PfCRT peptide inhibition on **Model 19's** exponential clock and
+rescued NF54 (110.6 → 79.8) while destroying Dd2. Rebuilt here on **Model 21's**
+measured-volume clock, with the lysis rate left free per strain:
+
+| Ki (M) | Dd2 χ² (Hb) | NF54 χ² (Hb) |
+|---|---|---|
+| 2e-3 | 341.4 (36.34) | **76.1 (2.19)** |
+| 1e-1 | 133.7 (13.37) | 77.0 (2.45) |
+| 1e+2 | 30.9 (2.19) | 77.0 (2.45) |
+| **1e+6 (no inhibition)** | **30.8 (2.17)** | **77.0 (2.45)** |
+
+With the rate also refit, NF54's best is 75.5 — a gain of **1.5 χ²** — and
+**Dd2 drives Ki to infinity, i.e. switches the mechanism off entirely.**
+
+**Rejected as redundant.** Two fitted parameters (`KI_PEP_M`, `VMAX_CRT`) buy
+1.5 χ² on one strain and must be disabled on the other.
+
+### Why Model 20 looked so much better
+
+Model 20's NF54 gain was never really about peptides. It was about **flattening
+NF54's clock**, which `exp(⅔·B·t)` had rising 2.79× when the data requires 0.95×
+(R17). Peptide inhibition can only fall, so it supplied the flattening.
+
+Model 21 already supplies it, from the measurement: NF54's lumen *grows*
+0.14 → 2.74 fL, and `k ∝ V^(−1/3)`, so filling the vacuole slows lysis. The two
+mechanisms are **redundant**, and the volume one is measured where the peptide
+one is fitted. Once the volume clock is in, peptides have nothing left to do.
+
+### The shape asked for is already in the model
+
+"NF54 fast then slow, Dd2 slow throughout" is Model 21's shipped clock:
+
+| age | Dd2 t½ (min) | NF54 t½ (min) |
+|---|---|---|
+| 20 | 21.9 | **2.3** |
+| 32 | 38.2 | 5.2 |
+| 40 | 19.3 | **6.2** |
+| 44 | 13.4 | 4.6 |
+
+NF54 runs **2.69× faster at 20 h than at 40 h** — fast then slow — while Dd2
+stays inside 0.018–0.052 min⁻¹ throughout. Both follow from each strain's own
+measured lumen trajectory, with no fitted time dependence.
+
+### What peptides are still good for
+
+The division of labour this establishes:
+
+- **SHAPE** — NF54's slowdown and Dd2's near-constancy — is accounted for by
+  the measured DV volume, already in Model 21.
+- **LEVEL** — the 5.62× ratio in `K_LYSIS_REF_PER_MIN` — is not, and remains the
+  one unexplained strain knob. Peptide backup can supply at most **2.47×** of it
+  (R18, bounded by Shafik's measured transport ratio).
+
+So peptide retardation should be carried as a candidate account of the *level*,
+where it is bounded and biologically right-signed in Dd2, and not as a time
+course, where it is the wrong sign for Dd2 and redundant for NF54.
+
+## R20 — Seeding the processed iron across species rather than all into Hz
+
+Asked directly: seed the same 20.104 fg of already-processed iron at t₀ split
+between Hb, free haem and Hz instead of all into Hz.
+
+| Hb | Hm | Hz | Dd2 χ² | Dd2 Hb χ²_red | NF54 χ² | NF54 Hb χ²_red |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 20.10 | 30.82 | **2.17** | 77.01 | **2.45** |
+| 0 | 2.5 | 17.60 | 30.15 | **2.17** | 76.43 | **2.45** |
+| 1 | 2.5 | 16.60 | 29.90 | **2.17** | 76.20 | **2.45** |
+| 3 | 5 | 12.10 | 29.25 | **2.17** | 75.27 | **2.45** |
+
+**The haemoglobin χ²_red does not move at all** — not in the third decimal —
+across a seed range from 0 to 3 fg. The small total gain is entirely from
+removing iron from Hz, whose curve was marginally high; it is not the seed doing
+work in Hb or Hm.
+
+This is R15 measured a second way and it closes the question: the rate laws
+overwrite any Hb initial condition within ~30 min and any free-haem one within
+~4 h, against a 4 h gap to the first scored age. **Only Hz, being terminal,
+retains a seed.** A persistent non-zero Hb or Hm at t₀ cannot be imposed; it
+would have to be produced by the rate laws, which is what F1 and R17 are about.

@@ -93,7 +93,12 @@ Branch: **`dk_ai-help`**. Not pushed.
   (Model 20 NF54: -1.4e-9 at 1e-8, -4.2e-6 at 1e-10). No setting makes it exactly
   zero; total Fe conservation holds to 1e-3 fg throughout and IS asserted strictly.
 
-### F1 — Dd2 has a non-turning-over Hb RESERVOIR (the live lead)
+### Seeding is CLOSED (R15, R20)
+Seeding the processed iron across Hb/Hm/Hz instead of all into Hz moves Dd2's
+Hb chi2_red by nothing at all - 2.17 for every split from 0 to 3 fg of seeded
+Hb. Only Hz, being terminal, retains a seed. Do not revisit.
+
+### F1 — Dd2 has a non-turning-over Hb RESERVOIR (diagnostic, not a rung)
 Fitting measured series to `X = R + c*delivery` (no model):
 
     Dd2  Hb   R = +1.253 +/- 0.229 fg   +5.5 sigma   <- ONLY pool with one
@@ -139,6 +144,19 @@ Model-independent, from `k_required = delivery / Hb_measured`:
 - **NF54 needs a FLAT clock.** Every law in the ladder rises, so none can work.
 - Model 21's volume clock DIPS at 32 h where Dd2's lumen peaks; the data shows
   no dip, and that is the origin of Dd2's mid-cycle Hb overshoot.
+
+### Peptide retardation is REDUNDANT on the volume chassis (R19)
+- Rebuilt on Model 21's measured-volume clock with the lysis rate free per
+  strain: NF54 gains only 1.5 chi2 (77.0 -> 75.5) and **Dd2 drives Ki to
+  infinity**, i.e. switches it off (30.8 at no inhibition, 341 at Ki=2e-3).
+- Model 20's big NF54 gain was never about peptides - it was about FLATTENING
+  NF54's clock, which exp(2/3 B t) had rising 2.79x against a required 0.95x.
+  Model 21 supplies that from the MEASURED lumen instead. Redundant mechanisms;
+  keep the measured one.
+- "NF54 fast then slow, Dd2 slow" is already Model 21's shipped clock:
+  NF54 t_half 2.3 min (20 h) -> 6.2 (40 h); Dd2 stays 0.018-0.052 /min.
+- Division of labour: SHAPE is explained (measured DV volume); LEVEL (the 5.62x
+  K_LYSIS_REF_PER_MIN ratio) is NOT, and peptides can supply <= 2.47x of it.
 
 ### Peptide / PfCRT (R18)
 - Peptide backup in Dd2 is a real candidate for the lysis LEVEL: the fitted
