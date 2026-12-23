@@ -10,7 +10,7 @@ from haem_kinetics.components.fit_metrics import (
 from haem_kinetics.models.model18 import Model18
 from haem_kinetics.models.model19 import Model19
 
-KW = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+KW = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
 
 
 def _run(cls):
@@ -170,7 +170,7 @@ def test_fits_both_strains():
 
     def chi2(cls):
         m = cls()
-        m.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+        m.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36],
               t_eval=range(0, 1700, 20), plot=None)
         m.score_vs_experiment()
         r = residual_table(

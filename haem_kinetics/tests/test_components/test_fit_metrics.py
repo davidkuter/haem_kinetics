@@ -25,7 +25,7 @@ def test_perfect_match_is_zero_rmse():
 
 
 def test_model2a_hz_beats_model1():
-    kwargs = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    kwargs = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     m1 = Model1()
     m1.run(**kwargs)
     m1.score_vs_experiment()
@@ -39,7 +39,7 @@ def test_model2a_hz_beats_model1():
 
 def test_model2b_dv_fe_beats_model2a():
     """Two-phase f_exp (still × remaining host) should improve Dd2 inventory vs one phase."""
-    kwargs = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    kwargs = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     m2 = Model2a()
     m2.run(**kwargs)
     m2.score_vs_experiment()
@@ -173,7 +173,7 @@ def test_residual_table_and_model_selection_on_a_real_model():
     from haem_kinetics.components.fit_metrics import LIKELIHOOD_SERIES
     from haem_kinetics.models.model16 import Model16
     model = Model16()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     resid = model.residuals()
     assert set(resid['series']) == set(LIKELIHOOD_SERIES)
     assert len(resid) == 27                      # 9 ages x 3 series

@@ -65,6 +65,17 @@ def test_variable_dv_volume_L_matches_garnie_schedule():
         assert variable_dv_volume_L(t) == garnie_dd2_vol_dv_L(t)
 
 
+# The scored protocol is init=[0.0, 0.0, 0.0, 0.36], matching examples/run.py:
+# no standing vesicle Hb, because DV haemoglobin is a model output to be
+# predicted, not an initial condition. Only Hz is seeded, from the measured
+# 20 fg n_Hz_start.
+
+#: An arbitrary non-zero molarity used ONLY to probe the unit plumbing (that
+#: AMOUNT_SPECIES are converted at V_ref while lumen species use V_DV(t)). A
+#: zero here would make those assertions vacuous. This is not a protocol seed.
+PROBE_AMOUNT_M = 0.018
+
+
 def _assert_seed_fg_and_total_fe(model):
     df = model.concentrations
     hb_cols = [c for c in (
@@ -73,7 +84,7 @@ def _assert_seed_fg_and_total_fe(model):
         'conc_fe3pp_xtal', 'conc_hz',
     ) if c in df.columns]
     start = float(df.iloc[0][hb_cols].sum())
-    assert abs(start - (0.018 + 0.36) * Constants().mw_fe) < 0.05
+    assert abs(start - 0.36 * Constants().mw_fe) < 0.05
     tot = df[[c for c in df.columns
               if c.startswith('conc_') and c not in (
                   'conc_hb_assay', 'conc_hb_dv_obs', 'conc_fe3pp_free',
@@ -87,19 +98,19 @@ def _assert_seed_fg_and_total_fe(model):
 
 def test_model1_preserves_seed_fg_and_total_fe():
     model = Model1()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 
 
 def test_model2a_preserves_seed_fg_and_total_fe():
     model = Model2a()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 
 
 def test_model2b_preserves_seed_fg_and_total_fe():
     model = Model2b()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 
 
@@ -138,13 +149,13 @@ def test_model2b_uptake_is_two_phase_remaining_host():
 
 def test_model3_preserves_seed_fg_and_total_fe():
     model = Model3()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 
 
 def test_model4a_preserves_seed_fg_and_total_fe():
     model = Model4a()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_hb_globin' in model.concentrations.columns
     assert float(model.concentrations['conc_hb_globin'].iloc[0]) < 0.05
@@ -152,17 +163,18 @@ def test_model4a_preserves_seed_fg_and_total_fe():
 
 def test_model4b_preserves_seed_fg_and_total_fe():
     model = Model4b()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 
 
 def test_model5_preserves_seed_fg_and_total_fe():
     model = Model5()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_hb_htv' in model.concentrations.columns
-    # Seed Hb is HTV cargo (~1 fg), not lumen native.
-    assert abs(float(model.concentrations["conc_hb_htv"].iloc[0]) - 0.018 * Constants().mw_fe) < 0.05
+    # Both Hb pools start empty: the protocol seeds no standing vesicle cargo,
+    # so all assay Hb at 20 h onwards is produced by uptake, not carried in.
+    assert abs(float(model.concentrations["conc_hb_htv"].iloc[0])) < 0.05
     assert float(model.concentrations['conc_hb_dv'].iloc[0]) < 0.05
     assert 'conc_hb_globin' not in model.concentrations.columns
     assay = model.concentrations['conc_hb_htv'] + model.concentrations['conc_hb_dv']
@@ -172,7 +184,7 @@ def test_model5_preserves_seed_fg_and_total_fe():
 
 def test_model6_preserves_seed_fg_and_total_fe():
     model = Model6()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_hb_htv' in model.concentrations.columns
     assert 'conc_fe3pp' in model.concentrations.columns
@@ -202,7 +214,7 @@ def test_model6_k_release_tracks_s_pm():
 
 def test_model7_preserves_seed_fg_and_total_fe():
     model = Model7()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_fe3pp_aq' in model.concentrations.columns
     assert 'conc_fe3pp_lip' in model.concentrations.columns
@@ -215,7 +227,7 @@ def test_model7_scores_hm_as_aq_plus_lip():
     from haem_kinetics.components.fit_metrics import score_fractionation
 
     model = Model7()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     model.score_vs_experiment()
     df = model.concentrations
     lumped = df['conc_fe3pp_aq'] + df['conc_fe3pp_lip']
@@ -239,13 +251,13 @@ def test_model99_whatif_overrides_and_conserves():
     t20 = (20.0 - 16.0) * 60.0
     t44 = (44.0 - 16.0) * 60.0
     assert model._k_release(t20) < model._k_release(t44)
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 
 
 def test_model9a_preserves_seed_fg_and_total_fe():
     model = Model9a()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_fe3pp_xtal' in model.concentrations.columns
     assay = model.concentrations['conc_hb_htv'] + model.concentrations['conc_hb_dv']
@@ -255,7 +267,7 @@ def test_model9a_preserves_seed_fg_and_total_fe():
 def test_model9a_area_factor_is_one_at_seed():
     model = Model9a()
     t0 = 0.0
-    y0 = model._prepare_y0([0.018, 0.0, 0.0, 0.36], t0=t0)
+    y0 = model._prepare_y0([PROBE_AMOUNT_M, 0.0, 0.0, 0.36], t0=t0)
     model._set_initial_conc(init=y0)
     xtal = 0.01
     model.initial_values['conc_fe3pp_xtal'] = xtal
@@ -265,21 +277,21 @@ def test_model9a_area_factor_is_one_at_seed():
 
 def test_model9b_preserves_seed_fg_and_total_fe():
     model = Model9b()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert model.AREA_EXPONENT == 0.5
 
 
 def test_model9c_preserves_seed_fg_and_total_fe():
     model = Model9c()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert abs(model.AREA_EXPONENT - 1.0 / 3.0) < 1e-15
 
 
 def test_model10_preserves_seed_fg_and_total_fe():
     model = Model10()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_fe3pp_xtal' in model.concentrations.columns
 
@@ -298,7 +310,7 @@ def test_model10_amount_species_include_all_fe():
 
 def test_model11_preserves_seed_fg_and_total_fe():
     model = Model11()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_fe3pp_xtal' in model.concentrations.columns
 
@@ -338,7 +350,7 @@ def test_model11_enzyme_floor_engages_but_is_inert():
         assert m11._enzyme_conc('plm_2', t_min) == m9._enzyme_conc('plm_2', t_min)
 
     # (b) despite that, nothing downstream moves
-    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    kw = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     m9.run(**kw)
     m11.run(**kw)
     for col in ('conc_hz', 'conc_fe3pp_xtal', 'conc_hb_dv'):
@@ -348,7 +360,7 @@ def test_model11_enzyme_floor_engages_but_is_inert():
 
 def test_model12a_preserves_seed_fg_and_total_fe():
     model = Model12a()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_fe3pp_aq' in model.concentrations.columns
     assert 'conc_fe3pp_lip' in model.concentrations.columns
@@ -417,7 +429,7 @@ def test_model12b_conserves_total_fe_and_exhausts_host():
     """12b keeps the conserving ladder: Myburgh's over-delivering uptake drains
     the finite host (~0 by 44 h), the honest late cliff. Contrast 12c."""
     model = Model12b()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_total_fe_conserved(model)
     host = model.concentrations['conc_hb_rbc']
     assert float(host.min()) > -0.01
@@ -438,7 +450,7 @@ def test_model12c_constant_volume_and_enzyme():
 
 def test_model12c_constant_host_no_cliff():
     model = Model12c()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     host = model.concentrations['conc_hb_rbc']
     assert abs(float(host.max()) - float(host.min())) < 1e-9
     _assert_no_late_cliff(model)
@@ -470,7 +482,7 @@ def test_model13_no_cliff_host_not_exhausted():
     """Upper-range budget keeps the host from emptying, so Myburgh's uptake
     never stops dead and the standing Hb/Hm pools do not collapse at 44 h."""
     model = Model13()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_total_fe_conserved(model)  # conserved at the model's own ~112 fg budget
     host = model.concentrations['conc_hb_rbc']
     # Contrast 12b (host → 0, cliff): here the host is drawn down but survives.
@@ -486,7 +498,7 @@ def test_model14a_release_decoupled_from_spm():
     early = model._k_release(100.0)
     late = model._k_release(1600.0)
     assert early == late == model.const.k_htv_release
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_total_fe_conserved(model)
     _assert_no_late_cliff(model)
     # No spurious early hump: 26 h assay Hb no longer exceeds the 44 h value
@@ -507,7 +519,7 @@ def test_model14b_slower_constant_release_than_14a():
     assert abs(r - math.log(2.0) / 30.0) < 1e-12
     # Slower than 14a's Klemba rate (t½ 20 min) → larger standing HTV pool.
     assert r < Model14a()._k_release(500.0)
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_total_fe_conserved(model)
 
 
@@ -525,7 +537,7 @@ def test_model15a_softer_release_keeps_late_klemba_rate():
     t_early = 100.0
     assert a._k_release(t_early) > m13._k_release(t_early)
     assert a._k_release(t_early) < Model14a()._k_release(t_early)
-    a.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    a.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_total_fe_conserved(a)
     _assert_no_late_cliff(a)
 
@@ -546,13 +558,13 @@ def test_model15b_elliott_gate_off_before_24h():
     m13 = Model13()
     m13.initial_values[m13.HOST_KEY] = 0.02
     assert abs(model._uptake_dv(t35) - m13._uptake_dv(t35)) < 1e-30
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_total_fe_conserved(model)
 
 
 def test_model8_preserves_seed_fg_and_total_fe():
     model = Model8()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_fe3pp_xtal' in model.concentrations.columns
     assert 'conc_fe3pp' not in model.concentrations.columns
@@ -564,7 +576,7 @@ def test_model8_scores_hm_as_aq_plus_lip_plus_xtal():
     from haem_kinetics.components.fit_metrics import score_fractionation
 
     model = Model8()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     model.score_vs_experiment()
     df = model.concentrations
     lumped = df['conc_fe3pp_aq'] + df['conc_fe3pp_lip'] + df['conc_fe3pp_xtal']
@@ -581,10 +593,10 @@ def test_model8_scores_hm_as_aq_plus_lip_plus_xtal():
 
 def test_model8_fe3_seed_goes_to_aqueous():
     model = Model8()
-    y0 = model._prepare_y0([0.018, 0.0, 0.01, 0.36], t0=0.0)
+    y0 = model._prepare_y0([PROBE_AMOUNT_M, 0.0, 0.01, 0.36], t0=0.0)
     v0 = model._vol_dv(0.0)
     scale = model.const.vol_dv / v0
-    assert abs(y0[0] - 0.018) < 1e-15
+    assert abs(y0[0] - PROBE_AMOUNT_M) < 1e-15
     assert abs(y0[3] - 0.01 * scale) < 1e-15
     assert abs(y0[4]) < 1e-15
     assert abs(y0[5]) < 1e-15
@@ -593,10 +605,10 @@ def test_model8_fe3_seed_goes_to_aqueous():
 
 def test_model7_fe3_seed_goes_to_aqueous():
     model = Model7()
-    y0 = model._prepare_y0([0.018, 0.0, 0.01, 0.36], t0=0.0)
+    y0 = model._prepare_y0([PROBE_AMOUNT_M, 0.0, 0.01, 0.36], t0=0.0)
     v0 = model._vol_dv(0.0)
     scale = model.const.vol_dv / v0
-    assert abs(y0[0] - 0.018) < 1e-15
+    assert abs(y0[0] - PROBE_AMOUNT_M) < 1e-15
     assert abs(y0[3] - 0.01 * scale) < 1e-15
     assert abs(y0[4]) < 1e-15
     assert abs(y0[5] - 0.36 * scale) < 1e-15
@@ -606,8 +618,8 @@ def test_htv_fg_uses_reference_volume_not_lumen():
     """AMOUNT_SPECIES fg is C·V_ref; lumen fg is C·V_DV(t)."""
     model = Model5()
     idx = pd.Index([16.0, 32.0])
-    c_htv = 0.018
-    c_lumen = 0.018
+    c_htv = PROBE_AMOUNT_M
+    c_lumen = PROBE_AMOUNT_M
     df = pd.DataFrame({
         'conc_hb_htv': [c_htv, c_htv],
         'conc_hb_dv': [c_lumen, c_lumen],
@@ -624,10 +636,10 @@ def test_htv_fg_uses_reference_volume_not_lumen():
 
 def test_htv_y0_not_scaled_by_lumen():
     model = Model5()
-    y0 = model._prepare_y0([0.018, 0.0, 0.0, 0.36], t0=0.0)
+    y0 = model._prepare_y0([PROBE_AMOUNT_M, 0.0, 0.0, 0.36], t0=0.0)
     v0 = model._vol_dv(0.0)
     scale = model.const.vol_dv / v0
-    assert abs(y0[0] - 0.018) < 1e-15
+    assert abs(y0[0] - PROBE_AMOUNT_M) < 1e-15
     assert abs(y0[4] - 0.36 * scale) < 1e-15
 
 
@@ -680,7 +692,7 @@ def test_pm_percent_knots_match_figshare_xlsx():
 
 def test_model16_preserves_seed_fg_and_total_fe():
     model = Model16()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
     assert 'conc_fe3pp_aq' in model.concentrations.columns
 
@@ -744,12 +756,12 @@ def test_model16_late_hm_rises_and_host_survives():
         return v[-2], v[-1]
 
     m16 = Model16()
-    m16.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    m16.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     a, b = late_hm(m16)
     assert b > a, f'Model 16 late Hm must rise, got {a:.2f} -> {b:.2f}'
 
     m12a = Model12a()
-    m12a.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    m12a.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     c, d = late_hm(m12a)
     assert d < c, 'Model 12a is expected to fall late; the contrast is the point'
 
@@ -769,7 +781,7 @@ def test_model16_hz_has_no_systematic_bias():
     residuals positive, mean +3.2 fg.
     """
     from haem_kinetics.components.fit_metrics import runs_test, sign_test
-    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    kw = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
 
     m12b = Model12b(); m12b.run(**kw)
     r12b = m12b.residuals()
@@ -802,13 +814,13 @@ def _hb_bump_fg(model):
 
 def test_model17_preserves_seed_fg_and_total_fe():
     model = Model17()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 
 
 def test_model17b_preserves_seed_fg_and_total_fe():
     model = Model17b()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     _assert_seed_fg_and_total_fe(model)
 
 
@@ -831,7 +843,7 @@ def test_model17_removes_the_hb_bump_and_the_hm_stall():
     features together, not one of them.
     """
     import numpy as np
-    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 10))
+    kw = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 10))
 
     m16 = Model16(); m16.run(**kw)
     m17 = Model17(); m17.run(**kw)
@@ -863,7 +875,7 @@ def test_model17_hb_shortfall_is_left_standing():
     added a knob.
     """
     model = Model17()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     model.score_vs_experiment()
     assert model.fit_metrics['Hb']['mean_signed_error'] < 0.0      # runs low
     assert model.fit_metrics['Hb']['chi2_red'] > 2.0
@@ -871,7 +883,7 @@ def test_model17_hb_shortfall_is_left_standing():
 
 def test_model17b_scores_better_but_costs_a_parameter():
     """17b is the ladder's best fit and must declare the extra parameter."""
-    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    kw = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     m17 = Model17(); m17.run(**kw); s17 = m17.select()
     m17b = Model17b(); m17b.run(**kw); s17b = m17b.select()
     assert Model17b.N_FREE_PARAMS == Model17.N_FREE_PARAMS + 1
@@ -932,7 +944,7 @@ def test_host_seed_uses_the_strain_mchc_and_iron_is_conserved():
 
     for cls in (Model18, as_nf54(Model18)):
         model = cls()
-        model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+        model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36],
                   t_eval=range(0, 1700, 20))
         budget = model.const.total_fe_fg_cell
         assert model._full_hb_rbc_m() == model.const.conc_hb_rbc

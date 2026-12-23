@@ -211,8 +211,9 @@ class Model20(Model19):
     def _expand_init(self, init):
         """[HTV, Hb_lumen, peptide, Fe2, Fe3_aq, Fe3_lip, Hz].
 
-        Accepts the ladder's shorter init shapes, as the other rungs do: the
-        base constructor seeds with a legacy 5-value vector.
+        Accepts the ladder's shorter init shapes, as the other rungs do, so one
+        protocol init works across the ladder: callers pass the 4-value
+        [Hb, Fe2, Fe3, Hz] form and the extra pools default to empty.
         """
         if init is None:
             return [0.0] * 7

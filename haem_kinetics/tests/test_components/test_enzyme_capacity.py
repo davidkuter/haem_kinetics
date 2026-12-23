@@ -29,7 +29,7 @@ def _capacity_pg_per_min(m, age_h):
 @pytest.fixture(scope='module')
 def model():
     m = Model19()
-    m.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+    m.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36],
           t_eval=range(0, 1700, 20), plot=None)
     return m
 

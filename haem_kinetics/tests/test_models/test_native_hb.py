@@ -16,6 +16,8 @@ def test_native_competent_set_is_pmi_pmii_fp2():
 
 
 def test_model4a_expands_four_value_init_with_globin_zero():
+    # Non-zero leading value so the test shows where each entry lands; the
+    # scored protocol seeds 0.0 there.
     assert Model4a()._expand_init([0.018, 0.0, 0.0, 0.36]) == [
         0.018, 0.0, 0.0, 0.0, 0.36
     ]
@@ -38,7 +40,7 @@ def test_4a_and_4b_share_native_rate():
 
 def test_model4a_scores_assay_hb_as_native_plus_globin():
     model = Model4a()
-    model.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
+    model.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
     model.score_vs_experiment()
     df = model.concentrations
     assay = df['conc_hb_dv'] + df['conc_hb_globin']

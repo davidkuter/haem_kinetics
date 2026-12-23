@@ -62,7 +62,7 @@ def test_absolute_enzyme_level_is_inert_for_the_current_models():
                     k: v * scale for k, v in self.const.ppm_enzymes.items()
                 }
         m = Scaled()
-        m.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+        m.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36],
               t_eval=range(0, 1700, 20))
         resid = residual_table(
             m.concentrations, m.exp_data,
@@ -145,7 +145,7 @@ def test_spm_in_the_enzyme_term_is_inert_but_in_the_release_term_is_not():
 
     def chi2(enzyme_spm, release_spm):
         m = variant(enzyme_spm, release_spm)()
-        m.run(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+        m.run(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36],
               t_eval=range(0, 1700, 20))
         resid = residual_table(
             m.concentrations, m.exp_data,
@@ -175,7 +175,7 @@ def test_model3_is_a_numerical_relabel_of_model2b():
     from haem_kinetics.models.model2b import Model2b
     from haem_kinetics.models.model3 import Model3
 
-    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+    kw = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36],
               t_eval=range(0, 1700, 20))
     m2b = Model2b(); m2b.run(**kw)
     m3 = Model3(); m3.run(**kw)
@@ -266,7 +266,7 @@ def test_raising_the_budget_does_not_rescue_nf54():
     from haem_kinetics.models.model18 import Model18
     from haem_kinetics.models.nf54 import as_nf54
 
-    kw = dict(t=[0, 1700], init=[0.018, 0.0, 0.0, 0.36],
+    kw = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36],
               t_eval=range(0, 1700, 20))
 
     def scored(mchc, mcv):

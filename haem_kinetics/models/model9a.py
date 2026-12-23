@@ -20,7 +20,7 @@ class Model9a(Model8):
     area ∝ amount^{2/3}.
     """
 
-    # Protocol init Hz at V_ref (same fg as [0.018, 0, 0, 0.36]).
+    # Protocol init Hz at V_ref: the 0.36 entry of [0.0, 0.0, 0.0, 0.36].
     HZ_START_M = 0.36
 
     # Geometric exponent: sphere = 2/3, rod = 1/2, needle = 1/3
