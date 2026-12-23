@@ -90,11 +90,11 @@ def test_withdrawn_rungs_are_recorded_not_dangling():
     # R6 and R7 briefly held 20 and 21. Both were withdrawn and both numbers
     # have since been reused by live rungs, so the guard tracks the next free
     # number rather than naming a rung that now exists. 22 and 23 were taken
-    # on 2026-12-23 (per-strain lipid fraction, per-strain clock form); 24 is
-    # the next free number.
-    for stem in ('model24',):
+    # on 2026-12-23 (per-strain lipid fraction, per-strain clock form, and the
+    # measured-protease clock); 25 is the next free number.
+    for stem in ('model25',):
         assert not os.path.exists(os.path.join(MODELS_DIR, f'{stem}.py'))
         assert not os.path.exists(os.path.join(DOCS_DIR, f'{stem}.md'))
         assert not os.path.exists(os.path.join(EXAMPLES, f'{stem}.png'))
     index = open(INDEX, encoding='utf-8').read()
-    assert 'model24' not in index
+    assert 'model25' not in index

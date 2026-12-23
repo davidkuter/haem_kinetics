@@ -39,7 +39,9 @@ NF54. It does NOT fix the early-pool deficit (Dd2 20 h Hb 0.683 -> 0.746 against
 | `e06a044` | **Model 22**: per-strain lipid partitioning. NF54 free haem 7.55 -> 0.75, joint 107.8 -> 60.6 |
 | `04aa090` | Model 22 claims corrected after review: capacity not volume, 1.4 sigma not 3.6 |
 | `0e3bdaa` | The pH account of the phi difference REFUTED (pKa 7.3 is 1.8 units above DV pH) |
-| (latest) | **Model 23**: per-strain lysis clock FORM. Dd2 Hb 2.17 -> 0.71, joint 60.6 -> 48.0 |
+| `254d598` | **Model 23**: per-strain lysis clock FORM. Dd2 Hb 2.17 -> 0.71, joint 60.6 -> 48.0 |
+| `60a7697` | Total Fe vs time added as panel 4 of strain_comparison.png |
+| (latest) | **Model 24**: Dd2's clock reads MEASURED protease. Hb 0.71 -> 0.41, joint 48.0 -> 46.4 |
 
 Earlier in the session (already on the branch): `f24b34c` Model 21.
 Branch: **`dk_ai-help`**. Not pushed.
@@ -202,7 +204,38 @@ Fitting measured series to `X = R + c*delivery` (no model):
 - Free haem needs NO reservoir in either strain and its residence time is
   ~1 h in both (0.893 Dd2 / 1.107 NF54, 1.24x apart) - nearly unified already.
 
-### Model 23 (current head of the ladder) — per-strain clock FORM
+### THE DAMPING OBJECTION (owner's, 2026-12-23) — read before touching clocks
+Model 19/23's "growth" clock used the SAME exponent B as the delivery law, so
+it was never an independent process:
+
+    Hb_qss = delivery/k = (AB/K) exp((1-a) B t)
+
+It only rescaled the transport exponential. Solving for a against the data
+gives **0.668 for Dd2** - so Model 19's "geometric 2/3, not a fitted
+parameter" is exactly the value making Hb ~ delivery^(1/3). It was read off
+the data. NF54's implied a is -0.03 (no damping at all).
+
+Haemozoin fails the same test: n_Hz rises 4.24x vs the inventory's 4.10x
+(Dd2) and 3.90 vs 3.88 (NF54), so n_Hz IS the inventory and n_Hz^(2/3) ~
+exp(2/3 B t).
+
+**CRITERION: a rising clock term must be MEASURED and INDEPENDENT of the iron
+inventory.** Only two series qualify: V_DV(t) (a volume) and s_PM(t) (a
+protein). exp(Bt), T(t) and n_Hz all fail.
+
+### Model 24 (current head) — Dd2 on measured protease
+k = K . s_PM(t)/s_PM(20h), first order in enzyme (p=1 is a sharp interior
+optimum: 61.8 / 24.9 / **16.7** / 28.1 / 44.4 at p = 0, 0.5, 1, 1.5, 2).
+Mechanism: Milani 2015 - the HCv is "digested in the acidic environment of the
+DV by resident lipases and proteases". K refitted to 0.0190 (carrying Model
+23's 0.0347 across scores 63.7, not 16.6).
+Dd2 Hb 0.71 -> 0.41, residuals trendless (|corr with age| 0.17). NF54
+untouched. Joint 48.0 -> 46.4, AICc 74.90 -> 73.25, SAME parameter count.
+THREE UNRESOLVED OBJECTIONS, all in the docstring and page: the blot is NF54
+material; forcing it on NF54 makes it worse (29.8 -> 65.8); and the fit cannot
+discriminate s_PM from exp(2/3Bt) or n_Hz^(2/3), which all rise ~2.5-2.65x.
+
+### Model 23 — per-strain clock FORM (superseded for Dd2 by Model 24)
 Dd2 uses exp(2/3 B t) (growth), NF54 uses (V_ref/V_DV)^(1/3) (lumen encounter).
 First rung where the strains do NOT share a functional form.
 - Justified by the opposite-sign requirement (below) and by Garnie fitting Dd2's
