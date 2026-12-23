@@ -36,7 +36,10 @@ NF54. It does NOT fix the early-pool deficit (Dd2 20 h Hb 0.683 -> 0.746 against
 | `06ac1f8` | SEM-weighted transport adopted; solver tolerance 1e-8 -> 1e-10; sol.success now asserted; all tables/figures regenerated |
 | `41d44ee` | NF54 Fe budget requoted as mean + 3.5 SD (129.29 fg), removing the 44 h host-exhaustion cliff; tables/figures regenerated |
 | `8172e84` | Lysis as ONE constant per strain; R17-R21 (s_PM, peptide, reservoir, seeding all closed) |
-| (latest) | **Model 22**: per-strain DV lipid fraction. NF54 free haem 7.55 -> 0.75, joint 107.8 -> 60.6 |
+| `e06a044` | **Model 22**: per-strain lipid partitioning. NF54 free haem 7.55 -> 0.75, joint 107.8 -> 60.6 |
+| `04aa090` | Model 22 claims corrected after review: capacity not volume, 1.4 sigma not 3.6 |
+| `0e3bdaa` | The pH account of the phi difference REFUTED (pKa 7.3 is 1.8 units above DV pH) |
+| (latest) | **Model 23**: per-strain lysis clock FORM. Dd2 Hb 2.17 -> 0.71, joint 60.6 -> 48.0 |
 
 Earlier in the session (already on the branch): `f24b34c` Model 21.
 Branch: **`dk_ai-help`**. Not pushed.
@@ -198,6 +201,23 @@ Fitting measured series to `X = R + c*delivery` (no model):
   something is still missing at NF54's early ages.
 - Free haem needs NO reservoir in either strain and its residence time is
   ~1 h in both (0.893 Dd2 / 1.107 NF54, 1.24x apart) - nearly unified already.
+
+### Model 23 (current head of the ladder) — per-strain clock FORM
+Dd2 uses exp(2/3 B t) (growth), NF54 uses (V_ref/V_DV)^(1/3) (lumen encounter).
+First rung where the strains do NOT share a functional form.
+- Justified by the opposite-sign requirement (below) and by Garnie fitting Dd2's
+  uptake with a sigmoidal curve against NF54's Gompertz - but that precedent is
+  for UPTAKE, not lysis.
+- **The forms are SELECTED BY FIT** (two candidates per strain) and counted as a
+  parameter: N_FREE_PARAMS 4 -> 5. The mechanistic story (Dd2's DV
+  space-constrained from 32 h, NF54's still expanding) is LABELLED POST-HOC on
+  the owner's instruction - do not cite it as a derivation.
+- Dd2 Hb 2.17 -> 0.71, its S-shaped residual losing all trend; NF54 identical to
+  Model 22. Joint chi2 60.6 -> 48.0, joint AICc 80.94 -> 74.92. NF54's AICc
+  worsens (40.30 -> 43.80) as it pays for a parameter it does not use.
+- Cycle-length correction (Dd2 46 h vs NF54 48 h) was tested first and REJECTED:
+  it is a 4.3% effect and the fork needs a sign change.
+- The strains do NOT score alike: per point Dd2 0.676, NF54 1.419.
 
 ### What each strain's lysis clock must do (R17) — context for F1
 Model-independent, from `k_required = delivery / Hb_measured`:

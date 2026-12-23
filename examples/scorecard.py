@@ -31,6 +31,7 @@ from haem_kinetics.models.model19 import Model19
 from haem_kinetics.models.model20 import Model20
 from haem_kinetics.models.model21 import Model21
 from haem_kinetics.models.model22 import Model22
+from haem_kinetics.models.model23 import Model23
 from haem_kinetics.models.model7 import Model7
 from haem_kinetics.models.nf54 import as_nf54
 
@@ -44,6 +45,7 @@ MODELS = [
     ('Model 17b', Model17b), ('Model 18', Model18),
     ('Model 19', Model19), ('Model 20', Model20), ('Model 21', Model21),
     ('Model 22', Model22),
+    ('Model 23', Model23),
 ]
 
 KW = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))

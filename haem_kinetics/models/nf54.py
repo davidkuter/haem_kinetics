@@ -143,6 +143,10 @@ def as_nf54(cls, model_name=None):
     if hasattr(cls, 'UPTAKE_A_FG') and hasattr(cls, 'UPTAKE_B_PER_MIN'):
         attrs['UPTAKE_A_FG'] = NF54_UPTAKE_A_FG
         attrs['UPTAKE_B_PER_MIN'] = NF54_UPTAKE_B_PER_MIN
+    if hasattr(cls, 'CLOCK'):
+        # Model 23 onward: the lysis clock's FORM is per strain, not just its
+        # constant. See Model23.CLOCK.
+        attrs['CLOCK'] = getattr(cls, 'NF54_CLOCK', cls.CLOCK)
     if hasattr(cls, 'VOL_FRACT_LIP'):
         # Model 22 onward: the DV lipid fraction is a per-strain measurement,
         # not a shared constant. See Model22.VOL_FRACT_LIP.
