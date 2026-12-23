@@ -93,7 +93,29 @@ Branch: **`dk_ai-help`**. Not pushed.
   (Model 20 NF54: -1.4e-9 at 1e-8, -4.2e-6 at 1e-10). No setting makes it exactly
   zero; total Fe conservation holds to 1e-3 fg throughout and IS asserted strictly.
 
-### What each strain's lysis clock must do (R17) — THE open problem
+### F1 — Dd2 has a non-turning-over Hb RESERVOIR (the live lead)
+Fitting measured series to `X = R + c*delivery` (no model):
+
+    Dd2  Hb   R = +1.253 +/- 0.229 fg   +5.5 sigma   <- ONLY pool with one
+    Dd2  Hm   R = +0.119 +/- 0.283      +0.4 sigma
+    NF54 Hb   R = -0.389 +/- 0.123      -3.2 sigma
+    NF54 Hm   R = +0.459 +/- 0.324      +1.4 sigma
+
+- Explains R17: k_apparent = d/(R + c*d) RISES when R>0 and is FLAT when R=0.
+  Dd2 gives 2.89x against 2.66x required; NF54 flat. **The "opposite trends"
+  are an artefact of modelling a reservoir+flux pool as pure flux.**
+- Shrinks the strain knob from 5.62x to 1.55x, which then fits INSIDE the
+  2.47x peptide ceiling (R18). Reservoir + peptide together cover it.
+- Physically: 1.253 fg Fe = 1.06 fL of ingested cytosol. At 44 h Dd2's Hb needs
+  1.68 fL against an aqueous lumen of 0.153 fL, so 1.53 fL cannot be in the
+  pHrodo lumen - the "unseen vesicle volume" AGENTS.md already records.
+- Caveats: R constant is an assumption; shared-k fit is chi2 31.86/16 points
+  and under-predicts NF54 late; NF54's R is negative at -3.2 sigma, so
+  something is still missing at NF54's early ages.
+- Free haem needs NO reservoir in either strain and its residence time is
+  ~1 h in both (0.893 Dd2 / 1.107 NF54, 1.24x apart) - nearly unified already.
+
+### What each strain's lysis clock must do (R17) — context for F1
 Model-independent, from `k_required = delivery / Hb_measured`:
 
     rise 20->44 h    required   V^(-1/3) M21   exp(2/3 B t) M19   s_PM

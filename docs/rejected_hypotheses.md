@@ -1452,3 +1452,89 @@ describes, and what `K_LYSIS_REF_PER_MIN` already encodes. Model 20's pool is
 not quasi-steady only because `VMAX_CRT` was fitted small; Shafik normalised
 PfCRT expression rather than counting it, so no absolute turnover is available
 to decide the regime from the literature.
+
+## F1 — A non-turning-over haemoglobin RESERVOIR in Dd2 (a positive result)
+
+Not a rejected hypothesis: a finding, recorded here because it reframes R14,
+R17 and R18 at once. It came from asking what could make a seed *persist*.
+
+A seed survives only if its pool is **not** in fast quasi-steady state. Every
+intermediate in the ladder relaxes in minutes, which is why seeding them does
+nothing (R15). So if any measured pool holds material that does not turn over,
+it must be visible as a component that does **not scale with delivery**.
+
+Testing that directly, with no model — fitting the measured series to
+`X(t) = R + c · delivery(t)`, where `delivery` is each strain's own calibrated
+`A·B·exp(B·t)`:
+
+| | R (fg Fe) | significance | flux `c` (h) | χ² pure flux → +R |
+|---|---|---|---|---|
+| **Dd2 Hb** | **+1.253 ± 0.229** | **+5.5 σ** | 0.151 | 36.9 → **7.0** |
+| Dd2 Hm | +0.119 ± 0.283 | +0.4 σ | 0.893 | 3.6 → 3.4 |
+| NF54 Hb | −0.389 ± 0.123 | −3.2 σ | 0.234 | 24.5 → 14.6 |
+| NF54 Hm | +0.459 ± 0.324 | +1.4 σ | 1.107 | 4.4 → 2.4 |
+
+**Exactly one pool has a reservoir: Dd2's haemoglobin, at 1.25 fg, 5.5 σ from
+zero.** NF54's is zero or negative. Neither strain's free haem has one — both
+are pure flux, with a residence time near one hour (0.893 h Dd2, 1.107 h NF54,
+only 1.24× apart, i.e. free haem is nearly unified already).
+
+### It explains the clock requirement, which is otherwise unexplainable
+
+R17 showed Dd2 requires `k` to rise 2.66× while NF54 requires flat, and that no
+single-signed law supplies both. But `k_required = delivery/Hb_measured`, so if
+Hb = R + c·delivery then
+
+    k_apparent = d / (R + c·d)
+
+which **rises** when R > 0 (from `d/R` toward the asymptote `1/c`) and is
+**exactly flat** when R = 0. For Dd2, d runs 1.46 → 6.32 fg/h, giving an
+apparent rise of **2.89×** against the 2.66× required. For NF54, R = 0 gives
+**flat**, as required.
+
+**So the "opposite trends" are an artefact of modelling a reservoir-plus-flux
+pool as pure flux.** The strains do not need different clocks. R14's conclusion
+that no single-signed mechanism supplies both trends stands, but its premise —
+that both pools are pure flux — is what fails.
+
+### It also shrinks the unexplained strain knob
+
+Fitting the flux parts alone gives `c` = 0.151 (Dd2) against 0.234 (NF54), a
+lysis difference of **1.55×**, where treating both as pure flux demands
+**5.62×** (`K_LYSIS_REF_PER_MIN`). The reservoir absorbs a factor of 3.6.
+
+That matters for R18: the residual 1.55× sits **comfortably inside the 2.47×
+ceiling** that Shafik's measured PfCRT transport ratio imposes on peptide
+backup, where 5.62× did not. Reservoir plus peptide backup can therefore
+account for the whole strain difference; neither can alone.
+
+### What the reservoir physically is
+
+Its volume is already in the repository as an anomaly. 1.253 fg Fe is 362 fg of
+haemoglobin, which at RBC cytosol density is **1.06 fL of ingested cytosol**.
+And at 44 h:
+
+| Dd2, 44 h | fL |
+|---|---|
+| aqueous lumen (pHrodo) | 0.153 |
+| haemozoin crystal (ρ ≈ 1.3) | 0.829 |
+| **Hb needs** | **1.68** |
+
+**1.53 fL of Dd2's haemoglobin cannot be in the pHrodo lumen at all.** This is
+the unseen vesicle volume `AGENTS.md` already records as the resolution of the
+Dd2 volume check. The reservoir is a measurement of it: haemoglobin inside the
+DV envelope, outside the aqueous lumen, not turning over — i.e. cargo in
+vesicles that have entered the vacuole but are not being lysed.
+
+### Caveats before building a rung on it
+
+- `R` is inferred from 9 points with a 2-parameter fit; 5.5 σ is strong but the
+  functional form (`R` strictly constant) is an assumption, not a measurement.
+  A slowly-growing reservoir would fit nearly as well.
+- A single shared `k` with `R_Dd2` free and `R_NF54 = 0` gives χ² = 31.86 on 16
+  points (χ²_red ≈ 2.3): much better than 5.62× separate clocks implies, but it
+  under-predicts NF54 late (z = −2.5, −2.8 at 36 and 40 h). The strains are
+  **closer** than the ladder currently says, not identical.
+- NF54's R is *negative* at −3.2 σ, which is unphysical and means its Hb rises
+  faster than linearly in delivery. Something is still missing at NF54's early
+  ages, where the model is worst.
