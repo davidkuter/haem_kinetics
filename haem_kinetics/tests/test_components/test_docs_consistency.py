@@ -89,10 +89,11 @@ def test_withdrawn_rungs_are_recorded_not_dangling():
 
     # R6 and R7 briefly held 20 and 21. Both were withdrawn and both numbers
     # have since been reused by live rungs, so the guard tracks the next free
-    # number rather than naming a rung that now exists.
-    for stem in ('model22',):
+    # number rather than naming a rung that now exists. 22 was taken by the
+    # per-strain lipid fraction on 2026-12-23; 23 is the next free number.
+    for stem in ('model23',):
         assert not os.path.exists(os.path.join(MODELS_DIR, f'{stem}.py'))
         assert not os.path.exists(os.path.join(DOCS_DIR, f'{stem}.md'))
         assert not os.path.exists(os.path.join(EXAMPLES, f'{stem}.png'))
     index = open(INDEX, encoding='utf-8').read()
-    assert 'model22' not in index
+    assert 'model23' not in index

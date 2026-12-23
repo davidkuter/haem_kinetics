@@ -143,6 +143,11 @@ def as_nf54(cls, model_name=None):
     if hasattr(cls, 'UPTAKE_A_FG') and hasattr(cls, 'UPTAKE_B_PER_MIN'):
         attrs['UPTAKE_A_FG'] = NF54_UPTAKE_A_FG
         attrs['UPTAKE_B_PER_MIN'] = NF54_UPTAKE_B_PER_MIN
+    if hasattr(cls, 'VOL_FRACT_LIP'):
+        # Model 22 onward: the DV lipid fraction is a per-strain measurement,
+        # not a shared constant. See Model22.VOL_FRACT_LIP.
+        attrs['VOL_FRACT_LIP'] = getattr(
+            cls, 'NF54_VOL_FRACT_LIP', cls.VOL_FRACT_LIP)
     if hasattr(cls, 'K_LYSIS_REF_PER_MIN'):
         # Model 21 onward states lysis as ONE fitted rate per strain rather
         # than a base constant times a ratio; see Model21.K_LYSIS_REF_PER_MIN.

@@ -35,7 +35,8 @@ NF54. It does NOT fix the early-pool deficit (Dd2 20 h Hb 0.683 -> 0.746 against
 | `85c9560` | Transport model selection on NF54 appended to R16 |
 | `06ac1f8` | SEM-weighted transport adopted; solver tolerance 1e-8 -> 1e-10; sol.success now asserted; all tables/figures regenerated |
 | `41d44ee` | NF54 Fe budget requoted as mean + 3.5 SD (129.29 fg), removing the 44 h host-exhaustion cliff; tables/figures regenerated |
-| (latest) | Lysis stated as ONE fitted constant per strain; R17 (s_PM clock) and R18 (peptide level bound) |
+| `8172e84` | Lysis as ONE constant per strain; R17-R21 (s_PM, peptide, reservoir, seeding all closed) |
+| (latest) | **Model 22**: per-strain DV lipid fraction. NF54 free haem 7.55 -> 0.75, joint 107.8 -> 60.6 |
 
 Earlier in the session (already on the branch): `f24b34c` Model 21.
 Branch: **`dk_ai-help`**. Not pushed.
@@ -106,7 +107,24 @@ Branch: **`dk_ai-help`**. Not pushed.
 - The non-zero 20 h values are STEADY-STATE LEVELS, not seeds. Only a rate
   change can move them.
 
-### The remaining defect: NF54 free-haem residence time
+### SOLVED by Model 22: NF54 free-haem residence time
+vol_fract_lip was never a measurement - Myburgh S4.4.3.2 divides NF54's lipid
+AMOUNT (from 77 fg Fe, via Pisciotta's 3D7 lipid:heme) by Dd2's DV VOLUME
+(Gligorijevic 5.6 fL at 32 h). Unavoidable then: no per-strain volume series
+existed. Recovered from our own Hm + lumen data:
+
+    Dd2   0.01414 +/- 0.00090      NF54  0.01895 +/- 0.00061
+    ratio 1.340 +/- 0.096  -> 3.6 sigma
+
+Constancy CONFIRMED against a 5-11x lumen swing (linear term buys dchi2 0.08 /
+1.48), so the thesis's assumption holds. Shipped 0.0160 (Dd2, unchanged) and
+0.0208 (NF54) after a uniform +10% lag correction that the full-model scan
+agrees on exactly. Dd2 untouched; strains now score alike (30.8 vs 29.8).
+
+Still open there: NF54 z = -1.7, -1.8 at 20 and 24 h. Absolute level still
+rests on Pisciotta's 3D7 ratio and water density - only the RATIO is ours.
+
+### Superseded diagnostic (kept for the method)
 Required tau = Hm_measured / delivery (model-independent):
 
     NF54   20 h: 1.53 h required, 0.95 model  -> 1.61x too short

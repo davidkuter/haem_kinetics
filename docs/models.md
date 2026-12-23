@@ -36,6 +36,7 @@ Every addition to the ladder must be **mechanistically accountable** (chemistry 
 | [Model 19](models/model19.md) | `model19.py` | Model 18 with the lysis clock scaled by parasite **surface area** instead of mass, `k_release = k_Klemba·exp(⅔·B(t−t_ref))` — lysis is a membrane process, delivery is a volume one. The ⅔ is geometry, not a fit. Best χ²/AICc/BIC in the ladder at k = 3; Hb finally rises instead of sitting flat |
 | [Model 20](models/model20.md) | `model20.py` | **Lysis inhibited by the peptides it produces**: a lumenal peptide pool, exported by PfCRT at the measured 0.405 isoform ratio, divides the lysis rate constant. Against measured delivery NF54 needs a clock that falls 3.9×, and product inhibition supplies it — NF54 Hb χ²_red 5.76 → **1.86**. **Regresses Dd2 (18.4 → 217.0); Model 19 remains better for the pair** |
 | [Model 21](models/model21.md) | `model21.py` | **Lysis clocked by each strain’s measured DV geometry**: `k_release ~ (V_ref/V_DV(t))^(1/3)`, the encounter rate of a vesicle with the vacuole membrane, on Garnie’s own per-strain pHrodo lumen. Replaces a nearly strain-blind parasite-growth proxy with the most strain-divergent quantity measured — Dd2’s vacuole is larger and peaks 8 h earlier, so its clock rises while NF54’s falls, the opposite trends R14 showed the data demand. NF54 Hb χ²_red 5.76 → **2.60**, joint **117.0** (ladder best), at Model 19’s parameter count. **Does not unify the strains**: the per-strain capacity survives at 5.62× |
+| [Model 22](models/model22.md) | `model22.py` | **DV lipid fraction measured per strain**: `vol_fract_lip` 0.0160 (Dd2, unchanged) and 0.0208 (NF54), stopping a constant that was never a measurement from being shared. Myburgh's 0.016 divides NF54's lipid amount by Dd2's DV volume, with Pisciotta's lipid:heme ratio from 3D7 — unavoidable before per-strain volume series existed. Recovered from our own Hm and lumen data it is constant against a 5–11× lumen swing (so the thesis's constancy assumption holds) but differs between strains at **3.6 σ** (1.340 ± 0.096). **NF54 free haem χ²_red 7.55 → 0.75**, joint **107.8 → 60.6**, Dd2 untouched; the two strains score alike for the first time (30.8 vs 29.8) |
 | [Model 99](models/model99.md) | `model99.py` | **What-if** (not mechanistic): Model 9a with Garnie-tuned `k_release` and `K_xtal` (`f_exp` unchanged) |
 
 Hypotheses that were built, scored and rejected: [`docs/rejected_hypotheses.md`](rejected_hypotheses.md) (R1–R4).
@@ -347,6 +348,7 @@ Legacy imports: `from haem_kinetics.models.legacy import LegacyModel3` (etc.).
 | Model 19 | 18.2 | 3 | 25.3 | 0.71 / 0.60 / 0.72 | 97.5 | 3 | 104.9 | 5.78 / 7.15 / 1.00 |
 | Model 20 | 372.1 | 5 | 385.0 | 39.54 / 0.87 / 0.94 | 79.4 | 5 | 93.4 | 2.18 / 8.17 / 0.99 |
 | Model 21 | 30.8 | 3 | 37.9 | 2.17 / 0.61 / 0.64 | 77.0 | 3 | 84.4 | 2.45 / 7.55 / 1.00 |
+| Model 22 | 30.8 | 4 | 40.6 | 2.17 / 0.61 / 0.64 | 29.8 | 4 | 40.3 | 2.45 / 0.75 / 1.05 |
 
 Dd2 is scored on 27 points (9 ages × 3 series), NF54 on 21 (7 ages).
 Each strain is scored against its own measured fractionation table,
