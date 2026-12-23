@@ -1671,3 +1671,66 @@ overwrite any Hb initial condition within ~30 min and any free-haem one within
 ~4 h, against a 4 h gap to the first scored age. **Only Hz, being terminal,
 retains a seed.** A persistent non-zero Hb or Hm at t₀ cannot be imposed; it
 would have to be produced by the rate laws, which is what F1 and R17 are about.
+
+## R21 — Starting the model at 20 h, and why no initial condition can survive
+
+Asked directly: start at 20 h seeded with the measured state, instead of at
+16 h from zero. Scored on ages 2…n, since a point used as the initial
+condition cannot also be scored:
+
+| | start 16 h from zero | start 20 h from measurement |
+|---|---|---|
+| Dd2 | **23.12** | 23.25 |
+| NF54 | **68.18** | 95.11 (Hz χ²_red 0.94 → 3.69) |
+
+**No gain on Dd2, large loss on NF54**, and a scored point given up in both.
+
+### Why — the initial condition is erased within one sampling interval
+
+Tracking the difference between the two runs:
+
+| Dd2, free haem | 20 h | 23 h | 26 h | 29 h |
+|---|---|---|---|---|
+| gap between the runs (fg) | 0.233 | 0.073 | **0.005** | 0.000 |
+
+| NF54, free haem | 20 h | 24 h | 28 h | 32 h |
+|---|---|---|---|---|
+| gap between the runs (fg) | 1.021 | **0.027** | 0.001 | 0.000 |
+
+By the **second** measured age the two trajectories are identical. NF54 is
+worse only because seeding its measured 27.83 fg of Hz instead of 20.10 fg
+raises the crystal curve, which then overshoots for the rest of the cycle.
+
+### The underlying number, straight from the measurement
+
+Residence time = pool / throughput, with no model involved:
+
+| | τ at the first age | fraction of a seed surviving 4 h |
+|---|---|---|
+| Dd2 Hb | 0.83 h | 0.8 % |
+| Dd2 Hm | 1.01 h | 1.9 % |
+| NF54 Hb | **0.18 h** | **0.00 %** |
+| NF54 Hm | 1.53 h | 7.4 % |
+
+For a seed to still be half-present at the first scored age it would need
+τ ≈ 4/ln2 = **5.8 h**, which is 4–30× longer than anything measured. **A
+persistent non-zero Hb or Hm initial condition is excluded by the data, not
+merely by our model.** This closes R15, R20 and this entry together: the
+starting values are not the problem, and no choice of them — zero, measured, or
+invented — can be.
+
+### What the non-zero values at 20 h actually are
+
+They are **steady-state levels**, set by production ÷ clearance *at that
+moment*, not by history. So the only way to raise them is to change a rate, and
+the measurement says exactly which:
+
+| required τ (h) | 20 h | 44 h | model | verdict |
+|---|---|---|---|---|
+| **Dd2 free haem** | 1.01 | 0.92 | 0.85 → 1.00 | within scatter, ~1.1× short |
+| **NF54 free haem** | **1.53** | 1.17 | 0.95 → 0.98 (flat) | **1.61× too short at 20 h, 1.19× at 44 h** |
+
+So NF54's crystallisation is too fast, worst early, converging late — the
+free-haem residence time must be longer **and declining**, where the model's is
+constant. Dd2's is already right. That is the remaining defect, and it is a
+rate-shape problem in the Fe(III) → haemozoin step, not an initial condition.

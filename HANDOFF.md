@@ -93,10 +93,29 @@ Branch: **`dk_ai-help`**. Not pushed.
   (Model 20 NF54: -1.4e-9 at 1e-8, -4.2e-6 at 1e-10). No setting makes it exactly
   zero; total Fe conservation holds to 1e-3 fg throughout and IS asserted strictly.
 
-### Seeding is CLOSED (R15, R20)
-Seeding the processed iron across Hb/Hm/Hz instead of all into Hz moves Dd2's
-Hb chi2_red by nothing at all - 2.17 for every split from 0 to 3 fg of seeded
-Hb. Only Hz, being terminal, retains a seed. Do not revisit.
+### Seeding is CLOSED (R15, R20, R21) - DO NOT REVISIT
+- Measured residence times: Dd2 Hb 0.83 h, Dd2 Hm 1.01 h, NF54 Hb 0.18 h,
+  NF54 Hm 1.53 h. A seed needs tau ~5.8 h to be half-present at 20 h, so
+  0.0-7.4 % of any seed survives to the first scored age. **Excluded by the
+  DATA, not just the model.**
+- Distributing the seed across Hb/Hm/Hz: Dd2 Hb chi2_red = 2.17 for EVERY split
+  from 0 to 3 fg.
+- Starting at 20 h from the measured state: Dd2 23.12 -> 23.25 (nothing),
+  NF54 68.18 -> 95.11 (worse), and the two trajectories are identical by the
+  SECOND measured age (gap 1.021 -> 0.027 fg for NF54 Hm).
+- The non-zero 20 h values are STEADY-STATE LEVELS, not seeds. Only a rate
+  change can move them.
+
+### The remaining defect: NF54 free-haem residence time
+Required tau = Hm_measured / delivery (model-independent):
+
+    NF54   20 h: 1.53 h required, 0.95 model  -> 1.61x too short
+    NF54   44 h: 1.17 h required, 0.98 model  -> 1.19x too short
+    Dd2    20 h: 1.01 h required, 0.85 model  -> ~1.1x, within scatter
+
+So NF54's crystallisation is too fast, worst early, converging late. The
+residence time must be LONGER and DECLINING where the model's is constant.
+Dd2's is already right. This is a rate-shape problem in Fe(III) -> Hz.
 
 ### F1 — Dd2 has a non-turning-over Hb RESERVOIR (diagnostic, not a rung)
 Fitting measured series to `X = R + c*delivery` (no model):
