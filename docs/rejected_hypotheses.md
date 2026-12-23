@@ -1259,3 +1259,81 @@ Before spending one, note that Dd2's f₀ = 0.329 ± 0.386 does not establish th
 is biphasic at all; on present evidence this is an **NF54** hypothesis, and the
 cheaper test is whether a steeper clock alone helps NF54 under the existing
 single-phase delivery.
+
+### Settled on NF54 as baseline: the statistics choose ONE phase
+
+R16 above tested biphasic delivery on the Dd2-developed chassis. The question was
+then put properly: **make NF54 the baseline, fit transport with one and two phases,
+and let model selection decide.** NF54 is the better baseline on two counts — its
+measured Hz is monotonic where **Dd2's falls 6.67 fg between 23 and 26 h (0.86 σ),
+which is impossible for a terminal crystal pool** — and its early error bars are
+tighter (Hz SEM ±2.88 vs ±4.51 fg at the first age).
+
+Cumulative transport `T(t)` **is** the measured total DV Fe: every iron atom in the
+DV arrived by transport and none leaves. So this is a calibration against a direct
+measurement, not a model fit. Every candidate carries a free seed so the phase
+question is isolated from the seed question.
+
+**Unconstrained fits are not identifiable.** At n = 7 the 4- and 5-parameter laws
+return degenerate parameters — the gated form drives A to its bound (300 ± 1241),
+and the hard break gives A = 0.013 ± 0.028 with a best break at 34.5 h, nowhere
+near Garnie's 29 h. AICc is also unusable at this size: its small-sample term is
+**+20** when k = 4, n = 7, so it rejects any extra parameter by construction while
+BIC accepts it. Those two criteria disagreeing is an artefact of n, not evidence.
+
+Constraining B to NF54's own independently fitted exponent makes `f₀` the only
+extra parameter, so both models are k = 3 and every criterion reduces to χ²:
+
+| | χ² | AICc | BIC | f₀ |
+|---|---|---|---|---|
+| 1-phase | 7.27 | 21.27 | 13.11 | — |
+| 2-phase gated | **4.26** | **18.26** | **10.10** | 0.506 ± 0.224 |
+
+All three now agree on two phases, and a parametric bootstrap — 2000 simulations
+under the one-phase null, because the asymptotic LRT is unsafe at n = 7 — gives
+**p = 0.013**.
+
+**And it is one datapoint.** Leave-one-out:
+
+| dropped | 20 h | 24 h | **28 h** | 32 h | 36 h | 40 h | 44 h |
+|---|---|---|---|---|---|---|---|
+| Δχ² | 2.15 | 2.97 | **0.06** | 2.33 | 2.65 | 2.80 | 2.86 |
+
+Removing the 28 h point collapses the entire two-phase signal; removing any other
+point leaves it untouched. That point carries the smallest SEM in the series
+(±2.0 fg) and therefore dominates the weighted fit. A mechanism cannot be added on
+the strength of one of seven observations (AGENTS.md rule 1).
+
+**Dd2 shows no phase signal at all:** Δχ² = 0.769, f₀ = 0.285 ± 0.361 — consistent
+with both 0 and 1 — and no single point drives it. So carrying the single-phase law
+over to Dd2 is not a simplification imposed for convenience; it is what Dd2's own
+inventory says.
+
+**Verdict: transport is a single exponential in both strains.** On NF54's own
+inventory that law gives χ²_red = 1.63 (p = 0.148) — no evidence of
+misspecification. The structural form already in the ladder is correct.
+
+### What this rules out, and where it redirects
+
+Transport was the natural suspect because it feeds everything downstream. It is
+not the problem: it is adequately specified, and the one apparent improvement
+rests on a single point. NF54's remaining error is **77 % free haem**
+(χ²_red ≈ 8.4–9.2) and that is downstream chemistry — the aqueous/lipid partition
+and crystallisation that set the standing Hm pool — not delivery.
+
+One genuine calibration defect did surface. The committed constants come from an
+**unweighted least-squares fit on log T** (the docstring in `models/nf54.py` says
+so, and they reproduce exactly), which discards the measured SEMs even though they
+vary 6.6× across the series (2.0 → 13.2 fg). Refitting on linear T weighted by
+those SEMs improves the transport fit itself by 22–26 %:
+
+| | committed (log, unweighted) | SEM-weighted | transport χ² |
+|---|---|---|---|
+| Dd2 | A 9.0257, B 9.145697e-4 | A 7.0746, B 1.016546e-3 | 9.17 → **6.80** |
+| NF54 | A 8.5753, B 1.017497e-3 | A 7.5721, B 1.068620e-3 | 10.43 → **8.16** |
+
+Downstream it is close to neutral — NF54 27 → 88.5 χ² (from 89.4, with free haem
+9.15 → 8.36) and Dd2 27.6 → 30.8 — so it is recorded here as the statistically
+correct calibration of a directly measured quantity rather than adopted for what it
+does to the score. **A transport law must be judged against the transport
+measurement; tuning it by downstream χ² would be fitting the wrong quantity.**
