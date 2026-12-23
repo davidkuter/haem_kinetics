@@ -1734,3 +1734,73 @@ So NF54's crystallisation is too fast, worst early, converging late — the
 free-haem residence time must be longer **and declining**, where the model's is
 constant. Dd2's is already right. That is the remaining defect, and it is a
 rate-shape problem in the Fe(III) → haemozoin step, not an initial condition.
+
+## R22 — The envelope-volume clock, and why Dd2's Hb hump is hard to remove
+
+Model 21 deferred this rung explicitly: clock lysis on the **envelope**, aqueous
+lumen plus haemozoin crystal, rather than on the lumen alone. The motivation is
+the project's settled reading of the late "collapse" — the crystal displacing
+water rather than the organelle shrinking — which implies the vesicles are never
+concentrated the way `V_aq^(−1/3)` assumes.
+
+Built, with the crystal volume taken from the model's own Hz at ρ = 1.3 g/cm³,
+and the lysis constant rescanned per strain:
+
+| clock | Dd2 χ² (Hb) | NF54 χ² (Hb) | joint |
+|---|---|---|---|
+| `V_aq^(−1/3)` — Model 22 | 30.8 (2.17) | **29.8 (2.45)** | **60.6** |
+| `V_env^(−1/3)` | 42.2 (3.49) | 32.8 (2.89) | 75.0 |
+| `V_env^(−1/3)` × growth | **20.4 (0.95)** | 51.3 (5.55) | 71.7 |
+| `exp(⅔Bt)` growth only — Model 19 | **18.2 (0.71)** | 53.0 (5.78) | 71.2 |
+
+**Rejected.** The envelope alone is worse on both strains; with the growth term
+it is indistinguishable from the growth clock alone, so the envelope contributes
+nothing of its own.
+
+### What Dd2's haemoglobin residual actually is
+
+Under Model 22 the error is a clean S-shape, not scatter:
+
+| age | 20 | 23 | 26 | 29 | 32 | 35 | 38 | 41 | 44 |
+|---|---|---|---|---|---|---|---|---|---|
+| z | **−2.47** | −1.31 | −1.81 | **+1.65** | +1.12 | **+1.96** | +0.49 | +0.64 | +0.21 |
+
+Too low to 26 h, too high 29–35 h, right thereafter. The model peaks at
+**2.73 fg at 33.3 h** against a measured mean of 1.83 fg from 23 h onward.
+
+The cause is exact: **Dd2's lumen peaks at 32 h (3.557 fL), so `k ∝ V^(−1/3)`
+is at its minimum there** — lysis is slowest precisely when delivery is largest,
+and the standing pool humps. The measurement shows no such hump.
+
+Under the growth clock the same residual has **no systematic trend at all**
+(+0.85, +0.41, −1.97, +0.66, −0.27, +0.48, +0.25, +0.50, +0.73), the one
+outlier being the anomalously high 26 h point (2.11 ± 0.24, above both
+neighbours).
+
+### Why it cannot simply be fixed
+
+Three candidate explanations were eliminated:
+
+1. **A mis-calibrated lysis constant.** Both strains' constants are already at
+   their optimum; ×0.9 and ×1.1 are worse for each (Dd2 34.6 / 31.7 against
+   30.8; NF54 33.6 / 32.2 against 29.8).
+2. **One bad datapoint.** Leave-one-out moves Dd2's Hb χ²_red from 2.17 to at
+   best 1.68, and NF54's from 2.45 to 1.95. Both are systematic.
+3. **The envelope volume**, above.
+
+What remains is a genuine fork. **Dd2's haemoglobin requires a monotonic clock
+and NF54's requires the volume clock**, and the two cannot be had together:
+
+| | Dd2 Hb | NF54 Hb | joint | balance |
+|---|---|---|---|---|
+| volume clock (Model 22) | 2.17 | **2.45** | **60.6** | 30.8 vs 29.8 — even |
+| growth clock (Model 19) | **0.71** | 5.78 | 71.2 | 18.2 vs 53.0 — lopsided |
+
+NF54's residual under the growth clock is not scatter either: it is a *growing*
+under-prediction (z = −1.79, −3.18, −3.97, −2.25 from 32 h), because the growth
+clock rises 2.79× where NF54 requires 0.95×.
+
+So the volume clock is kept, not because Dd2's curve is good — it visibly is
+not — but because it is the only option that fits **both** strains comparably,
+which is the project's stated target. Dd2's Hb hump is the price, and it is
+recorded here rather than tuned away.
