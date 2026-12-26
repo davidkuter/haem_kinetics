@@ -68,20 +68,40 @@ term. Milani 2015's *"digested … by resident lipases and proteases"* lumps bot
 steps together; Klonis is the more specific source and assigns the membrane to
 the lipase.
 
-Klonis even names a candidate for the membrane step — **PfLPL1 (Pf14_0017)**, a
-lysophospholipase — but reports it in *"one or two bright punctate structures"*
-near the DV rather than in the lumen, from unpublished work. **No time course
-exists** for it or for any other DV phospholipase.
+### The candidate phospholipase was checked, and it does not exist in the DV
+
+Klonis names a candidate for the membrane step — **PfLPL1 (Pf14_0017 =
+PF3D7_1476700)**, a lysophospholipase — in *"one or two bright punctate
+structures"* near the DV, from then-unpublished work. That work was published
+as **Asad *et al.* 2021** (*BMC Biol* 19:159,
+`data/12915_2021_Article_1042.pdf`), and it **rules the candidate out for this
+step**:
+
+| checked | found |
+|---|---|
+| in the DV lumen? | **No.** A *"large vesicular lipid rich body next to the food-vacuole"*; no GFP signal inside the vacuole, and no claim of DV-membrane localisation |
+| claimed to lyse the Hb transport vesicle membrane? | **No.** The paper cites that idea and does **not** attribute it to PfLPL1. Its proposed role is phospholipid catabolism → fatty acids → TAG → haemozoin |
+| kinetics? | **Yes, but on the wrong substrate.** Km = 61.2 ± 5.9 µM, Vmax = 2116.67 µM mg⁻¹ min⁻¹ — recombinant enzyme on soluble lysoPC, not on a vesicle |
+| time course? | **No.** Imaging at ring (16–18 hpi), trophozoite (30 hpi), schizont (42 hpi) only. The authors concede *"a mismatch in the timing of PfLPL1 localization in the neutral lipid body with that of hemozoin formation"* |
+| essential? | **Disputed.** Asad: essential. Davison *et al.* 2022 (*iScience* 25:104996) lists Psta1/PF3D7_1476700 as **dispensable in asexual stages** |
+
+Nor is any lipase or phospholipase reported in the food-vacuole proteome
+(Lamarque *et al.* 2008, 116 proteins). **No DV phospholipase has been
+identified, quantified or time-coursed by anyone**, and the single named
+candidate is extravacuolar and possibly dispensable.
 
 So the honest statement of what this rung assumes:
 
 ```
-k_release(t) ∝ [phospholipase](t)     UNMEASURED
+k_release(t) ∝ [phospholipase](t)     NOT MEASURED, AND NOT EVEN LOCALISED TO THE DV
              ∝ s_PM(t)                ASSUMING DV hydrolases are co-regulated
 ```
 
-**That co-regulation assumption is unsupported** — plasmepsin expression need
-not share timing with a phospholipase. What `s_PM` does supply, and why it is
+**Both steps are unsupported.** The first posits an enzyme nobody has placed in
+the vacuole; the second assumes plasmepsin expression shares its timing.
+`s_PM` is therefore **not an approximation of a DV phospholipase** — it is an
+empirical DV-maturation curve obtained by blotting plasmepsins, exactly as
+`helpers.garnie_pm_amount_scale` already states under "OPEN QUESTION". What `s_PM` does supply, and why it is
 still preferred to Model 23's exponential, is that it is **measured** and
 **independent of the iron inventory** — the two structural criteria the old
 clock failed. The enzyme identity is not one of its virtues.
@@ -114,7 +134,10 @@ Joint AICc 74.90 → **73.25**.
 
 ## Four objections, none of them resolved
 
-0. **The enzyme class is wrong.** The membrane is ruptured by a phospholipase;
+0. **The enzyme class is wrong, and the right one has never been found.** No DV
+   phospholipase has been identified, quantified or time-coursed by anyone, and
+   the only named candidate is extravacuolar (table above).
+   The membrane is ruptured by a phospholipase;
    `s_PM` measures aspartic proteases, which act on the cargo in a step the
    model already has. See above — **this is the most serious of the four**.
 1. **The blot is NF54 material.** Garnie's lanes are NF 1–4, so applying the

@@ -237,3 +237,24 @@ m.run(plot=None, t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36],
       t_eval=range(0, 1700, 20))
 m.score_vs_experiment()
 ```
+
+---
+
+## The lipid compartment has the wrong sign (added after Asad *et al.* 2021)
+
+Asad *et al.* 2021 (*BMC Biol* 19:159) is the only experiment that removes
+DV-associated neutral lipid and then measures haemozoin: PfLPL1 knock-down gave
+**~40 % less haemozoin**, fully restored by exogenous C16:0 + C18:1.
+
+This rung predicts the **opposite sign**. From Model 12a onward Hz forms from the
+*aqueous* pool and the lipid pool has no removal term, so lipid *competes* with
+crystallisation. Scaling `VOL_FRACT_LIP` down raises Hz at 30 h by +1.1 / +2.3 /
++3.4 / +4.1 % (Dd2) and +1.7 / +3.4 / +5.1 / +6.2 % (NF54) at ×0.75 / ×0.50 /
+×0.25 / ×0.10.
+
+No value of `vol_fract_lip` or `K_partition` reconciles a predicted *increase*
+with a measured 40 % *decrease*. The compartment reproduces the measured
+free-haem levels but is **the wrong kind of lipid** — a passive sink where the
+β-haematin literature and this knockdown both say catalyst/nucleator. Recorded
+in full as **F2** in `docs/rejected_hypotheses.md`; φ should not be presented as
+a mechanistically supported lipid volume fraction until the sign is fixed.

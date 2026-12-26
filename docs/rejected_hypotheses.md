@@ -1812,3 +1812,72 @@ So the volume clock is kept, not because Dd2's curve is good — it visibly is
 not — but because it is the only option that fits **both** strains comparably,
 which is the project's stated target. Dd2's Hb hump is the price, and it is
 recorded here rather than tuned away.
+
+---
+
+## F2 — The lipid compartment has the WRONG SIGN against the only experiment that perturbs lipid
+
+Asad et al. 2021 (*BMC Biol* 19:159, `data/12915_2021_Article_1042.pdf`) is the
+only study that removes digestive-vacuole-associated neutral lipid and then
+measures haemozoin. It is therefore the only direct test of the lipid
+compartment that Models 7–24 carry.
+
+**What they measured.** Inducible knock-down of PfLPL1 (PF3D7_1476700), a
+lysophospholipase, gave **~40 % less total haemozoin** in late trophozoites
+(chloroquine positive control ~45 %), alongside reduced TAG in the
+food-vacuole-associated neutral lipid body (NLB) and abnormal vacuole
+morphology "without clearly developed hemozoin". Complementation with 30 µM
+C16:0 + 45 µM C18:1 **fully restored haemozoin**; excess LPC did not. The
+direction is unambiguous: **less neutral lipid, less haemozoin.**
+
+**What the ladder predicts.** From Model 12a onward — so Models 12a, 16, 18, 19,
+21, 22, 23, 24 — haemozoin forms from the **aqueous** pool,
+
+    _hz_rate = k_hz · [Fe3]_aq
+
+and `_d_fe3pp_lip = _exchange_rate + _dilution`, i.e. the lipid pool has **no
+removal term at all**. It is a thermodynamic dead-end sink that *competes* with
+crystallisation. (Models 7–11 did form Hz from the lipid pool; Model 12a moved
+it to the aqueous phase on Kapishnikov's "crystallisation occurs in the aqueous
+rather than lipid phase".)
+
+Scaling `VOL_FRACT_LIP` down on the Model 22 chassis, Hz at 30 h:
+
+| `f_lip` × | Dd2 Hz (fg) | Δ | NF54 Hz (fg) | Δ |
+|---|---|---|---|---|
+| 1.00 (baseline) | 40.900 | — | 46.742 | — |
+| 0.75 | 41.359 | **+1.1 %** | 47.523 | **+1.7 %** |
+| 0.50 | 41.825 | **+2.3 %** | 48.324 | **+3.4 %** |
+| 0.25 | 42.300 | **+3.4 %** | 49.143 | **+5.1 %** |
+| 0.10 | 42.589 | **+4.1 %** | 49.644 | **+6.2 %** |
+
+Removing 90 % of the lipid **raises** haemozoin by 4–6 %. The measurement says
+it should fall by ~40 %. This is not a magnitude disagreement that a constant
+could absorb — **the sign is wrong**, so no value of `vol_fract_lip` or
+`K_partition` reconciles the two.
+
+**Why the model behaves this way.** Throughput is delivery-limited, not
+crystallisation-limited. The lipid pool only buffers iron in transit, so
+draining it returns that iron to the aqueous phase and slightly *speeds*
+conversion. The model's lipid is **passive sequestration**; Asad's lipid is
+**required for crystallisation** — which is also what the lipid-mediated
+β-haematin literature (Egan; Pisciotta 2007; Kapishnikov 2012) says it is.
+
+**The honest reading.** `vol_fract_lip` reproduces the measured free-haem levels
+(NF54 7.55 → 0.75 fg, Model 22) and the per-strain φ difference is real in the
+fit. But the compartment is **the wrong kind of lipid**: a sink where the
+chemistry says catalyst/nucleator. Model 22's φ should not be presented as a
+measured lipid volume fraction with mechanistic support until the sign is fixed.
+
+**Caveat, stated and not load-bearing.** PfLPL1 knock-down also cut growth
+60–80 %, so part of the 40 % could be sick parasites rather than lipid per se.
+The authors argue against reduced Hb uptake ("no reports of involvement of
+neutral lipids in haemoglobin uptake"). But the caveat cannot rescue the model:
+the predicted sign is *positive*, so even a heavily confounded decrease is
+irreconcilable.
+
+**What this does NOT do.** It does not support Model 24's `k_release` clock.
+Asad place PfLPL1 **outside** the vacuole — "a large vesicular lipid rich body
+next to the food-vacuole", with no signal in the lumen — and explicitly do not
+claim it degrades the haemoglobin transport vesicle membrane. See
+`docs/models/model24.md`.

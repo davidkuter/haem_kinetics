@@ -56,22 +56,42 @@ class Model24(Model23):
     lipases and proteases" lumps both steps; Klonis is the more specific
     source and assigns the membrane to the lipase.
 
-    Klonis even names a candidate for the membrane step - PfLPL1 (Pf14_0017),
-    a lysophospholipase - but reports it in "one or two bright punctate
-    structures" near the DV rather than in the lumen, from unpublished work,
-    and NO TIME COURSE EXISTS for it or for any other DV phospholipase.
+    THE CANDIDATE PHOSPHOLIPASE WAS CHECKED AND IT IS NOT IN THE DV. Klonis
+    names PfLPL1 (Pf14_0017 = PF3D7_1476700), a lysophospholipase, in "one or
+    two bright punctate structures" near the DV, from then-unpublished work.
+    That work is Asad et al. 2021 (BMC Biol 19:159,
+    data/12915_2021_Article_1042.pdf), and it rules the candidate out here:
+
+      - NOT in the lumen. "a large vesicular lipid rich body next to the
+        food-vacuole"; no signal inside the vacuole, no DV-membrane claim.
+      - It does NOT claim to lyse the Hb transport vesicle membrane. The paper
+        cites that idea and does not attribute it to PfLPL1; the proposed role
+        is phospholipid catabolism -> fatty acids -> TAG -> haemozoin.
+      - Kinetics exist but on the wrong substrate: Km = 61.2 +- 5.9 uM,
+        Vmax = 2116.67 uM/mg/min, recombinant enzyme on soluble lysoPC.
+      - NO TIME COURSE. Imaging at 16-18 / 30 / 42 hpi only, and the authors
+        concede "a mismatch in the timing of PfLPL1 localization in the
+        neutral lipid body with that of hemozoin formation".
+      - Essentiality disputed: Davison et al. 2022 (iScience 25:104996) lists
+        PF3D7_1476700 as dispensable in asexual stages.
+
+    No lipase appears in the food-vacuole proteome either (Lamarque 2008, 116
+    proteins). NO DV PHOSPHOLIPASE HAS BEEN IDENTIFIED BY ANYONE.
 
     So the honest statement of what this rung assumes:
 
-        k_release(t)  ~  [phospholipase](t),  UNMEASURED
+        k_release(t)  ~  [phospholipase](t)   NOT MEASURED, AND NOT LOCALISED
+                                              TO THE DV BY ANY STUDY
                       ~  s_PM(t)              ASSUMING the DV hydrolases are
                                               co-regulated
 
-    That co-regulation assumption is unsupported. Plasmepsin expression need
-    not share timing with a phospholipase. What s_PM does supply, and why it
-    is still preferred to Model 23's exponential, is that it is MEASURED and
-    INDEPENDENT of the iron inventory - the two structural criteria the old
-    clock failed. The enzyme identity is not one of its virtues.
+    BOTH steps are unsupported. s_PM is therefore NOT an approximation of a DV
+    phospholipase; it is an empirical DV-maturation curve obtained by blotting
+    plasmepsins, as helpers.garnie_pm_amount_scale already says under "OPEN
+    QUESTION". What it does supply, and why it is still preferred to Model 23's
+    exponential, is that it is MEASURED and INDEPENDENT of the iron inventory -
+    the two structural criteria the old clock failed. The enzyme identity is
+    not one of its virtues.
 
     The exponent is 1 - first order in enzyme - and it is NOT fitted to a
     convenient fraction: scanning it gives a sharp interior optimum there.
@@ -94,9 +114,12 @@ class Model24(Model23):
 
     FOUR OBJECTIONS, none of them resolved
     --------------------------------------
-    0. THE ENZYME CLASS IS WRONG. The membrane is ruptured by a phospholipase;
-       s_PM measures aspartic proteases, which act on the cargo in a step the
-       model already has. See above. This is the most serious of the four.
+    0. THE ENZYME CLASS IS WRONG, AND THE RIGHT ONE HAS NEVER BEEN FOUND. The
+       membrane is ruptured by a phospholipase; s_PM measures aspartic
+       proteases, which act on the cargo in a step the model already has. No DV
+       phospholipase has been identified, quantified or time-coursed, and the
+       only named candidate is extravacuolar (see above). This is the most
+       serious of the four.
 
     1. THE BLOT IS NF54 MATERIAL. Garnie's lanes are NF 1-4, so applying the
        schedule to Dd2 assumes plasmepsin timing transfers between strains.
