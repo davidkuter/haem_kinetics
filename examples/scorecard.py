@@ -33,6 +33,7 @@ from haem_kinetics.models.model21 import Model21
 from haem_kinetics.models.model22 import Model22
 from haem_kinetics.models.model23 import Model23
 from haem_kinetics.models.model24 import Model24
+from haem_kinetics.models.model25 import Model25
 from haem_kinetics.models.model7 import Model7
 from haem_kinetics.models.nf54 import as_nf54
 
@@ -48,6 +49,7 @@ MODELS = [
     ('Model 22', Model22),
     ('Model 23', Model23),
     ('Model 24', Model24),
+    ('Model 25', Model25),
 ]
 
 KW = dict(t=[0, 1700], init=[0.0, 0.0, 0.0, 0.36], t_eval=range(0, 1700, 20))
@@ -103,10 +105,14 @@ def table():
         '**The NF54 column is not a validation score.** Delivery is refitted',
         'for NF54 only where the model exposes the Garnie exponential',
         'constants (Model 12b and later); earlier rungs are still fed at the',
-        'Dd2 rate. NF54 also reaches 119.5 fg Fe/cell at 44 h against the',
-        '106 fg mean-cell budget, so every NF54 run exhausts the host before',
-        'the last timepoint — the late cliff visible in the lower row of the',
-        'example figures is that, not a solver failure.',
+        'Dd2 rate.',
+        '',
+        'The 44 h host-exhaustion cliff this note used to describe is gone:',
+        'each strain now carries its own red-cell Fe budget (Dd2 105.98 fg,',
+        'the mean cell; NF54 129.29 fg, mean + 3.5 SD), and on the current',
+        'rungs the host survives to 44 h (Dd2 1.08 fg, NF54 3.13 fg left).',
+        'A late drop on an EARLIER rung is still host exhaustion rather than',
+        'a solver failure, because those rungs are fed at the Dd2 rate.',
         END,
     ]
     return '\n'.join(lines)

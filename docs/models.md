@@ -39,6 +39,7 @@ Every addition to the ladder must be **mechanistically accountable** (chemistry 
 | [Model 22](models/model22.md) | `model22.py` | **Fe(III) lipid-partitioning capacity calibrated per strain**: `vol_fract_lip` 0.0160 (Dd2, unchanged) and 0.0208 (NF54). Only **φ** is identifiable — `vol_fract_lip` and `K_partition` enter solely through it (corr −0.960), and the same fit follows from `K_partition` 398 → 520.5 — so this is a partitioning **capacity**, *not* a measured lipid volume. The prior 0.016 mixed strains (NF54's lipid amount ÷ Dd2's DV volume, Pisciotta's ratio from 3D7). **NF54 free haem χ²_red 7.55 → 0.75**, joint **107.8 → 60.6**, Dd2 χ² unchanged (its AICc worsens, +2.8). Strain difference is **1.4 σ** once the delivery covariance is propagated, not 3.6 σ; a pH-driven account (Klonis 2007: Dd2 DV 5.62 vs 3D7 5.48) predicts the same 1.3× and has the only relevant measurement |
 | [Model 23](models/model23.md) | `model23.py` | **Per-strain lysis clock FORM**: Dd2 `exp(⅔·B·t)` (parasite growth), NF54 `(V_ref/V_DV)^(1/3)` (lumen encounter). The first rung where the strains do not share a functional form. Justified because the required clocks have **opposite signs** (Dd2 ×2.66 rising, NF54 ×0.95 flat), which no single-signed law supplies, and because Garnie themselves fitted Dd2's uptake with a sigmoidal curve against NF54's Gompertz. **The forms are SELECTED BY FIT, not derived**, and the mechanistic story is labelled post-hoc. **Dd2 Hb χ²_red 2.17 → 0.71** (its S-shaped residual loses all trend), NF54 untouched, joint **60.6 → 48.0**. Costs a parameter for the form choice; NF54's AICc worsens |
 | [Model 24](models/model24.md) | `model24.py` | **Dd2's clock reads MEASURED protease**: `k ∝ s_PM(t)`, Garnie's PM I/IV blot, first order in enzyme. Replaces Model 23's `exp(⅔Bt)`, which used the *same* exponent as delivery and so only damped the transport law — the implied exponent is **0.668**, i.e. Model 19's "geometric ⅔" was the value that makes `Hb ∝ delivery^(1/3)`, not geometry. Haemozoin fails the same test (it *is* the inventory), leaving `V_DV` and `s_PM` as the only independent series. **Caveat, serious**: Klonis 2007 assigns the membrane step to a *phospholipase* and the Hb step to the proteases — so `s_PM` is the wrong enzyme class, standing in for an unmeasured phospholipase on an unsupported co-regulation assumption. It is kept because it is measured and transport-independent, not because it is the right enzyme. **Dd2 Hb χ²_red 0.71 → 0.41** (best in the ladder), NF54 untouched, joint **48.0 → 46.4**, same parameter count. Three unresolved objections recorded: the blot is NF54's, it makes NF54 worse, and the fit cannot discriminate it from the alternatives |
+| [Model 25](models/model25.md) | `model25.py` | **Haemozoin crystallises at the lipid–water interface**, so the lipid fraction sets the rate: `v_hz = k_hz·(f_lip/f_ref)·[Fe3]_aq`, first order in substrate and in interfacial area (`a_lw = 3f_lip/r` for spheres). Fixes a **sign error**: from Model 12a the lipid pool had no removal term, so it *competed* with crystallisation and cutting lipid *raised* Hz — against Asad 2021, the only experiment that depletes DV neutral lipid and measures Hz (**~40 % less**, restored by C16:0 + C18:1; `vol_fract_lip` itself comes from Pisciotta's lipid:heme on *purified* haemozoin). **No new parameter** — `f_lip` was already fitted; refitted to Dd2 **0.00890** / NF54 **0.00365**. The fit is unchanged (joint 46.4 → 46.1), so the gain is mechanistic, not numerical: throughput is delivery-limited, confirmed by the measured Hz exponentials (`g` = 0.0630 ± 0.0064 vs 0.0646 ± 0.0043 h⁻¹, **z = 0.21**; `g/B` = 1.03 and 1.01). Three objections recorded: the magnitude still falls short (~10 %/~21 % at ×0.10 lipid, not 40 %), the per-strain lipid ordering **reverses** versus Model 22, and nucleation-vs-growth is unsettled |
 | [Model 99](models/model99.md) | `model99.py` | **What-if** (not mechanistic): Model 9a with Garnie-tuned `k_release` and `K_xtal` (`f_exp` unchanged) |
 
 Hypotheses that were built, scored and rejected: [`docs/rejected_hypotheses.md`](rejected_hypotheses.md) (R1–R4).
@@ -353,6 +354,7 @@ Legacy imports: `from haem_kinetics.models.legacy import LegacyModel3` (etc.).
 | Model 22 | 30.8 | 4 | 40.6 | 2.17 / 0.61 / 0.64 | 29.8 | 4 | 40.3 | 2.45 / 0.75 / 1.05 |
 | Model 23 | 18.2 | 5 | 31.1 | 0.71 / 0.60 / 0.72 | 29.8 | 5 | 43.8 | 2.45 / 0.75 / 1.05 |
 | Model 24 | 16.6 | 5 | 29.5 | 0.41 / 0.72 / 0.72 | 29.8 | 5 | 43.8 | 2.45 / 0.75 / 1.05 |
+| Model 25 | 16.4 | 5 | 29.2 | 0.41 / 0.68 / 0.73 | 29.8 | 5 | 43.8 | 2.45 / 0.75 / 1.05 |
 
 Dd2 is scored on 27 points (9 ages × 3 series), NF54 on 21 (7 ages).
 Each strain is scored against its own measured fractionation table,
@@ -362,8 +364,12 @@ DV volume schedule and Fe budget. Regenerate with
 **The NF54 column is not a validation score.** Delivery is refitted
 for NF54 only where the model exposes the Garnie exponential
 constants (Model 12b and later); earlier rungs are still fed at the
-Dd2 rate. NF54 also reaches 119.5 fg Fe/cell at 44 h against the
-106 fg mean-cell budget, so every NF54 run exhausts the host before
-the last timepoint — the late cliff visible in the lower row of the
-example figures is that, not a solver failure.
+Dd2 rate.
+
+The 44 h host-exhaustion cliff this note used to describe is gone:
+each strain now carries its own red-cell Fe budget (Dd2 105.98 fg,
+the mean cell; NF54 129.29 fg, mean + 3.5 SD), and on the current
+rungs the host survives to 44 h (Dd2 1.08 fg, NF54 3.13 fg left).
+A late drop on an EARLIER rung is still host exhaustion rather than
+a solver failure, because those rungs are fed at the Dd2 rate.
 <!-- SCORECARD:END -->
